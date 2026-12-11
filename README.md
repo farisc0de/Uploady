@@ -2,7 +2,7 @@
 <a href="https://ibb.co/LXPzsfRs"><img src="https://raw.githubusercontent.com/farisc0de/Uploady/refs/heads/main/uploady_logo.png" alt="Uploady Logo" border="0" /></a>
 </div>
 
-![](https://img.shields.io/github/license/farisc0de/Uploady) ![](https://img.shields.io/github/v/release/farisc0de/Uploady) ![](https://img.shields.io/github/repo-size/farisc0de/Uploady) ![](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=farisc0de_Uploady&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=farisc0de_Uploady)
+![](https://img.shields.io/github/license/farisc0de/Uploady) ![](https://img.shields.io/github/v/release/farisc0de/Uploady) ![](https://img.shields.io/github/repo-size/farisc0de/Uploady) ![](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=farisc0de_Uploady&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=farisc0de_Uploady) [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/farisc0de/uploady?utm_source=readme&utm_medium=badge)
 
 # Uploady
 
@@ -66,6 +66,13 @@ uploady/
 ![](https://i.imgur.com/jALS2DN.png)
 
 ![](https://i.imgur.com/fTe1FCZ.png)
+
+## Architecture Diagram
+
+[![Architecture diagram of farisc0de/uploady](https://gitdiagram.com/farisc0de/uploady/diagram.png)](https://gitdiagram.com/farisc0de/uploady?utm_source=readme&utm_medium=picture)
+
+<img width="8460" height="4732" alt="farisc0de-Uploady-diagram" src="https://github.com/user-attachments/assets/54546cc0-8eb0-4485-b401-518ec28c0b02" />
+
 
 ## Requirements
 
