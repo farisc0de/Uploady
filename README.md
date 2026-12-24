@@ -188,6 +188,22 @@ ls -la /var/run/clamav/clamd.sock
 echo "X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*" | clamdscan -
 ```
 
+## Finding Leftover Files
+
+Older versions removed a deleted file from the database but could leave it on disk, still reachable by its direct link. To list those files, run this in the `uploady/` directory:
+
+```bash
+php bin/list-orphaned-files.php > orphaned-files.txt
+```
+
+With Docker:
+
+```bash
+docker exec uploady php /var/www/html/bin/list-orphaned-files.php > orphaned-files.txt
+```
+
+The script only lists files. Review the list and make a backup before you delete anything.
+
 ## API Usage
 
 ### Upload a File

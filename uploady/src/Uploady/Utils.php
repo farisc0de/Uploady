@@ -664,6 +664,25 @@ class Utils
     }
 
     /**
+     * Get the name an uploaded file has on disk
+     *
+     * Web uploads keep the name on disk in filehash. API uploads and files
+     * uploaded before v3.0 keep it in filename, and filehash is a bare
+     * content hash without an extension.
+     *
+     * @param object $file
+     *  The decoded file_data of the file
+     * @return string
+     *  Return the name or an empty string if it is unknown
+     */
+    public function getStoredFilename($file)
+    {
+        $filehash = $file->filehash ?? "";
+
+        return str_contains($filehash, ".") ? $filehash : ($file->filename ?? "");
+    }
+
+    /**
      * Safely delete an uploaded file from a user's upload folder
      *
      * Guards against path traversal by stripping directory components from the
@@ -679,11 +698,7 @@ class Utils
      */
     public function deleteUploadedFile($userId, $file)
     {
-        // Web uploads keep the name on disk in filehash. API uploads and files
-        // uploaded before v3.0 keep it in filename, and filehash is a bare
-        // content hash without an extension.
-        $filehash = $file->filehash ?? "";
-        $filename = str_contains($filehash, ".") ? $filehash : ($file->filename ?? "");
+        $filename = $this->getStoredFilename($file);
 
         if (!is_string($userId) || $filename === "") {
             return false;
