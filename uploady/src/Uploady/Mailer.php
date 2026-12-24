@@ -81,6 +81,7 @@ class Mailer
             $owner = $this->getSettingWithPattern('owner_%');
 
             $mail = new PHPMailer(true);
+            $mail->CharSet = PHPMailer::CHARSET_UTF8;
 
             if ($smtp['smtp_status'] == true) {
                 $mail->isSMTP();
