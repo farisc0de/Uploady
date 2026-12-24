@@ -19,8 +19,6 @@ use Farisc0de\PhpFileUploading\Validation\Validators\ExtensionValidator;
 use Farisc0de\PhpFileUploading\Validation\Validators\MimeTypeValidator;
 use Farisc0de\PhpFileUploading\Validation\Validators\SizeValidator;
 use Farisc0de\PhpFileUploading\Validation\Validators\FilenameValidator;
-use Farisc0de\PhpFileUploading\Security\NullScanner;
-use Farisc0de\PhpFileUploading\Security\ClamAvScanner;
 
 
 $utility = new Utility();
@@ -100,17 +98,11 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             ]))
             ->addValidator(new SizeValidator(null, $sizeLimit));
 
-        if($st['virus_scanner'] === '1') {
-            $virusScanner = new ClamAvScanner('/var/run/clamav/clamd.sock');
-        } else {
-            $virusScanner = new NullScanner();
-        }
-
         $uploadManager = new UploadManager(
             $storage,
             $validator,
             null,
-            $virusScanner,
+            Uploady\VirusScanner::fromSettings($st),
             null
         );
 

@@ -224,6 +224,30 @@ class UploadHandler
     }
 
     /**
+     * Delete all the files of a user from the database and the disk
+     *
+     * @param object $account
+     *  The user row
+     * @param \Uploady\User $user
+     *  An object from the User class
+     * @param \Uploady\Utils $utils
+     *  An object from the Utils class
+     * @return void
+     */
+    public function deleteUserFiles($account, $user, $utils)
+    {
+        // Some old accounts share a user id, so the files can belong to someone else too
+        if ($user->countByUserId($account->user_id) !== 1) {
+            return;
+        }
+
+        foreach ($this->getFilesById($account->user_id) as $file) {
+            $this->deleteFile($file->file_id, $account->user_id);
+            $utils->deleteUploadedFile($account->user_id, json_decode($file->file_data));
+        }
+    }
+
+    /**
      * Get all files from the database
      *
      * @return array

@@ -6,11 +6,19 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $utils->redirect($utils->siteUrl('/admin/users/view.php?msg=csrf'));
     }
 
+    $handler = new Uploady\Handler\UploadHandler($db);
+
     foreach ($_POST['userid'] ?? [] as $id) {
         if ($data->id == $id) {
             $utils->redirect($utils->siteUrl('/admin/users/view.php?msg=forbidden'));
         }
-        $user->delete((int) $id);
+
+        $account = $user->get((int) $id);
+
+        if ($account) {
+            $handler->deleteUserFiles($account, $user, $utils);
+            $user->delete((int) $id);
+        }
     }
 
     $utils->redirect($utils->siteUrl('/admin/users/view.php?msg=user_deleted'));

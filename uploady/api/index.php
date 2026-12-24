@@ -37,7 +37,8 @@ $api = new Uploady\API(
     $utilty,
     $dataCollection,
     $browser,
-    $handler
+    $handler,
+    Uploady\VirusScanner::fromSettings($st)
 );
 
 $auth_needed_routes = ["upload"];

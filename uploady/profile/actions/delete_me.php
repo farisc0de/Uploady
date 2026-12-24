@@ -7,15 +7,7 @@ if ($auth->checkToken($_GET['token'], $_SESSION['csrf'])) {
         return;
     }
 
-    // Some old accounts share a user id, so the files can belong to someone else too
-    if ($user->countByUserId($data->user_id) === 1) {
-        $handler = new Uploady\Handler\UploadHandler($db);
-
-        foreach ($handler->getFilesById($data->user_id) as $file) {
-            $handler->deleteFile($file->file_id, $data->user_id);
-            $utils->deleteUploadedFile($data->user_id, json_decode($file->file_data));
-        }
-    }
+    (new Uploady\Handler\UploadHandler($db))->deleteUserFiles($data, $user, $utils);
 
     $user->delete((int) $data->id);
     $utils->redirect($utils->siteUrl('/logout.php?redirect=delete'));

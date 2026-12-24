@@ -123,6 +123,10 @@ include_once 'logic/settings.php';
                                                 <input class="custom-control-input" id="virus_scanner" name="virus_scanner" value="1" type="checkbox" <?= ($settings->getSettingValue('virus_scanner') == true) ? 'checked' : null; ?>>
                                                 <label class="custom-control-label" for="virus_scanner">Virus Scanner</label>
                                             </div>
+                                            <small>Requires ClamAV. Files that can't be scanned are not accepted.</small>
+                                            <?php if ($st['virus_scanner'] == '1' && !(new Uploady\VirusScanner())->isAvailable()) : ?>
+                                                <div class="alert alert-danger mt-2">ClamAV is not running, so all uploads are blocked. Start it or turn off the virus scanner.</div>
+                                            <?php endif; ?>
                                         </div>
 
                                         <hr />

@@ -1,5 +1,8 @@
 <?php
 
+// Config files from before v3.1.3 do not have this setting
+defined("HASH_FILENAMES") || define("HASH_FILENAMES", true);
+
 $db = new Uploady\Database();
 $utils = new Uploady\Utils();
 $user = new Uploady\User($db, $utils);

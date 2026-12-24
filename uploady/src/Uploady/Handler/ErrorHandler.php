@@ -17,10 +17,15 @@ class ErrorHandler
     /**
      * Register error handler
      *
-     * @return void
+     * @return bool
      */
-    public static function handleError(int $errno, string $errstr, string $errfile, int $errline): void
+    public static function handleError(int $errno, string $errstr, string $errfile, int $errline): bool
     {
+        // Errors that are suppressed with @ are expected
+        if (!(error_reporting() & $errno)) {
+            return false;
+        }
+
         throw new \ErrorException($errstr, 0, $errno, $errfile, $errline);
     }
 

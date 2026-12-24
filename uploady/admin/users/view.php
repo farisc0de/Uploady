@@ -82,7 +82,7 @@ include_once 'logic/viewLogic.php';
                                 </div>
                             </div>
                             <div class="card-footer">
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" class="btn btn-primary" onclick="return confirm('Delete the selected users and all their files? This cannot be undone.')">
                                     Delete Users
                                 </button>
                                 <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/users/new.php'); ?>">

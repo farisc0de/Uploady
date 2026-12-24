@@ -25,6 +25,7 @@ class API
      * @param \Uploady\DataCollection $dataCollection
      * @param \Wolfcast\BrowserDetection $browser
      * @param \Uploady\Handler\UploadHandler $handler
+     * @param \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner
      */
     public function __construct(
         private Upload $gateway,
@@ -33,7 +34,8 @@ class API
         private \Farisc0de\PhpFileUploading\Utility $utils,
         private \Uploady\DataCollection $dataCollection,
         private \Wolfcast\BrowserDetection $browser,
-        private \Uploady\Handler\UploadHandler $handler
+        private \Uploady\Handler\UploadHandler $handler,
+        private \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner
     ) {}
 
     /**
@@ -124,6 +126,19 @@ class API
         if (!$this->gateway->checkMime()) {
             $this->respondBadRequest($lang["general"]['file_mime_type_is_not_allowed']);
             exit();
+        }
+
+        try {
+            $scan = $this->virusScanner->scan($_FILES['file']['tmp_name']);
+        } catch (\RuntimeException $e) {
+            http_response_code(503);
+            echo json_encode(["error" => $e->getMessage()]);
+            return;
+        }
+
+        if ($scan->isInfected()) {
+            $this->respondBadRequest("Virus detected: {$scan->getVirusName()}");
+            return;
         }
 
         if ($this->gateway->upload()) {

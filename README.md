@@ -176,7 +176,18 @@ sudo freshclam
 
 ### Configure Uploady for ClamAV
 
-In your admin panel, enable the "Virus Scanner" option.
+In your admin panel, enable the "Virus Scanner" option. The settings page shows a warning if Uploady can't connect to ClamAV.
+
+When the option is enabled, files that can't be scanned are **not accepted**. If ClamAV stops, uploads are blocked until it runs again or you disable the option.
+
+Uploady connects to `/var/run/clamav/clamd.sock`. To use another socket or a ClamAV server, set the `UPLOADY_CLAMAV_SOCKET` environment variable:
+
+```bash
+UPLOADY_CLAMAV_SOCKET=/run/clamd.scan/clamd.sock  # CentOS/RHEL
+UPLOADY_CLAMAV_SOCKET=tcp://clamav:3310           # another server or container
+```
+
+If you allow large files, set `StreamMaxLength` in `clamd.conf` to at least your largest upload size limit. Larger files are only accepted if the `clamscan` command is installed.
 
 ### Verify ClamAV is Running
 

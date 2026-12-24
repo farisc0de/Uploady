@@ -75,9 +75,13 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             $targetPath = $userUploadDir . '/' . $targetFilename;
 
             // This action only replaces an existing image. New files must go through
-            // upload_file.php, which also scans them for viruses.
+            // upload_file.php.
             if (!is_file($targetPath)) {
                 throw new \RuntimeException($lang["general"]['file_or_user_not_found']);
+            }
+
+            if (Uploady\VirusScanner::fromSettings($st)->scan($_FILES['file']['tmp_name'])->isInfected()) {
+                throw new \RuntimeException($lang["general"]['upload_failed'] ?? 'Upload failed');
             }
 
             if (move_uploaded_file($_FILES['file']['tmp_name'], $targetPath)) {
