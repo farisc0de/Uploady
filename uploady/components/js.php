@@ -22,4 +22,4 @@ if (isset($page) && $page == 'index') {
 
 include_once APP_PATH . "modules/adsense/main.php";
 include_once APP_PATH . "modules/analytics/main.php";
-include_once APP_PATH . "modules/analytics/main.php";
+include_once APP_PATH . "modules/sharethis/main.php";

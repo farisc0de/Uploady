@@ -21,7 +21,7 @@ loadLanguge().then((data) => {
         type: "POST",
         data: {
           file_id: response.file_id,
-          user_id: response.user_id,
+          csrf: document.querySelector("#csrf").value,
         },
         success: function (response) {
           if (response.status == "success") {

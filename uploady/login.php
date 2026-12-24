@@ -27,6 +27,7 @@ include_once APP_PATH . 'logic/loginLogic.php';
                     <?php endif; ?>
 
                     <form method="POST" id="login_form">
+                        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
                         <div class="mb-4">
                             <label for="username" class="form-label"><?= $lang["general"]['username'] ?? 'Username'; ?></label>
                             <div class="input-group">
@@ -124,10 +125,10 @@ include_once APP_PATH . 'logic/loginLogic.php';
 </script>
 
 <?php if ($settings->getSettingValue('recaptcha_status') == true) : ?>
-    <script src="https://www.google.com/recaptcha/api.js?render=<?php echo $settings->getSettingValue('recaptcha_site_key'); ?>"></script>
+    <script src="https://www.google.com/recaptcha/api.js?render=<?= urlencode($settings->getSettingValue('recaptcha_site_key')); ?>"></script>
     <script>
         grecaptcha.ready(function() {
-            grecaptcha.execute('<?php echo $settings->getSettingValue('recaptcha_site_key'); ?>', {
+            grecaptcha.execute(<?= json_encode($settings->getSettingValue('recaptcha_site_key'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>, {
                 action: 'login_form'
             }).then(function(token) {
                 var recaptchaResponse = document.getElementById('recaptchaResponse');

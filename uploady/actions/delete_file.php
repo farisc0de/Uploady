@@ -6,15 +6,33 @@ header("Content-type: application/json; charset=UTF-8");
 
 $handler = new Uploady\Handler\UploadHandler($db);
 
-if (isset($_POST['file_id']) && isset($_POST['user_id'])) {
+if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+    http_response_code(403);
+    echo json_encode([
+        "status" => "error",
+        "message" => $lang["general"]["csrf_error"]
+    ]);
+} elseif (isset($_POST['file_id'])) {
 
     $fileID = $utils->sanitize($_POST['file_id']);
-    $userID = $utils->sanitize($_POST['user_id']);
+    $userID = $_SESSION['user_id'];
 
-    if ($handler->fileExist($fileID) && $handler->userExist($userID)) {
-        $file = json_decode($handler->getFile($fileID)->file_data);
+    if ($handler->fileExist($fileID)) {
+        $fileRow = $handler->getFile($fileID);
+
+        if (!isset($fileRow->user_id) || $fileRow->user_id !== $userID) {
+            http_response_code(403);
+            echo json_encode([
+                "status" => "error",
+                "message" => $lang["general"]["file_or_user_not_found"]
+            ]);
+            return;
+        }
+
+        $file = json_decode($fileRow->file_data);
+
         if ($handler->deleteFile($fileID, $userID)) {
-            unlink(realpath("../" . UPLOAD_FOLDER . "/{$userID}/{$file->filename}"));
+            $utils->deleteUploadedFile($userID, $file->filename);
             http_response_code(200);
             echo json_encode([
                 "status" => "success",

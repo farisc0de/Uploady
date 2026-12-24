@@ -83,7 +83,7 @@
     "delete_cta_btn": "Clicca qui per cancellare",
     "edit_account_title": "Modifica Account",
     "edit_account_success": "Il suo account è stato aggiornato",
-    "csrf_error": "CSRF token valido.",
+    "csrf_error": "Token CSRF non valido.",
     "edit_account_error": "Errore non previsto. Riprovare.",
     "attack_error": "Si sta provando ad accedere ad un altro account",
     "keep_empty_msg": "Lasciare vuoto se non vuole cambiare la password.",

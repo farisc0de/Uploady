@@ -32,6 +32,7 @@ include_once APP_PATH . 'logic/forgetPasswordLogic.php';
                     </div>
                     
                     <form method="POST" id="login_form">
+                        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
                         <div class="mb-4">
                             <label for="email" class="form-label"><?= $lang["general"]['email'] ?? 'Email'; ?></label>
                             <div class="input-group">

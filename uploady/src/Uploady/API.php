@@ -67,12 +67,15 @@ class API
 
         $file = $this->handler->getFile($id);
 
-        if ($file == null) {
-            $this->respondNotFound($id);
+        if (!$file) {
+            $this->respondNotFound($id ?? "");
             exit();
         }
 
-        $this->respondCreated($file);
+        // Only expose public file metadata. The raw row also contains
+        // user_data (IP address, country, browser, OS) which must never
+        // be disclosed through the API.
+        $this->respondCreated(json_decode($file->file_data));
     }
 
     private function handlePostRequest(): void

@@ -29,6 +29,7 @@ include_once APP_PATH . 'logic/indexLogic.php';
             <?php $maxSize = MAX_SIZE; ?>
           <?php endif; ?>
           <input type="hidden" id="max_file_size" value="<?= $maxSize; ?>">
+          <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
           <!-- Upload Instructions -->
           <div class="alert alert-info mb-4">

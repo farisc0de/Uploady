@@ -63,7 +63,7 @@ include_once 'logic/viewLogic.php';
                                                             <label class="custom-control-label" for="<?= $file['file_id']; ?>"></label>
                                                         </div>
                                                     </td>
-                                                    <td><?= $file['filename']; ?></td>
+                                                    <td><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></td>
                                                     <td>
                                                         <?= $user->getByUserId($file['user_id']); ?>
                                                     </td>

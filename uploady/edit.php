@@ -80,7 +80,7 @@
                         <!-- Image Preview -->
                         <div class="text-center mb-4">
                             <div class="img-container mb-3 p-2 border rounded">
-                                <img id="canvas" src="<?= $picture ?>" class="img-fluid rounded" alt="<?= $file_data['filename'] ?>"></img>
+                                <img id="canvas" src="<?= htmlspecialchars($picture, ENT_QUOTES, 'UTF-8') ?>" class="img-fluid rounded" alt="<?= htmlspecialchars($file_data['filename'], ENT_QUOTES, 'UTF-8') ?>"></img>
                             </div>
                         </div>
 

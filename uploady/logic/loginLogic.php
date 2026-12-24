@@ -9,19 +9,26 @@ if (isset($_SESSION['loggedin'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
-    $username = $utils->sanitize($_POST['username']);
-    $password = $utils->sanitize($_POST['password']);
+    if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+        $error = $lang["general"]["csrf_error"];
+        $loginstatus = 0;
+    } else {
+        $username = $utils->sanitize($_POST['username']);
+        $password = $utils->sanitize($_POST['password']);
 
-    $loginstatus = $auth->newLogin($username, $password);
+        $loginstatus = $auth->newLogin($username, $password);
+    }
 
-    if ($loginstatus == 200) {
-        if (isset($_POST['recaptcha_response'])) {
+    if ($error ?? false) {
+        // CSRF validation failed; skip authentication handling.
+    } elseif ($loginstatus == 200) {
+        if ($settings->getSettingValue('recaptcha_status') == true) {
             $recaptcha = new \ReCaptcha\ReCaptcha($settings->getSettingValue('recaptcha_secret_key'));
 
             $resp = $recaptcha->setChallengeTimeout(60)
                 ->setExpectedAction("login_form")
                 ->setScoreThreshold(0.5)
-                ->verify($_POST['recaptcha_response'], $_SERVER['REMOTE_ADDR']);
+                ->verify($_POST['recaptcha_response'] ?? '', $_SERVER['REMOTE_ADDR']);
 
             if ($resp->isSuccess()) {
                 $_SESSION['isHuman'] = true;

@@ -128,7 +128,7 @@ include_once 'logic/myFilesLogic.php';
                                                         </div>
                                                         <div class="file-info">
                                                             <a href="<?= $file['downloadlink'] ?>" class="text-decoration-none">
-                                                                <span class="d-block text-truncate" style="max-width: 250px;"><?= $file['filename']; ?></span>
+                                                                <span class="d-block text-truncate" style="max-width: 250px;"><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></span>
                                                             </a>
                                                             <?php if (isset($file['filesize'])) : ?>
                                                                 <small><?= $file['filesize']; ?></small>

@@ -13,14 +13,16 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
     $rp = new Uploady\ResetPassword($database, $user, $utils, $tpl);
 
-    if (isset($username)) {
-        if ($rp->sendMessage($username)) {
-            $msg = $lang["general"]["forget_password_success"];
-        } else {
-            $err = $lang["general"]["forget_password_failed"];
-        }
+    if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+        $err = $lang["general"]["csrf_error"];
     } else {
-        $err = $lang["general"]["no_valid_email"];
+        // Always return the same response regardless of whether the address is
+        // registered, to prevent account/email enumeration.
+        if (isset($username)) {
+            $rp->sendMessage($username);
+        }
+
+        $msg = $lang["general"]["forget_password_success"];
     }
 }
 

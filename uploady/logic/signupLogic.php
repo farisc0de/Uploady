@@ -1,6 +1,6 @@
 <?php
 
-if ($settings->getSettingValue("disable_signup") == false) {
+if ($settings->getSettingValue("disable_signup") == true) {
     $utils->redirect($utils->siteUrl("/login.php"));
 }
 
@@ -15,14 +15,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $email = $utils->sanitize($_POST['email']);
     $password = $utils->sanitize($_POST['password']);
 
-    if (!$user->isExist($email) && !$user->isExist($username)) {
-        if (isset($_POST['recaptcha_response'])) {
+    if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+        $error = $lang["general"]["csrf_error"];
+    } elseif (!$user->isExist($email) && !$user->isExist($username)) {
+        if ($settings->getSettingValue('recaptcha_status') == true) {
             $recaptcha = new \ReCaptcha\ReCaptcha($settings->getSettingValue('recaptcha_secret_key'));
 
             $resp = $recaptcha->setChallengeTimeout(60)
                 ->setExpectedAction("login_form")
                 ->setScoreThreshold(0.5)
-                ->verify($_POST['recaptcha_response'], $_SERVER['REMOTE_ADDR']);
+                ->verify($_POST['recaptcha_response'] ?? '', $_SERVER['REMOTE_ADDR']);
 
             if (!$resp->isSuccess()) {
                 $error = $lang["general"]["recaptcha_failed"];

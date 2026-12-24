@@ -5,7 +5,7 @@ if (!strpos($url, 'install.php')) {
     $analytics = $st['analytics_status'];
 
     if ($analytics == true) {
-        $utils->script("https://www.googletagmanager.com/gtag/js?id={$st['analytics_code']}", true);
+        $utils->script("https://www.googletagmanager.com/gtag/js?id=" . urlencode($st['analytics_code']), true);
 
         echo "<script>
     window.dataLayer = window.dataLayer || [];
@@ -15,7 +15,7 @@ if (!strpos($url, 'install.php')) {
     }
     gtag('js', new Date());
 
-    gtag('config', '" . $st['analytics_code'] . "');
+    gtag('config', " . json_encode($st['analytics_code'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ");
 </script>";
     }
 }

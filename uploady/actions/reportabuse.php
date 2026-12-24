@@ -9,25 +9,33 @@ $tpl = new Uploady\Template(APP_PATH . 'template/emails/');
 $handler = new Uploady\Handler\UploadHandler($db);
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    if (!$handler->fileExist($_POST['fileid'])) {
-        $utils->redirect(SITE_URL . "/reportabuse.php?msg=file_not_found&file_id={$utils->sanitize($_POST['fileid'])}");
+    $fileId = $utils->sanitize($_POST['fileid'] ?? '');
+
+    if (!$handler->fileExist($fileId)) {
+        $utils->redirect(SITE_URL . "/reportabuse.php?msg=file_not_found&file_id=" . urlencode($fileId));
+    }
+
+    $reporterEmail = filter_var($_POST['emailaddress'] ?? '', FILTER_VALIDATE_EMAIL);
+
+    if ($reporterEmail === false) {
+        $utils->redirect(SITE_URL . "/reportabuse.php?msg=invalid_email&file_id=" . urlencode($fileId));
     }
 
     $mailer = new Mailer($db);
 
     $mailer->sendMessage(
         $st["owner_email"],
-        "Action Required: Report Abuse - " . $utils->sanitize($_POST['fileid']),
+        "Action Required: Report Abuse - " . $fileId,
         $tpl->loadTemplate(
             'report_abuse',
             [
-                'reporter' => $_POST['emailaddress'],
-                'reported_url' => $_POST['fileid'],
-                'reason' => $_POST['fileabusenote'],
-                'type' => $_POST['fileabusetype']
+                'reporter' => htmlspecialchars($reporterEmail, ENT_QUOTES, 'UTF-8'),
+                'reported_url' => $fileId,
+                'reason' => htmlspecialchars($_POST['fileabusenote'] ?? '', ENT_QUOTES, 'UTF-8'),
+                'type' => htmlspecialchars($_POST['abusetype'] ?? '', ENT_QUOTES, 'UTF-8')
             ]
         )
     );
 
-    $utils->redirect(SITE_URL . "/reportabuse.php?msg=report_sent&file_id={$_POST['fileid']}");
+    $utils->redirect(SITE_URL . "/reportabuse.php?msg=report_sent&file_id=" . urlencode($fileId));
 }

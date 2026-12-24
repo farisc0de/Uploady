@@ -99,7 +99,40 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         }
 
         unset($_FILES['website_logo']);
-        $settings->updateSettings($utils->esc($_POST));
+
+        // Technical values must be stored verbatim: HTML-encoding them (as esc()
+        // does) corrupts SMTP passwords, API keys, embed codes and URLs that
+        // contain characters like & < > " '. These fields are escaped at their
+        // HTML output points instead. All other (free-text) fields keep being
+        // sanitized before storage.
+        $verbatim_keys = [
+            'smtp_host', 'smtp_username', 'smtp_password', 'smtp_port', 'smtp_security',
+            'recaptcha_site_key', 'recaptcha_secret_key',
+            'adsense_client_code', 'analytics_code', 'sharethis_code',
+            'twitter_link', 'instagram_link', 'linkedin_link', 'github_link',
+        ];
+
+        $incoming = $_POST;
+        unset($incoming['csrf'], $incoming['delete_logo'], $incoming['delete_favicon']);
+
+        $verbatim = [];
+        $sanitizable = [];
+
+        foreach ($incoming as $key => $value) {
+            if (in_array($key, $verbatim_keys, true)) {
+                $verbatim[$key] = is_string($value) ? trim($value) : $value;
+            } else {
+                $sanitizable[$key] = $value;
+            }
+        }
+
+        if (!empty($sanitizable)) {
+            $settings->updateSettings($utils->esc($sanitizable));
+        }
+
+        if (!empty($verbatim)) {
+            $settings->updateSettings($verbatim);
+        }
 
         $status = "settings_updated";
     }

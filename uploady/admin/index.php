@@ -48,7 +48,7 @@ include_once 'logic/homeLogic.php';
                                     <tbody>
                                         <?php foreach ($files_info as $file) : ?>
                                             <tr>
-                                                <td><?= $file['filename']; ?></td>
+                                                <td><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></td>
                                                 <td>
                                                     <?= $user->getByUserId($file['user_id']); ?>
                                                 </td>

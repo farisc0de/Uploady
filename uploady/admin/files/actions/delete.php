@@ -9,14 +9,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $utils->redirect($utils->siteUrl('/admin/files/view.php?msg=csrf'));
     }
 
-    foreach ($_POST['fileid'] as $id) {;
-        $file = json_decode($handler->getFile($id)->file_data);
-        $handler->deleteFileAsAdmin($id);
-        if (file_exists(UPLOAD_FOLDER . "/{$_SESSION['user_id']}/{$file->filename}")) {
-            unlink(
-                realpath(APP_PATH . UPLOAD_FOLDER . "/{$_SESSION['user_id']}/{$file->filename}")
-            );
+    foreach ($_POST['fileid'] as $id) {
+        $fileRow = $handler->getFile($id);
+
+        if (!$fileRow) {
+            continue;
         }
+
+        $file = json_decode($fileRow->file_data);
+        $handler->deleteFileAsAdmin($id);
+        $utils->deleteUploadedFile($fileRow->user_id, $file->filename);
     }
 
     $utils->redirect($utils->siteUrl('/admin/files/view.php?msg=file_deleted'));

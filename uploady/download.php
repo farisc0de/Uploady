@@ -23,13 +23,13 @@ include_once APP_PATH . 'logic/downloadLogic.php';
 
             if (in_array(strtolower($file_extension), $image_extensions)) {
               // Show image preview for image files
-                echo '<div class="file-preview mb-3"><img src="' . $file_data->directlink . '" class="img-fluid rounded" style="max-height: 200px;" alt="' . $file_data->filename . '"></div>';
+                echo '<div class="file-preview mb-3"><img src="' . htmlspecialchars($file_data->directlink, ENT_QUOTES, 'UTF-8') . '" class="img-fluid rounded" style="max-height: 200px;" alt="' . htmlspecialchars($file_data->filename, ENT_QUOTES, 'UTF-8') . '"></div>';
             } else {
               // Show file type icon for non-image files
                 echo '<div class="file-icon mb-3"><i class="fas fa-file fa-4x"></i></div>';
             }
             ?>
-            <h4 class="text-break"><?= $file_data->filename ?></h4>
+            <h4 class="text-break"><?= htmlspecialchars($file_data->filename, ENT_QUOTES, 'UTF-8') ?></h4>
           </div>
 
           <!-- File Information -->
@@ -46,7 +46,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
                           <i class="fas fa-file-alt me-2"></i>
                           <div>
                             <small class="text-muted d-block"><?= $lang["general"]['file_name'] ?></small>
-                            <span class="text-break"><?= $file_data->filename ?></span>
+                            <span class="text-break"><?= htmlspecialchars($file_data->filename, ENT_QUOTES, 'UTF-8') ?></span>
                           </div>
                         </div>
                       </div>

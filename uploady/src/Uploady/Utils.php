@@ -207,25 +207,21 @@ class Utils
      */
     public function validateEmail($email)
     {
+        $email = filter_var((string) $email, FILTER_SANITIZE_EMAIL);
 
-        $email = filter_var($email, FILTER_SANITIZE_EMAIL);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
 
-        $domain = strtolower(substr($email, strpos($email, '@') + 1));
+        $domain = strtolower(substr(strrchr($email, '@') ?: '@', 1));
 
-        // A list of popular email providers
-        $providers = [
-            'gmail.com',
-            'hotmail.com',
-            'outlook.com',
-            'msn.com',
-            'outlook.sa',
-            'aol.com',
-            'protonmail.com'
-        ];
+        if ($domain === '') {
+            return false;
+        }
 
-        $inarray = in_array($domain, $providers);
-
-        return (filter_var($email, FILTER_VALIDATE_EMAIL) && checkdnsrr($domain) != false && $inarray);
+        // Accept any domain that is actually able to receive mail (valid MX or
+        // A record) instead of restricting to a hardcoded provider list.
+        return checkdnsrr($domain, 'MX') || checkdnsrr($domain, 'A');
     }
 
     /**
@@ -669,5 +665,42 @@ class Utils
     public function module_exist($module)
     {
         return file_exists(APP_PATH . "modules/$module/main.php");
+    }
+
+    /**
+     * Safely delete an uploaded file from a user's upload folder
+     *
+     * Guards against path traversal by stripping directory components from the
+     * user id and filename and ensuring the resolved path stays inside the
+     * configured uploads directory.
+     *
+     * @param string $userId
+     *  The upload owner id (used as the folder name)
+     * @param string $filename
+     *  The stored filename to delete
+     * @return bool
+     *  Return true if the file was deleted, false otherwise
+     */
+    public function deleteUploadedFile($userId, $filename)
+    {
+        if (!is_string($userId) || !is_string($filename) || $filename === "") {
+            return false;
+        }
+
+        $uploadsRoot = realpath(APP_PATH . UPLOAD_FOLDER);
+
+        if ($uploadsRoot === false) {
+            return false;
+        }
+
+        $target = realpath(
+            $uploadsRoot . DIRECTORY_SEPARATOR . basename($userId) . DIRECTORY_SEPARATOR . basename($filename)
+        );
+
+        if ($target === false || !str_starts_with($target, $uploadsRoot . DIRECTORY_SEPARATOR)) {
+            return false;
+        }
+
+        return @unlink($target);
     }
 }

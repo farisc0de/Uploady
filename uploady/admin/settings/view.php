@@ -149,21 +149,21 @@ include_once 'logic/settings.php';
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" type="text" id="instagram_link" name="instagram_link" placeholder="Instagram Link" value="<?= $settings->getSettingValue('instagram_link'); ?>">
+                                                <input class="form-control" type="text" id="instagram_link" name="instagram_link" placeholder="Instagram Link" value="<?= htmlspecialchars($settings->getSettingValue('instagram_link'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="instagram_link"><i class="fab fa-instagram"></i> Instagram Link</label>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" type="text" id="twitter_link" name="twitter_link" placeholder="Twitter Link" value="<?= $settings->getSettingValue('twitter_link'); ?>">
+                                                <input class="form-control" type="text" id="twitter_link" name="twitter_link" placeholder="Twitter Link" value="<?= htmlspecialchars($settings->getSettingValue('twitter_link'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="twitter_link"><i class="fab fa-twitter"></i> Twitter Link</label>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" type="text" id="linkedin_link" name="linkedin_link" placeholder="LinkedIn Link" value="<?= $settings->getSettingValue('linkedin_link'); ?>">
+                                                <input class="form-control" type="text" id="linkedin_link" name="linkedin_link" placeholder="LinkedIn Link" value="<?= htmlspecialchars($settings->getSettingValue('linkedin_link'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="linkedin_link"><i class="fab fa-linkedin-in"></i> LinkedIn Link</label>
                                             </div>
                                         </div>
@@ -180,14 +180,14 @@ include_once 'logic/settings.php';
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" id="recaptchapublic" type="text" name="recaptcha_site_key" placeholder="reCAPTCHA Public Key" value="<?= $settings->getSettingValue('recaptcha_site_key'); ?>">
+                                                <input class="form-control" id="recaptchapublic" type="text" name="recaptcha_site_key" placeholder="reCAPTCHA Public Key" value="<?= htmlspecialchars($settings->getSettingValue('recaptcha_site_key'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="recaptchapublic">reCAPTCHA Public Key</label>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" id="recaptchaprivate" type="text" name="recaptcha_secret_key" placeholder="reCAPTCHA Private Key" value="<?= $settings->getSettingValue('recaptcha_secret_key'); ?>">
+                                                <input class="form-control" id="recaptchaprivate" type="text" name="recaptcha_secret_key" placeholder="reCAPTCHA Private Key" value="<?= htmlspecialchars($settings->getSettingValue('recaptcha_secret_key'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="recaptchaprivate">reCAPTCHA Private Key</label>
                                             </div>
                                             <small>
@@ -207,21 +207,21 @@ include_once 'logic/settings.php';
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" type="text" id="smtp_host" name="smtp_host" placeholder="SMTP Host" value="<?= $settings->getSettingValue('smtp_host'); ?>">
+                                                <input class="form-control" type="text" id="smtp_host" name="smtp_host" placeholder="SMTP Host" value="<?= htmlspecialchars($settings->getSettingValue('smtp_host'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="smtp_host">SMTP Host</label>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" type="text" id="smtp_username" name="smtp_username" placeholder="SMTP User" value="<?= $settings->getSettingValue('smtp_username'); ?>">
+                                                <input class="form-control" type="text" id="smtp_username" name="smtp_username" placeholder="SMTP User" value="<?= htmlspecialchars($settings->getSettingValue('smtp_username'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="smtp_username">SMTP User</label>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" type="password" id="smtp_password" name="smtp_password" placeholder="SMTP Password" value="<?= $settings->getSettingValue('smtp_password'); ?>">
+                                                <input class="form-control" type="password" id="smtp_password" name="smtp_password" placeholder="SMTP Password" value="<?= htmlspecialchars($settings->getSettingValue('smtp_password'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="smtp_password">SMTP Password</label>
                                             </div>
                                         </div>
@@ -237,7 +237,7 @@ include_once 'logic/settings.php';
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" type="text" id="smtp_port" name="smtp_port" placeholder="SMTP Port" value="<?= $settings->getSettingValue('smtp_port'); ?>">
+                                                <input class="form-control" type="text" id="smtp_port" name="smtp_port" placeholder="SMTP Port" value="<?= htmlspecialchars($settings->getSettingValue('smtp_port'), ENT_QUOTES, 'UTF-8'); ?>">
                                                 <label for="smtp_port">SMTP Port</label>
                                             </div>
                                         </div>
@@ -266,7 +266,7 @@ include_once 'logic/settings.php';
 
                                             <div class="form-group">
                                                 <div class="form-label-group">
-                                                    <input class="form-control" type="text" id="adsense_client_code" name="adsense_client_code" placeholder="Adsense Client Code" value="<?= $settings->getSettingValue('adsense_client_code'); ?>">
+                                                    <input class="form-control" type="text" id="adsense_client_code" name="adsense_client_code" placeholder="Adsense Client Code" value="<?= htmlspecialchars($settings->getSettingValue('adsense_client_code'), ENT_QUOTES, 'UTF-8'); ?>">
                                                     <label for="adsense_client_code">Adsense Client Code</label>
                                                 </div>
                                             </div>
@@ -286,7 +286,7 @@ include_once 'logic/settings.php';
 
                                             <div class="form-group">
                                                 <div class="form-label-group">
-                                                    <input class="form-control" type="text" id="analytics_code" name="analytics_code" placeholder="Analytics UA Code" value="<?= $settings->getSettingValue('analytics_code'); ?>">
+                                                    <input class="form-control" type="text" id="analytics_code" name="analytics_code" placeholder="Analytics UA Code" value="<?= htmlspecialchars($settings->getSettingValue('analytics_code'), ENT_QUOTES, 'UTF-8'); ?>">
                                                     <label for="analytics_code">Google Analytics Code</label>
                                                 </div>
                                             </div>
@@ -305,7 +305,7 @@ include_once 'logic/settings.php';
 
                                             <div class="form-group">
                                                 <div class="form-label-group">
-                                                    <input class="form-control" type="text" id="sharethis_code" name="sharethis_code" placeholder="Sharethis Code" value="<?= $settings->getSettingValue('sharethis_code'); ?>">
+                                                    <input class="form-control" type="text" id="sharethis_code" name="sharethis_code" placeholder="Sharethis Code" value="<?= htmlspecialchars($settings->getSettingValue('sharethis_code'), ENT_QUOTES, 'UTF-8'); ?>">
                                                     <label for="sharethis_code">Sharethis Code</label>
                                                 </div>
                                             </div>

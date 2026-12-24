@@ -12,19 +12,21 @@ if (isset($_SESSION)) {
         $_SESSION['user_role'] = 2;
     }
 
+    // Ensure every session (including anonymous visitors) has a CSRF token so
+    // that pre-authentication forms (login, signup, forgot password) can be
+    // protected against cross-site request forgery.
+    if (!isset($_SESSION['current_ip'])) {
+        $_SESSION['current_ip'] = $utils->sanitize($_SERVER['REMOTE_ADDR'] ?? '');
+    }
+
+    if (!isset($_SESSION['csrf'])) {
+        $auth->generateSessionToken();
+    }
+
     if ($username != null) {
         if (isset($_SESSION['loggedin'])) {
             $data = $user->get($username);
         }
-
-        if (!isset($_SESSION['current_ip'])) {
-            $_SESSION['current_ip'] = $utils->sanitize($_SERVER['REMOTE_ADDR']);
-        }
-
-        if (!(isset($_SESSION['csrf']))) {
-            $auth->generateSessionToken();
-        }
-
 
         $_SESSION['user_id'] = $data->user_id;
 

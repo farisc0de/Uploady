@@ -36,25 +36,25 @@
                 <h6 class="fw-bold mb-3"><?= $lang["general"]['connect_with_us'] ?? 'Connect With Us' ?></h6>
                 <div class="d-flex justify-content-center justify-content-md-end">
                     <?php if (!empty($st['twitter_link'])) : ?>
-                        <a href="<?= $st['twitter_link'] ?>" class="btn btn-sm btn-outline-primary rounded-circle me-2" target="_blank" rel="noopener" aria-label="Twitter">
+                        <a href="<?= htmlspecialchars($st['twitter_link'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary rounded-circle me-2" target="_blank" rel="noopener" aria-label="Twitter">
                             <i class="fab fa-twitter"></i>
                         </a>
                     <?php endif; ?>
                     
                     <?php if (!empty($st['instagram_link'])) : ?>
-                        <a href="<?= $st['instagram_link'] ?>" class="btn btn-sm btn-outline-danger rounded-circle me-2" target="_blank" rel="noopener" aria-label="Instagram">
+                        <a href="<?= htmlspecialchars($st['instagram_link'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-danger rounded-circle me-2" target="_blank" rel="noopener" aria-label="Instagram">
                             <i class="fab fa-instagram"></i>
                         </a>
                     <?php endif; ?>
                     
                     <?php if (!empty($st['linkedin_link'])) : ?>
-                        <a href="<?= $st['linkedin_link'] ?>" class="btn btn-sm btn-outline-primary rounded-circle me-2" target="_blank" rel="noopener" aria-label="LinkedIn">
+                        <a href="<?= htmlspecialchars($st['linkedin_link'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary rounded-circle me-2" target="_blank" rel="noopener" aria-label="LinkedIn">
                             <i class="fab fa-linkedin-in"></i>
                         </a>
                     <?php endif; ?>
                     
                     <?php if (!empty($st['github_link'])) : ?>
-                        <a href="<?= $st['github_link'] ?>" class="btn btn-sm btn-outline-dark rounded-circle" target="_blank" rel="noopener" aria-label="GitHub">
+                        <a href="<?= htmlspecialchars($st['github_link'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-dark rounded-circle" target="_blank" rel="noopener" aria-label="GitHub">
                             <i class="fab fa-github"></i>
                         </a>
                     <?php endif; ?>

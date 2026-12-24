@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
 
             $file = new File($_FILES['file'], $utility);
             
-            $targetFilename = $_FILES['file']['name'];
+            $targetFilename = basename($_FILES['file']['name']);
             
             $allowedExtensions = $utility->getAllExtensions();
             $allowedMimes = $utility->getAllMimeTypes();

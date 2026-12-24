@@ -89,6 +89,7 @@ class Auth
         $row = $this->db->single();
 
         if (!$row) {
+            sleep(random_int(2, 4));
             return 401; // Invalid credentials
         }
 
@@ -112,9 +113,7 @@ class Auth
             (\password_verify($password, $row->password)) &&
             ($account_locked == false)
         ) {
-            $last_login = $row->last_login;
-
-            $this->db->prepare('UPDATE users SET failed_login = 0 WHERE username = (:user) LIMIT 1;');
+            $this->db->prepare('UPDATE users SET failed_login = 0, last_login = now() WHERE username = (:user) LIMIT 1;');
 
             $this->db->bind(':user', $username, \PDO::PARAM_STR);
 
@@ -125,7 +124,7 @@ class Auth
             sleep(random_int(2, 4));
 
             $this->db->prepare(
-                'UPDATE users SET failed_login = (failed_login + 1) WHERE username = (:user) LIMIT 1;'
+                'UPDATE users SET failed_login = (failed_login + 1), last_login = now() WHERE username = (:user) LIMIT 1;'
             );
 
             $this->db->bind(':user', $username, \PDO::PARAM_STR);
@@ -134,12 +133,6 @@ class Auth
 
             return 401;
         }
-
-        $this->db->prepare('UPDATE users SET last_login = now() WHERE username = (:user) LIMIT 1;');
-
-        $this->db->bind(':user', $username, \PDO::PARAM_STR);
-
-        $this->db->execute();
     }
 
 
@@ -203,7 +196,11 @@ class Auth
      */
     public function checkToken($user_token, $session_token)
     {
-        return (isset($session_token) && $user_token == $session_token);
+        if (!is_string($user_token) || !is_string($session_token)) {
+            return false;
+        }
+
+        return hash_equals($session_token, $user_token);
     }
 
     /**
