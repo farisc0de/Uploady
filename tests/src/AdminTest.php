@@ -134,7 +134,7 @@ final class AdminTest extends TestCase
 
         try {
             $admin = $this->admin();
-            preg_match_all('#(?:src|href)="' . preg_quote($this->app->url) . '/([^"]+\.(?:js|css))"#', $admin->get($page)->body, $files);
+            preg_match_all('#(?:src|href)="' . preg_quote($this->app->url) . '/([^"]+\.(?:js|css)(?:\?v=\d+)?)"#', $admin->get($page)->body, $files);
             self::assertNotEmpty($files[1]);
 
             foreach ($files[1] as $file) {
@@ -281,7 +281,7 @@ final class AdminTest extends TestCase
     public function testLanguageWithoutAFileIsShownInEnglish(): void
     {
         $admin = $this->admin();
-        $file = $this->app->path('languages/fr.json');
+        $file = $this->app->path('uploads/settings/languages/fr.json');
         $admin->get('admin/languages/actions/changeStatus.php?lang=fr&status=active&csrf=' . $admin->token());
         self::assertFileExists($file);
         self::assertStringContainsString('lang="fr"', $this->guest()->get('login.php?lang=fr')->body);
@@ -289,6 +289,76 @@ final class AdminTest extends TestCase
         unlink($file);
 
         self::assertStringContainsString('lang="en"', $this->guest()->get('login.php?lang=fr')->body);
+    }
+
+    #[DataProvider('customCode')]
+    public function testCustomCodeIsSavedInTheUploadFolder(string $type, string $code): void
+    {
+        $admin = $this->admin();
+        $save = fn(string $button) => $admin->submit('admin/custom/actions/save.php', ['button' => $button, 'editor' => $code], 'admin/custom/view.php')->body;
+        $default = $this->app->path("assets/{$type}/custom.{$type}");
+        $before = file_get_contents($default);
+
+        self::assertSame('success', $save($type));
+        self::assertSame('error', $save('php'));
+        self::assertSame($before, file_get_contents($default), 'An update replaces this file');
+
+        preg_match("#{$this->app->url}/(uploads/settings/custom\.{$type}\?v=\d+)\"#", $this->guest()->get('login.php')->body, $link);
+        self::assertSame($code, $this->guest()->get($link[1])->body);
+        self::assertStringContainsString(htmlspecialchars($code, ENT_QUOTES), $admin->get('admin/custom/view.php')->body);
+    }
+
+    public static function customCode(): array
+    {
+        return [['js', 'if (1 < 2) { document.title += "</div><b>&amp;"; }'], ['css', 'body > p::before { content: "<"; }']];
+    }
+
+    public function testCustomCodeOfOldVersionsIsStillUsed(): void
+    {
+        $file = $this->app->path('assets/css/custom.css');
+        $before = file_get_contents($file);
+        file_put_contents($file, 'body { color: red; }');
+
+        try {
+            self::assertStringContainsString("{$this->app->url}/assets/css/custom.css?v=", $this->guest()->get('login.php')->body);
+            self::assertStringContainsString('body { color: red; }', $this->admin()->get('admin/custom/view.php')->body);
+        } finally {
+            file_put_contents($file, $before);
+        }
+    }
+
+    public function testOnlyChangedTextsAreSaved(): void
+    {
+        $admin = $this->admin();
+        $file = $this->app->path('uploads/settings/languages/it.json');
+        $save = fn(array $texts) => $admin->submit('admin/languages/actions/edit.php', ['lang' => 'it', 'update_general' => ''] + $texts, 'admin/languages/edit.php?lang=it')->location;
+        $italian = json_decode(file_get_contents($this->app->path('languages/it.json')), true)['general'];
+
+        // This one has an apostrophe
+        $unchanged = ['general_account_settings' => $italian['account_settings']];
+        self::assertStringEndsWith('msg=language_updated', $save($unchanged + ['general_welcome_back' => 'Ciao "amico"', 'general_drop_files' => 'Qui']));
+        self::assertSame(
+            ['general' => ['welcome_back' => 'Ciao &quot;amico&quot;', 'drop_files' => 'Qui']],
+            json_decode(file_get_contents($file), true)
+        );
+        self::assertStringContainsString('Ciao &quot;amico&quot;', $this->guest()->get('login.php?lang=it')->body);
+        self::assertStringContainsString('"drop_files":"Qui"', $admin->get('index.php?lang=it')->body);
+        self::assertStringNotContainsString('Ciao', $this->guest()->get('login.php?lang=en')->body);
+
+        $save(['general_welcome_back' => $italian['welcome_back'], 'general_drop_files' => $italian['drop_files']]);
+        self::assertSame('{}', file_get_contents($file));
+    }
+
+    public function testNewLanguageCanBeTranslated(): void
+    {
+        $admin = $this->admin();
+        $admin->get('admin/languages/actions/changeStatus.php?lang=fr&status=active&csrf=' . $admin->token());
+        $admin->submit('admin/languages/actions/edit.php', ['lang' => 'fr', 'update_general' => '', 'general_welcome_back' => 'Bienvenue'], 'admin/languages/edit.php?lang=fr');
+
+        $page = $this->guest()->get('login.php?lang=fr')->body;
+        self::assertStringContainsString('lang="fr"', $page);
+        self::assertStringContainsString('Bienvenue', $page);
+        self::assertFileDoesNotExist($this->app->path('languages/fr.json'));
     }
 
     public function testSettingsAreStoredWithoutChanges(): void
@@ -328,12 +398,11 @@ final class AdminTest extends TestCase
     public function testActionNeedsCsrfToken(string $method, string $action, array $fields = []): void
     {
         $admin = $this->admin();
-        $script = file_get_contents($this->app->path('assets/js/custom.js'));
 
         $response = $method === 'GET' ? $admin->get("admin/{$action}") : $admin->post("admin/{$action}", ['csrf' => 'wrong'] + $fields);
 
         self::assertTrue($response->status === 403 || str_contains($response->location, 'msg=csrf'));
-        self::assertSame($script, file_get_contents($this->app->path('assets/js/custom.js')));
+        self::assertSame([], glob($this->app->path('uploads/settings/custom.*')));
     }
 
     public static function actionsWithToken(): array

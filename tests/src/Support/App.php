@@ -94,6 +94,8 @@ final class App
             'recaptcha_status')");
         $this->query("UPDATE languages SET is_active = (language_code IN ('en', 'ar', 'it'))");
 
+        array_map('unlink', glob($this->path('uploads/settings/{custom.*,languages/*}'), GLOB_BRACE));
+
         foreach (glob($this->path('uploads/*'), GLOB_ONLYDIR) as $folder) {
             if (basename($folder) !== 'settings') {
                 $this->deleteFolder($folder);

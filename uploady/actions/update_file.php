@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             }
 
             if (Uploady\VirusScanner::fromSettings($st)->scan($_FILES['file']['tmp_name'])->isInfected()) {
-                throw new \RuntimeException($lang["general"]['upload_failed'] ?? 'Upload failed');
+                throw new \RuntimeException($lang["general"]['upload_failed']);
             }
 
             if (move_uploaded_file($_FILES['file']['tmp_name'], $targetPath)) {
@@ -93,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                     "url" => $utils->siteUrl('/' . UPLOAD_FOLDER . '/' . $_SESSION['user_id'] . '/' . rawurlencode($targetFilename)),
                 ]);
             } else {
-                throw new \RuntimeException($lang["general"]['upload_failed'] ?? 'Failed to save file');
+                throw new \RuntimeException($lang["general"]['upload_failed']);
             }
 
         } catch (\RuntimeException $e) {
@@ -102,9 +102,10 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 "error" => $e->getMessage(),
             ]);
         } catch (\Exception $e) {
+            error_log("Uploady could not save an image: " . $e->getMessage());
             http_response_code(500);
             echo json_encode([
-                "error" => $lang["general"]['upload_failed'] ?? 'Upload failed: ' . $e->getMessage(),
+                "error" => $lang["general"]['upload_failed'],
             ]);
         }
     }

@@ -68,19 +68,16 @@ include_once 'logic/authLogic.php';
                                 <div class="col-lg-7 mb-4 mb-lg-0">
                                     <div class="mb-4">
                                         <h5 class="border-bottom pb-2"><?= $lang["general"]['what_is_2fa'] ?? 'What is Two-Factor Authentication?'; ?></h5>
-                                        <p class="text-muted">
-                                            2FA is an enhanced level of security for your account. Each time you login, an extra step where you will need to enter a unique code will be required to gain access to your account.
-                                        </p>
-                                        <p class="text-muted">
-                                            To enable 2FA, download the <b>Google Authenticator</b> app from Apple Store or Google Play Store and scan the QR code.
-                                        </p>
+                                        <p class="text-muted"><?= $lang["general"]['2fa_info']; ?></p>
+                                        <p class="text-muted"><?= $lang["general"]['2fa_setup_info']; ?></p>
                                     </div>
 
                                     <div class="alert alert-warning">
                                         <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i><?= $lang["general"]['important'] ?? 'Important'; ?></h5>
                                         <p class="mb-0">
-                                            You need to scan the code with the app. Please backup the QR code by saving it and keep the key somewhere safe in case you lose your phone. 
-                                            <strong>You will not be able to login if you can't provide the code.</strong> If you disable 2FA and re-enable it, you will need to scan a new code.
+                                            <?= $lang["general"]['2fa_backup_note']; ?>
+                                            <strong><?= $lang["general"]['2fa_code_required']; ?></strong>
+                                            <?= $lang["general"]['2fa_reenable_note']; ?>
                                         </p>
                                     </div>
 
@@ -169,12 +166,12 @@ include_once 'logic/authLogic.php';
                 
                 // Update tooltip
                 var tooltip = bootstrap.Tooltip.getInstance(copyButton);
-                copyButton.setAttribute('data-bs-original-title', '<?= $lang["general"]['copied'] ?? 'Copied!'; ?>');
+                copyButton.setAttribute('data-bs-original-title', <?= json_encode($lang["general"]['copied'] ?? 'Copied!', JSON_HEX_TAG); ?>);
                 if (tooltip) tooltip.update();
                 
                 // Reset tooltip after 2 seconds
                 setTimeout(function() {
-                    copyButton.setAttribute('data-bs-original-title', '<?= $lang["general"]['copy_to_clipboard'] ?? 'Copy to clipboard'; ?>');
+                    copyButton.setAttribute('data-bs-original-title', <?= json_encode($lang["general"]['copy_to_clipboard'] ?? 'Copy to clipboard', JSON_HEX_TAG); ?>);
                     if (tooltip) tooltip.update();
                 }, 2000);
             });

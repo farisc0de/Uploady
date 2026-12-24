@@ -92,7 +92,7 @@ include_once APP_PATH . 'logic/indexLogic.php';
               <i class="fas fa-lock fa-3x"></i>
             </div>
             <h5><?= $lang['features']['file_secure'] ?? 'Secure'; ?></h5>
-            <p class="text-muted"><?= $lang['features']['file_secure_desc'] ?? 'Your files are encrypted and protected'; ?></p>
+            <p class="text-muted"><?= $lang['features']['file_secure_desc'] ?? 'Your files are protected'; ?></p>
           </div>
         </div>
         <div class="col-md-4">
@@ -119,13 +119,24 @@ include_once APP_PATH . 'logic/indexLogic.php';
 </div>
 
 <script>
+  const uploadTexts = <?= json_encode(array_intersect_key($lang["general"], array_flip([
+                        'drop_files',
+                        'remove_file',
+                        'cancel_upload',
+                        'cancel_upload_confirm',
+                        'download_file',
+                        'file_is_too_large',
+                        'file_type_is_not_allowed',
+                        'max_files_exceeded',
+                      ])), JSON_HEX_TAG); ?>;
+
   document.addEventListener('DOMContentLoaded', function() {
     // Initialize Dropzone with custom options
     Dropzone.options.myDropzone = {
       paramName: "file",
       maxFilesize: parseFloat(document.getElementById('max_file_size').value),
       acceptedFiles: "<?php echo $allowedExtensions; ?>",
-      dictDefaultMessage: `<i class="fas fa-cloud-upload-alt fa-3x mb-3"></i><br>${<?= json_encode($lang["general"]['dropzone_message'] ?? 'Drop files here or click to upload'); ?>}`,
+      dictDefaultMessage: `<i class="fas fa-cloud-upload-alt fa-3x mb-3"></i><br>${<?= json_encode($lang["general"]['dropzone_message'] ?? 'Drop files here or click to upload', JSON_HEX_TAG); ?>}`,
       init: function() {
         this.on("addedfile", function(file) {
           document.getElementById('upload-progress').classList.remove('d-none');

@@ -4,6 +4,7 @@ require_once  '../../session.php';
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $status = null;
     $settings = new Uploady\Settings($db);
+    $settings_folder = APP_PATH . UPLOAD_FOLDER . '/settings';
     $upload = new \Farisc0de\PhpFileUploading\Upload(new \Farisc0de\PhpFileUploading\Utility());
 
     if ($auth->checkToken($_POST['csrf'], $_SESSION['csrf']) == false) {
@@ -31,11 +32,14 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         }
 
         if (isset($_FILES['website_logo']) && $_FILES['website_logo']['error'] == UPLOAD_ERR_OK) {
+            // It does not exist if the upload folder is an empty directory of a Docker host
+            is_dir($settings_folder) || mkdir($settings_folder, 0755, true);
+
             $upload->setSiteUrl(SITE_URL);
 
             $upload->setUploadFolder([
                 "folder_name" => UPLOAD_FOLDER . "/settings",
-                "folder_path" => realpath(APP_PATH . "/" . UPLOAD_FOLDER . "/settings"),
+                "folder_path" => $settings_folder,
             ]);
 
             $upload->enableProtection();
@@ -65,11 +69,14 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         }
 
         if (isset($_FILES['website_favicon']) && $_FILES['website_favicon']['error'] == UPLOAD_ERR_OK) {
+            // It does not exist if the upload folder is an empty directory of a Docker host
+            is_dir($settings_folder) || mkdir($settings_folder, 0755, true);
+
             $upload->setSiteUrl(SITE_URL);
 
             $upload->setUploadFolder([
                 "folder_name" => UPLOAD_FOLDER . "/settings",
-                "folder_path" => realpath(APP_PATH . "/" . UPLOAD_FOLDER . "/settings"),
+                "folder_path" => $settings_folder,
             ]);
 
             $upload->enableProtection();

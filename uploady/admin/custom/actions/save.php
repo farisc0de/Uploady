@@ -8,12 +8,10 @@ if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
     exit;
 }
 
-if ($_POST['button'] == "css") {
-    file_put_contents(APP_PATH . "/assets/css/custom.css", $_POST['editor']);
-}
+$type = $_POST['button'] ?? '';
 
-if ($_POST['button'] == "js") {
-    file_put_contents(APP_PATH . "/assets/js/custom.js", $_POST['editor']);
-}
+$saved = in_array($type, ['css', 'js'], true)
+    && is_string($_POST['editor'] ?? null)
+    && Uploady\CustomFiles::save("custom.{$type}", $_POST['editor']);
 
-echo "success";
+echo $saved ? "success" : "error";

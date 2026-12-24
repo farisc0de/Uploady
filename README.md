@@ -112,7 +112,7 @@ You can also keep the file as it is and set the [environment variables](#configu
 4. Allow the web server to write to these files and directories:
 
 ```bash
-chmod 775 uploads/ languages/
+chmod 775 uploads/ uploads/settings/
 chmod 664 config/config.php config/environment.php
 ```
 
@@ -204,9 +204,8 @@ The size limits of the roles are in the admin panel. PHP must allow them too, so
 2. Back up your files and your database
 3. Replace the files, but **keep** these:
    - `config/config.php`, and `config/environment.php` if you changed it
-   - `uploads/`
-   - `assets/css/custom.css` and `assets/js/custom.js`, if you use custom code
-   - `languages/`, if you added or changed translations
+   - `uploads/`. It also has your logo, your custom code and your changes to the translations, in `uploads/settings/`
+   - `assets/css/custom.css`, `assets/js/custom.js` and `languages/`, if you changed them with a version before v3.1.10
 4. If you changed the `.htaccess` file, add your changes to the new one
 
 With Docker, run this in the `uploady/` directory:
@@ -216,12 +215,12 @@ git pull
 docker compose up -d --build
 ```
 
-The database and the uploaded files are kept. Custom CSS, custom JavaScript and changed translations are not, so copy them first and copy them back after the update:
+The database, the uploaded files, your custom code and your changes to the translations are kept.
+
+**If you update from v3.1.9 or earlier**, custom code and translations are still inside the container. Before you update, copy them to the upload folder. Replace `en.json` with the languages that you changed:
 
 ```bash
-docker cp uploady:/var/www/html/assets/js/custom.js .
-docker cp uploady:/var/www/html/assets/css/custom.css .
-docker cp uploady:/var/www/html/languages .
+docker exec -w /var/www/html uploady sh -c 'mkdir -p uploads/settings/languages && cp assets/js/custom.js assets/css/custom.css uploads/settings/ && cp languages/en.json uploads/settings/languages/'
 ```
 
 ## ClamAV Integration (Optional)

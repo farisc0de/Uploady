@@ -19,10 +19,12 @@ final class LanguagesTest extends TestCase
         return json_decode(file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    public function testEveryTextInTheCodeExistsInEnglish(): void
+    /**
+     * The texts that are used in the code
+     */
+    private function usedTexts(): array
     {
-        $english = $this->load("{$this->source()}/languages/en.json");
-        $missing = [];
+        $used = [];
 
         foreach (
             new RecursiveIteratorIterator(new RecursiveDirectoryIterator(
@@ -34,22 +36,47 @@ final class LanguagesTest extends TestCase
                 continue;
             }
 
-            // A text with ?? has a default in the code
             preg_match_all(
-                '/\$lang\[["\'](\w+)["\']\]\[["\'](\w+)["\']\](\s*\?\?)?/',
+                '/\$lang\[["\'](\w+)["\']\]\[["\'](\w+)["\']\]/',
                 file_get_contents($file->getPathname()),
                 $texts,
                 PREG_SET_ORDER
             );
 
             foreach ($texts as $text) {
-                if (!isset($text[3]) && !isset($english[$text[1]][$text[2]])) {
-                    $missing[] = "{$text[1]}.{$text[2]} in {$file->getFilename()}";
-                }
+                $used["{$text[1]}.{$text[2]}"] = [$text[1], $text[2]];
             }
         }
 
-        self::assertSame([], $missing);
+        return $used;
+    }
+
+    public function testEveryTextIsTranslated(): void
+    {
+        $used = $this->usedTexts();
+        self::assertGreaterThan(200, count($used));
+
+        foreach (glob("{$this->source()}/languages/*.json") as $file) {
+            $texts = $this->load($file);
+
+            self::assertSame(
+                [],
+                array_keys(array_filter($used, fn($text) => trim($texts[$text[0]][$text[1]] ?? '') === '')),
+                basename($file)
+            );
+        }
+    }
+
+    /**
+     * An apostrophe in a translation would end the string
+     */
+    public function testTextsInScriptsAreEncoded(): void
+    {
+        foreach (glob("{$this->source()}/{*,profile/*,components/*}.php", GLOB_BRACE) as $file) {
+            preg_match_all('#<script\b[^>]*>.*?</script>#s', file_get_contents($file), $scripts);
+
+            self::assertDoesNotMatchRegularExpression('/<\?= ?\$lang/', implode($scripts[0]), basename($file));
+        }
     }
 
     public function testLanguageFilesAreValid(): void

@@ -14,7 +14,7 @@ if (strpos($_SERVER['REQUEST_URI'], 'edit.php') !== false) {
 }
 
 $utils->script("js/main.js");
-$utils->script("js/custom.js");
+$utils->script($utils->siteUrl(Uploady\CustomFiles::codeUrl("js")));
 
 if (isset($page) && $page == 'index') {
     $utils->script("js/upload.js");

@@ -142,8 +142,8 @@ include_once APP_PATH . 'logic/signupLogic.php';
                 // Update tooltip
                 const tooltip = bootstrap.Tooltip.getInstance(this);
                 const newTitle = type === 'password' ?
-                    '<?= $lang["general"]['show_password'] ?? 'Show password'; ?>' :
-                    '<?= $lang["general"]['hide_password'] ?? 'Hide password'; ?>';
+                    <?= json_encode($lang["general"]['show_password'] ?? 'Show password', JSON_HEX_TAG); ?> :
+                    <?= json_encode($lang["general"]['hide_password'] ?? 'Hide password', JSON_HEX_TAG); ?>;
                 this.setAttribute('data-bs-original-title', newTitle);
                 if (tooltip) tooltip.update();
             });
@@ -170,19 +170,19 @@ include_once APP_PATH . 'logic/signupLogic.php';
                 // Update color based on strength
                 if (strength < 25) {
                     strengthMeter.className = 'w-100 bg-danger';
-                    status = '<?= $lang["general"]["password_weak"] ?? "Weak"; ?>';
+                    status = <?= json_encode($lang["general"]["password_weak"] ?? "Weak", JSON_HEX_TAG); ?>;
                 } else if (strength < 50) {
                     strengthMeter.className = 'w-100 bg-warning';
-                    status = '<?= $lang["general"]["password_fair"] ?? "Fair"; ?>';
+                    status = <?= json_encode($lang["general"]["password_fair"] ?? "Fair", JSON_HEX_TAG); ?>;
                 } else if (strength < 75) {
                     strengthMeter.className = 'w-100 bg-info';
-                    status = '<?= $lang["general"]["password_good"] ?? "Good"; ?>';
+                    status = <?= json_encode($lang["general"]["password_good"] ?? "Good", JSON_HEX_TAG); ?>;
                 } else {
                     strengthMeter.className = 'w-100 bg-success';
-                    status = '<?= $lang["general"]["password_strong"] ?? "Strong"; ?>';
+                    status = <?= json_encode($lang["general"]["password_strong"] ?? "Strong", JSON_HEX_TAG); ?>;
                 }
 
-                strengthText.textContent = '<?= $lang["general"]["password_strength"] ?? "Password strength"; ?>: ' + status;
+                strengthText.textContent = <?= json_encode($lang["general"]["password_strength"] ?? "Password strength", JSON_HEX_TAG); ?> + ': ' + status;
             });
         }
     });

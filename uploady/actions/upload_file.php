@@ -161,9 +161,10 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             'error' => $e->getMessage(),
         ]);
     } catch (\Exception $e) {
+        error_log("Uploady could not save a file: " . $e->getMessage());
         http_response_code(500);
         echo json_encode([
-            'error' => $lang["general"]['upload_failed'] ?? 'Upload failed: ' . $e->getMessage(),
+            'error' => $lang["general"]['upload_failed'],
         ]);
     }
 }

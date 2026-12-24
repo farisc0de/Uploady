@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 
     $lang = $_POST['lang'];
+    $saved = true;
 
     if (isset($_POST['update_direction'])) {
         $language->updateLanguageDirection($lang, $_POST['direction']);
@@ -25,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
         }
 
-        $language->updateLanguage("general", $data, $lang);
+        $saved = $language->updateLanguage("general", $data, $lang);
     }
 
     if (isset($_POST['update_navbar'])) {
@@ -38,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
         }
 
-        $language->updateLanguage("navbar", $data, $lang);
+        $saved = $language->updateLanguage("navbar", $data, $lang);
     }
 
     if (isset($_POST['update_theme'])) {
@@ -51,8 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
         }
 
-        $language->updateLanguage("theme", $data, $lang);
+        $saved = $language->updateLanguage("theme", $data, $lang);
     }
 
-    $utils->redirect(SITE_URL . "/admin/languages/view.php?msg=language_updated");
+    $utils->redirect($utils->siteUrl("/admin/languages/view.php?msg=" . ($saved ? "language_updated" : "error")));
 }

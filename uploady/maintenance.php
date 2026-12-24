@@ -16,7 +16,7 @@
                     <p class="lead mb-4"><?= $lang['general']['maintenance_mode_body'] ?></p>
                     <div class="d-flex justify-content-center">
                         <div class="spinner-border text-primary me-2" role="status">
-                            <span class="visually-hidden">Loading...</span>
+                            <span class="visually-hidden"><?= $lang['general']['loading'] ?></span>
                         </div>
                         <span><?= $lang['general']['please_wait'] ?? 'Please check back soon' ?></span>
                     </div>

@@ -123,8 +123,8 @@ include_once APP_PATH . 'logic/loginLogic.php';
                 // Update tooltip
                 const tooltip = bootstrap.Tooltip.getInstance(this);
                 const newTitle = type === 'password' ?
-                    '<?= $lang["general"]['show_password'] ?? 'Show password'; ?>' :
-                    '<?= $lang["general"]['hide_password'] ?? 'Hide password'; ?>';
+                    <?= json_encode($lang["general"]['show_password'] ?? 'Show password', JSON_HEX_TAG); ?> :
+                    <?= json_encode($lang["general"]['hide_password'] ?? 'Hide password', JSON_HEX_TAG); ?>;
                 this.setAttribute('data-bs-original-title', newTitle);
                 if (tooltip) tooltip.update();
             });

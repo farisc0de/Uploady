@@ -34,12 +34,12 @@
                             <div id="alert"></div>
                             <?= $utils->input('csrf', $_SESSION['csrf']); ?>
                             <h4>Custom Javascript Code</h4>
-                            <div id="jseditor" class="editor"><?php echo file_get_contents(APP_PATH . "/assets/js/custom.js"); ?></div>
+                            <div id="jseditor" class="editor"><?= htmlspecialchars(Uploady\CustomFiles::code('js'), ENT_QUOTES, 'UTF-8'); ?></div>
                             <div class="pt-3"></div>
                             <button class="btn btn-primary" id="saveJS">Update JS</button>
                             <hr />
                             <h4>Custom CSS Code</h4>
-                            <div id="csseditor" class="editor"><?php echo file_get_contents(APP_PATH . "/assets/css/custom.css"); ?></div>
+                            <div id="csseditor" class="editor"><?= htmlspecialchars(Uploady\CustomFiles::code('css'), ENT_QUOTES, 'UTF-8'); ?></div>
                             <div class="pt-3"></div>
                             <button class="btn btn-primary" id="saveCSS">Update CSS</button>
                         </div>
@@ -88,11 +88,11 @@
                     if (data == "success") {
                         $("#alert").html('<div class="alert alert-success">Custom code has been updated!</div>');
                     } else {
-                        $("#alert").html('<div class="alert alert-danger">Error in updating cusotm code!</div>');
+                        $("#alert").html('<div class="alert alert-danger">Error in updating custom code!</div>');
                     }
                 },
                 error: function() {
-                    $("#alert").html('<div class="alert alert-danger">Error in updating cusotm code!</div>');
+                    $("#alert").html('<div class="alert alert-danger">Error in updating custom code!</div>');
                 }
             });
         }

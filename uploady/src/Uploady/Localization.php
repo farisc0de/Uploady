@@ -82,6 +82,55 @@ class Localization
     }
 
     /**
+     * Read a language file that belongs to Uploady
+     *
+     * @param string $language
+     *  The language code
+     * @return array|null
+     *  Return the texts or null if there is no file
+     */
+    private function readFile(string $language): ?array
+    {
+        $path = $this->getLanguageFilePath($language);
+        $texts = $path && is_file($path) ? json_decode(file_get_contents($path), true) : null;
+
+        return is_array($texts) ? $texts : null;
+    }
+
+    /**
+     * Read the texts that an admin changed
+     *
+     * @param string $language
+     *  The language code
+     * @return array|null
+     *  Return the texts or null if there is no file
+     */
+    private function readChanges(string $language): ?array
+    {
+        $path = CustomFiles::path("languages/{$this->validateLanguageCode($language)}.json");
+        $texts = is_file($path) ? json_decode(file_get_contents($path), true) : null;
+
+        return is_array($texts) ? $texts : null;
+    }
+
+    /**
+     * Get the texts without the changes to this language
+     *
+     * The English text is used if a translation is missing.
+     *
+     * @param string $language
+     *  The language code
+     * @return array
+     *  Return the texts
+     */
+    private function defaultTexts(string $language): array
+    {
+        $texts = $this->readFile($language) ?? [];
+
+        return $language === 'en' ? $texts : array_replace_recursive($this->loadLangauge('en') ?? [], $texts);
+    }
+
+    /**
      * Function to load language file in array
      *
      * @param mixed $language
@@ -91,25 +140,14 @@ class Localization
      */
     public function loadLangauge(string $language): ?array
     {
-        $filePath = $this->getLanguageFilePath($language);
-        
-        if ($filePath === null || !file_exists($filePath)) {
+        $default = $this->readFile($language);
+        $changes = $this->readChanges($language);
+
+        if ($default === null && $changes === null) {
             return null;
         }
 
-        $content = file_get_contents($filePath);
-        if ($content === false) {
-            return null;
-        }
-
-        $data = json_decode($content, true);
-
-        if (!is_array($data)) {
-            return null;
-        }
-
-        // Show the English text if a translation is missing
-        return $language === 'en' ? $data : array_replace_recursive($this->loadLangauge('en') ?? [], $data);
+        return array_replace_recursive($this->defaultTexts($language), $changes ?? []);
     }
 
     /**
@@ -123,32 +161,9 @@ class Localization
     public function createLanguage(string $language): bool
     {
         $sanitized = $this->validateLanguageCode($language);
-        if ($sanitized === null) {
-            return false;
-        }
 
-        $templatePath = $this->getLanguageFilePath('en');
-        if ($templatePath === null || !file_exists($templatePath)) {
-            return false;
-        }
-
-        $targetPath = $this->languagesDir . '/' . $sanitized . '.json';
-        
-        if (!str_starts_with(realpath(dirname($targetPath)) ?: '', $this->languagesDir)) {
-            return false;
-        }
-
-        $content = file_get_contents($templatePath);
-        if ($content === false) {
-            return false;
-        }
-
-        $data = json_decode($content, true);
-        if (!is_array($data)) {
-            return false;
-        }
-
-        return @file_put_contents($targetPath, json_encode($data, JSON_PRETTY_PRINT)) !== false;
+        // It has no texts yet, so the English ones are shown
+        return $sanitized !== null && CustomFiles::save("languages/{$sanitized}.json", '{}');
     }
 
     /**
@@ -187,30 +202,31 @@ class Localization
      */
     public function updateLanguage(string $type, array $data, string $language): bool
     {
-        $filePath = $this->getLanguageFilePath($language);
-        
-        if ($filePath === null || !file_exists($filePath)) {
-            return false;
-        }
+        $sanitized = $this->validateLanguageCode($language);
 
-        $content = file_get_contents($filePath);
-        if ($content === false) {
-            return false;
-        }
-
-        $file = json_decode($content, true);
-        if (!is_array($file)) {
+        if ($sanitized === null || !$this->loadLangauge($language)) {
             return false;
         }
 
         $type = preg_replace('/[^a-zA-Z0-9_]/', '', $type);
-        
+        $default = $this->defaultTexts($language);
+        $changes = $this->readChanges($language) ?? [];
+
+        // Only store the changed texts, so an update can improve the other ones
         foreach ($data as $key => $value) {
             $safeKey = preg_replace('/[^a-zA-Z0-9_]/', '', $key);
-            $file[$type][$safeKey] = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+
+            if ($value === html_entity_decode($default[$type][$safeKey] ?? '', ENT_QUOTES, 'UTF-8')) {
+                unset($changes[$type][$safeKey]);
+            } else {
+                $changes[$type][$safeKey] = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+            }
         }
 
-        return file_put_contents($filePath, json_encode($file, JSON_PRETTY_PRINT)) !== false;
+        return CustomFiles::save(
+            "languages/{$sanitized}.json",
+            json_encode((object) array_filter($changes), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
+        );
     }
 
     /**

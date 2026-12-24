@@ -172,12 +172,12 @@ include_once 'logic/accountLogic.php';
             
             // Update tooltip
             var tooltip = bootstrap.Tooltip.getInstance(this);
-            this.setAttribute('data-bs-original-title', '<?= $lang["general"]['copied'] ?? 'Copied!' ?>');
+            this.setAttribute('data-bs-original-title', <?= json_encode($lang["general"]['copied'] ?? 'Copied!', JSON_HEX_TAG); ?>);
             if (tooltip) tooltip.update();
             
             // Reset tooltip after 2 seconds
             setTimeout(function() {
-                document.getElementById('copy-api-key').setAttribute('data-bs-original-title', '<?= $lang["general"]['copy_to_clipboard'] ?? 'Copy to clipboard' ?>');
+                document.getElementById('copy-api-key').setAttribute('data-bs-original-title', <?= json_encode($lang["general"]['copy_to_clipboard'] ?? 'Copy to clipboard', JSON_HEX_TAG); ?>);
                 if (tooltip) tooltip.update();
             }, 2000);
         });
