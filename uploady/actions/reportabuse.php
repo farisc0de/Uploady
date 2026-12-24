@@ -11,6 +11,10 @@ $handler = new Uploady\Handler\UploadHandler($db);
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $fileId = $utils->sanitize($_POST['fileid'] ?? '');
 
+    if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+        $utils->redirect($utils->siteUrl("/reportabuse.php?msg=csrf&file_id=" . urlencode($fileId)));
+    }
+
     if (!$handler->fileExist($fileId)) {
         $utils->redirect(SITE_URL . "/reportabuse.php?msg=file_not_found&file_id=" . urlencode($fileId));
     }

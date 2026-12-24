@@ -1,6 +1,6 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/src/start_session.php';
 
 include_once 'config/config.php';
 

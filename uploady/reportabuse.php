@@ -60,6 +60,10 @@
                             </div>
                         <?php endif; ?>
 
+                        <?php if ($_GET['msg'] == 'csrf') : ?>
+                            <?= $utils->alert($lang["general"]['csrf_error'], 'danger', 'times-circle'); ?>
+                        <?php endif; ?>
+
                         <?php if ($_GET['msg'] == 'report_failed') : ?>
                             <div class="alert alert-danger d-flex align-items-center" role="alert">
                                 <div class="me-3">
@@ -87,6 +91,7 @@
                     </div>
 
                     <form method="post" action="actions/reportabuse.php">
+                        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
                         <div class="mb-4">
                             <label for="emailaddress" class="form-label"><?= $lang["general"]['your_email'] ?? 'Your Email Address'; ?> <span class="text-danger">*</span></label>
                             <div class="input-group">

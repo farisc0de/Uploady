@@ -6,7 +6,7 @@
  * This file handles the database installation using the fluent Schema Builder API
  */
 
-session_start();
+require_once dirname(__DIR__) . '/src/start_session.php';
 
 if (ENVIRONMENT == 'production' || ENVIRONMENT == 'testing' || ENVIRONMENT == 'development') {
     header("Location: /");

@@ -32,7 +32,10 @@ final class ApiTest extends TestCase
         $file = $this->guest()->get("api/list/{$response->json('file_id')}");
         self::assertSame(200, $file->status);
         self::assertSame($response->json('filename'), $file->json('filename'));
-        self::assertStringNotContainsString('ip_address', $file->body);
+
+        $private = ['user_id', 'deletelink', 'editlink', 'ip_address', 'country', 'browser', 'os', 'user_data'];
+        self::assertSame([], array_intersect($private, array_keys(json_decode($file->body, true))));
+        self::assertStringNotContainsString('127.0.0.1"', $file->body, 'The IP address of the uploader');
 
         self::assertSame(404, $this->guest()->get('api/list/unknown')->status);
     }

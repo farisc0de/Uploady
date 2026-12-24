@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 include_once __DIR__ . "/bootstrap.php";
 
-session_start();
+require_once dirname(__DIR__) . '/src/start_session.php';
 
 use Uploady\Handler\UploadHandler;
 

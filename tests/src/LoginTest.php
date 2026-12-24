@@ -17,6 +17,20 @@ final class LoginTest extends TestCase
         self::assertSame('login.php', $bob->get('profile/my_files.php')->location);
     }
 
+    public function testSessionCookieIsProtected(): void
+    {
+        foreach (['login.php', 'logout.php', 'admin/index.php', 'api/list/x'] as $page) {
+            $cookies = preg_grep('/^Set-Cookie: PHPSESSID=/i', $this->guest()->headers($page));
+
+            self::assertNotEmpty($cookies, $page);
+
+            foreach ($cookies as $cookie) {
+                self::assertMatchesRegularExpression('/; HttpOnly/i', $cookie, $page);
+                self::assertMatchesRegularExpression('/; SameSite=Lax/i', $cookie, $page);
+            }
+        }
+    }
+
     public function testWrongPasswordIsRejectedAndCounted(): void
     {
         $this->createUser('bob');

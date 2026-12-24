@@ -74,10 +74,16 @@ class API
             exit();
         }
 
-        // Only expose public file metadata. The raw row also contains
-        // user_data (IP address, country, browser, OS) which must never
-        // be disclosed through the API.
-        echo $file->file_data;
+        // This route does not need a key, so it only shows what is also on the
+        // download page. The row also has the IP address and the browser of the
+        // uploader, and the links to edit and delete the file.
+        echo json_encode(array_intersect_key(
+            json_decode($file->file_data, true),
+            array_flip([
+                'file_id', 'filename', 'filehash', 'filesize', 'filetype', 'filemime',
+                'uploaddate', 'fileurl', 'directlink', 'downloadlink', 'qrcode',
+            ])
+        ));
     }
 
     private function handlePostRequest(): void

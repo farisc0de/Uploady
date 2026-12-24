@@ -71,6 +71,18 @@ final class Browser
         curl_setopt($this->curl, CURLOPT_COOKIELIST, "Set-Cookie: {$name}={$value}; domain=127.0.0.1; path=/");
     }
 
+    /**
+     * Open a page and return the lines of its headers
+     */
+    public function headers(string $path): array
+    {
+        curl_setopt($this->curl, CURLOPT_HEADER, true);
+        $response = $this->get($path);
+        curl_setopt($this->curl, CURLOPT_HEADER, false);
+
+        return explode("\r\n", strstr($response->body, "\r\n\r\n", true));
+    }
+
     public function cookie(string $name): ?string
     {
         foreach (curl_getinfo($this->curl, CURLINFO_COOKIELIST) as $line) {

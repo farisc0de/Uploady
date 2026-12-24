@@ -110,6 +110,34 @@ chmod 775 uploady/storage/
 6. Follow the installation wizard
 7. Delete `install.php` after successful installation
 
+### Nginx
+
+Nginx does not read the `.htaccess` files of Uploady. Without these rules, an uploaded SVG file can run scripts on your website:
+
+```nginx
+# Uploaded files must not run scripts on your website
+location ^~ /uploads/ {
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Content-Security-Policy "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox" always;
+
+    # Browsers can't open PDF files with a sandbox policy
+    location ~* \.pdf$ {
+        add_header X-Content-Type-Options "nosniff" always;
+    }
+}
+
+# Logs can contain email addresses and server details
+location ~* \.log$ {
+    deny all;
+}
+
+location /api/ {
+    try_files $uri /api/index.php?$query_string;
+}
+```
+
+Put them before the `location` of your PHP files. If you changed the upload folder, use its name instead of `uploads`.
+
 ### Docker Deployment
 
 1. Clone the repository:
