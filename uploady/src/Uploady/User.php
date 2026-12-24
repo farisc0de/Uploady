@@ -329,22 +329,6 @@ class User
     }
 
     /**
-     * Get the secret key from the database
-     *
-     * @param mixed $username
-     *  The username you want to get the secret key
-     * @return mixed
-     *  Return the secret key from the database
-     * @throws \PDOException
-     *  Throw PDOException if the query fails
-     */
-    public function getSecret($username)
-    {
-        $data = $this->get($username);
-        return $data->otp_secret;
-    }
-
-    /**
      * Regenrate the session id and set the OTP session to true
      *
      * @return void

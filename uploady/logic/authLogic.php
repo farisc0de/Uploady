@@ -16,9 +16,9 @@ if (!isset($_SESSION['loggedin'])) {
     $_SESSION['OTP'] = false;
 }
 
-$uniqueid = $auth->generateDeviceID();
+$account = $user->get($_SESSION['username']);
 
-if ($auth->checkDeviceId($uniqueid) == true) {
+if ($auth->checkTrustedDeviceToken($account, $_COOKIE['trusted_device'] ?? null)) {
     $user->regenerateSession();
 }
 
@@ -26,14 +26,13 @@ $g = new \RobThree\Auth\TwoFactorAuth(new \RobThree\Auth\Providers\Qr\ImageChart
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $code = $utils->sanitize($_POST['otp_code']);
-    $secret = $user->getSecret($_SESSION['username']);
 
-    if ($g->verifyCode($secret, $code)) {
+    if ($g->verifyCode($account->otp_secret, $code)) {
         if (isset($_POST['remberme'])) {
-            if (!isset($_COOKIE['2fa'])) {
-                $utils->createCookie("2fa", true);
-                $utils->createCookie("device_id", $uniqueid);
-            }
+            $utils->createCookie(
+                "trusted_device",
+                $auth->generateTrustedDeviceToken($account, time() + 60 * 60 * 24 * 30)
+            );
         }
 
         $user->regenerateSession();

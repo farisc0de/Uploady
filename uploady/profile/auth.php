@@ -61,7 +61,6 @@ include_once 'logic/authLogic.php';
                 </div>
                 <div class="card-body p-4">
                     <form method="POST" action="actions/auth.php">
-                        <?= $utils->input('id', $data->id); ?>
                         <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
                         <?php if (!$user->isTwoFAEnabled($username)) : ?>

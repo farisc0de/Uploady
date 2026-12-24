@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         $file = json_decode($fileRow->file_data);
         $handler->deleteFileAsAdmin($id);
-        $utils->deleteUploadedFile($fileRow->user_id, $file->filename);
+        $utils->deleteUploadedFile($fileRow->user_id, $file);
     }
 
     $utils->redirect($utils->siteUrl('/admin/files/view.php?msg=file_deleted'));

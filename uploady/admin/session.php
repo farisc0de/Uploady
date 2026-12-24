@@ -36,9 +36,7 @@ if (isset($_SESSION)) {
 
         if ($user->isTwoFAEnabled($username) == true) {
             if (!isset($_SESSION['OTP']) || $_SESSION['OTP'] != true) {
-                if (!strpos($current_url, "auth.php")) {
-                    $utils->redirect($utils->siteUrl("/auth.php"));
-                }
+                $utils->redirect($utils->siteUrl("/auth.php"));
             }
         }
 

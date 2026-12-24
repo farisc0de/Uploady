@@ -2,6 +2,12 @@
 
 include_once '../../session.php';
 
+if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+    http_response_code(403);
+    echo "csrf";
+    exit;
+}
+
 if ($_POST['button'] == "css") {
     file_put_contents(APP_PATH . "/assets/css/custom.css", $_POST['editor']);
 }

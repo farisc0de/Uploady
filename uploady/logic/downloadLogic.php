@@ -13,7 +13,7 @@ $file_settings = json_decode($file->file_settings, true);
 if ($file_settings['delete_at']["downloads"] != 0) {
     if ($file_settings['delete_at']["downloads"] <= $file->downloads) {
         $handler->deleteFileAsAdmin($_GET['file_id']);
-        $utils->deleteUploadedFile($file->user_id, $file_data->filename);
+        $utils->deleteUploadedFile($file->user_id, $file_data);
         $utils->redirect(SITE_URL);
     }
 }
@@ -24,7 +24,7 @@ if ($file_settings['delete_at']["days"] != 0) {
         round((time() - strtotime($file->uploaded_at)) / (60 * 60 * 24))
     ) {
         $handler->deleteFileAsAdmin($_GET['file_id']);
-        $utils->deleteUploadedFile($file->user_id, $file_data->filename);
+        $utils->deleteUploadedFile($file->user_id, $file_data);
         $utils->redirect(SITE_URL);
     }
 }

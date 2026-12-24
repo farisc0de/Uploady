@@ -244,7 +244,7 @@ class Utils
     }
 
     /**
-     * Create a cookie that expires in 30 days when needed
+     * Create or replace a cookie that expires in 30 days
      *
      * @param string $name
      *  The cookie name
@@ -255,11 +255,7 @@ class Utils
      */
     public function createCookie($name, $value)
     {
-        if (!isset($_COOKIE[$name])) {
-            return setcookie($name, $value, time() + 60 * 60 * 24 * 30, "/", "", true, true);
-        }
-
-        return true;
+        return setcookie($name, $value, time() + 60 * 60 * 24 * 30, "/", "", true, true);
     }
 
     /**
@@ -676,14 +672,20 @@ class Utils
      *
      * @param string $userId
      *  The upload owner id (used as the folder name)
-     * @param string $filename
-     *  The stored filename to delete
+     * @param object $file
+     *  The decoded file_data of the file to delete
      * @return bool
      *  Return true if the file was deleted, false otherwise
      */
-    public function deleteUploadedFile($userId, $filename)
+    public function deleteUploadedFile($userId, $file)
     {
-        if (!is_string($userId) || !is_string($filename) || $filename === "") {
+        // Web uploads keep the name on disk in filehash. API uploads and files
+        // uploaded before v3.0 keep it in filename, and filehash is a bare
+        // content hash without an extension.
+        $filehash = $file->filehash ?? "";
+        $filename = str_contains($filehash, ".") ? $filehash : ($file->filename ?? "");
+
+        if (!is_string($userId) || $filename === "") {
             return false;
         }
 

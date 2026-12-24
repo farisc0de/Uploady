@@ -9,8 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } else {
         if (isset($_POST['enable'])) {
             if ($otpauth->verifyCode($_POST['otp_secret'], $_POST['otp_code'])) {
-                $user->update($_POST['id'], [
-                    'otp_status' => true,
+                $user->update($data->id, [
+                    'otp_status' => 1,
                     'otp_secret' => $_POST['otp_secret'],
                 ]);
                 $msg_code = "two_factor_enabled";
@@ -20,8 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
 
         if (isset($_POST['disable'])) {
-            $user->update($_POST['id'], [
-                'otp_status' => false,
+            $user->update($data->id, [
+                'otp_status' => 0,
                 'otp_secret' => ''
             ]);
             $msg_code = "two_factor_disabled";

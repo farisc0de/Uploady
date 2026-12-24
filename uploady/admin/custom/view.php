@@ -32,6 +32,7 @@
                         </div>
                         <div class="card-body">
                             <div id="alert"></div>
+                            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
                             <h4>Custom Javascript Code</h4>
                             <div id="jseditor" class="editor"><?php echo file_get_contents(APP_PATH . "/assets/js/custom.js"); ?></div>
                             <div class="pt-3"></div>
@@ -80,7 +81,8 @@
                 type: "POST",
                 data: {
                     editor: editor,
-                    button: button
+                    button: button,
+                    csrf: $("#csrf").val()
                 },
                 success: function(data) {
                     if (data == "success") {
@@ -88,6 +90,9 @@
                     } else {
                         $("#alert").html('<div class="alert alert-danger">Error in updating cusotm code!</div>');
                     }
+                },
+                error: function() {
+                    $("#alert").html('<div class="alert alert-danger">Error in updating cusotm code!</div>');
                 }
             });
         }

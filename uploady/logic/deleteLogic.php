@@ -11,7 +11,7 @@ if (isset($_GET['file_id']) && isset($_GET['user_id'])) {
     if ($handler->fileExist($fileID) && $handler->userExist($userID) && $_SESSION['user_id'] == $userID) {
         $file = json_decode($handler->getFile($fileID)->file_data);
         if ($handler->deleteFile($fileID, $userID)) {
-            $utils->deleteUploadedFile($userID, $file->filename);
+            $utils->deleteUploadedFile($userID, $file);
             $msg = $lang["general"]['file_deleted_success'];
         } else {
             $msg = $lang["general"]['file_deleted_failed'] . " ):";

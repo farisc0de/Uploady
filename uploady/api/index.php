@@ -54,6 +54,11 @@ switch ($route) {
         $api->processRequest($_SERVER['REQUEST_METHOD'], $id);
         break;
     case 'list':
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            $api->respondMethodNotAllowed(["GET"]);
+            break;
+        }
+
         $api->processRequest($_SERVER['REQUEST_METHOD'], $id);
         break;
     default:

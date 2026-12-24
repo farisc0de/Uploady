@@ -32,7 +32,7 @@ if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
         $file = json_decode($fileRow->file_data);
 
         if ($handler->deleteFile($fileID, $userID)) {
-            $utils->deleteUploadedFile($userID, $file->filename);
+            $utils->deleteUploadedFile($userID, $file);
             http_response_code(200);
             echo json_encode([
                 "status" => "success",

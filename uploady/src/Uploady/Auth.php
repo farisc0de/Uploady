@@ -54,14 +54,25 @@ class Auth
     }
 
     /**
-     * Generate a device id based on the browser user agent
+     * Generate a signed token used to skip 2FA on a trusted device
      *
+     * The signing key includes the 2FA secret and the password hash, so changing
+     * either one revokes every trusted device of the user.
+     *
+     * @param object $user
+     *  The user row
+     * @param int $expires
+     *  The timestamp when the token expires
      * @return string
-     *  Returns the user device id
+     *  Returns the token to store on the device
      */
-    public function generateDeviceID()
+    public function generateTrustedDeviceToken($user, $expires)
     {
-        return hash("sha256", $this->utils->sanitize($_SERVER['HTTP_USER_AGENT']));
+        return $expires . "." . hash_hmac(
+            "sha256",
+            "{$user->user_id}|{$expires}",
+            $user->otp_secret . $user->password
+        );
     }
 
     /**
@@ -166,22 +177,25 @@ class Auth
     }
 
     /**
-     * Check the browser unique id to verify the user
+     * Check if the device token was issued for the user and is still valid
      *
-     * @param string $uniqueid
-     *  The current session unique id to check aginst cookies
+     * @param object $user
+     *  The user row
+     * @param mixed $token
+     *  The token stored on the device
      * @return bool
      *  Return true if the token is correct false otherwise
      */
-    public function checkDeviceId($uniqueid)
+    public function checkTrustedDeviceToken($user, $token)
     {
-        if (isset($_COOKIE['2fa'])) {
-            if (isset($_COOKIE['device_id'])) {
-                return ($_COOKIE['2fa'] == $uniqueid);
-            }
+        if (!is_string($token) || empty($user->otp_secret)) {
+            return false;
         }
 
-        return false;
+        $expires = (int) $token;
+
+        return $expires > time() &&
+            hash_equals($this->generateTrustedDeviceToken($user, $expires), $token);
     }
 
     /**

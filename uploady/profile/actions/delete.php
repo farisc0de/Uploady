@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if ($handler->fileExist($id) && $handler->userExist($_SESSION['user_id'])) {
                 $file = json_decode($handler->getFile($id)->file_data);
                 if ($handler->deleteFile($id, $_SESSION['user_id'])) {
-                    $utils->deleteUploadedFile($_SESSION['user_id'], $file->filename);
+                    $utils->deleteUploadedFile($_SESSION['user_id'], $file);
                 }
             }
         }
