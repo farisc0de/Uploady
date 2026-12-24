@@ -7,6 +7,8 @@
     <?php include_once '../components/meta.php'; ?>
     <title>View Translations - <?= $st['website_name'] ?></title>
     <?php include_once '../components/css.php'; ?>
+    <?php $utils->style('vendor/suneditor/suneditor.min.css') ?>
+    <?php $utils->style('vendor/suneditor/suneditor-contents.min.css') ?>
 </head>
 
 <body class="sb-nav-fixed">
@@ -72,23 +74,8 @@
         </div>
     </div>
     <?php include_once '../components/js.php'; ?>
-    <?php $utils->script("js/tinymce/tinymce.min.js", "admin/assets") ?>
-    <script>
-        tinymce.init({
-            selector: 'textarea#page_content',
-            height: 500,
-            plugins: [
-                'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
-                'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
-                'insertdatetime', 'media', 'table', 'help', 'wordcount'
-            ],
-            toolbar: 'undo redo | blocks | ' +
-                'bold italic backcolor | alignleft aligncenter ' +
-                'alignright alignjustify | bullist numlist outdent indent | ' +
-                'removeformat | help',
-            content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:16px }'
-        });
-    </script>
+    <?php $utils->script('vendor/suneditor/suneditor.min.js') ?>
+    <?php $utils->script('js/page-editor.js') ?>
 </body>
 
 </html>

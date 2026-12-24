@@ -126,6 +126,32 @@ final class AdminTest extends TestCase
         ]);
     }
 
+    #[DataProvider('pagesWithAssets')]
+    public function testScriptsAndStylesExist(string $page): void
+    {
+        $this->app->query("INSERT INTO pages_translation (id, page_id, language_id, title, content)
+            SELECT 999, 1, id, 'About', '<p>Hello</p>' FROM languages WHERE language_code = 'en'");
+
+        try {
+            $admin = $this->admin();
+            preg_match_all('#(?:src|href)="' . preg_quote($this->app->url) . '/([^"]+\.(?:js|css))"#', $admin->get($page)->body, $files);
+            self::assertNotEmpty($files[1]);
+
+            foreach ($files[1] as $file) {
+                self::assertSame(200, $admin->get($file)->status, $file);
+            }
+        } finally {
+            $this->app->query('DELETE FROM pages_translation WHERE id = 999');
+        }
+    }
+
+    public static function pagesWithAssets(): array
+    {
+        return array_map(fn($page) => [$page], [
+            'index.php', 'page.php?s=about', 'admin/index.php', 'admin/translations/new.php', 'admin/translations/edit.php?id=999',
+        ]);
+    }
+
     public function testRoleOfANewUserCanBeSelected(): void
     {
         self::assertMatchesRegularExpression('/<select [^>]*name="role"/', $this->admin()->get('admin/users/new.php')->body);

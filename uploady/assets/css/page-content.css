@@ -1,0 +1,66 @@
+/* Images, videos and tables that were added with the page editor */
+.page-content .se-component {
+  max-width: 100%;
+  margin-bottom: 1rem;
+}
+
+.page-content .se-inline-component {
+  display: inline-block;
+  margin-bottom: 0;
+}
+
+.page-content .se-component figure,
+.page-content .se-flex-component {
+  max-width: 100%;
+  margin: 0;
+}
+
+.page-content .se-flex-component {
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+
+.page-content .se-component figure {
+  position: relative;
+  display: inline-block;
+}
+
+.page-content .se-component img,
+.page-content .se-component video {
+  max-width: 100%;
+}
+
+.page-content .se-video-container figure {
+  height: auto !important;
+}
+
+.page-content .se-video-container iframe {
+  position: absolute;
+  inset: 0;
+  max-width: 100%;
+}
+
+.page-content .__se__float-center {
+  text-align: center;
+}
+
+.page-content .__se__float-left {
+  float: left;
+  margin-right: 1rem;
+}
+
+.page-content .__se__float-right {
+  float: right;
+  margin-left: 1rem;
+}
+
+.page-content .se-flex-component table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.page-content .se-flex-component th,
+.page-content .se-flex-component td {
+  padding: 0.5rem;
+  border: 1px solid var(--bs-border-color);
+}

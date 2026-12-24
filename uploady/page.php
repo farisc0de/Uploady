@@ -50,6 +50,7 @@ include_once APP_PATH . 'logic/pageLogic.php';
   </div>
 </div>
 
+<?php $utils->style('css/page-content.css'); ?>
 <style>
   /* Custom styles for page content */
   .page-content h1, .page-content h2, .page-content h3, 
