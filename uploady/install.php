@@ -57,7 +57,7 @@ include_once APP_PATH . 'logic/installLogic.php';
                                 </div>
                                 <h4 class="text-success mb-3">Installation Complete!</h4>
                                 <p class="text-muted mb-4">Uploady has been installed successfully. You can now log in with your admin account.</p>
-                                <a href="<?= $utils->siteUrl(); ?>/login" class="btn btn-primary">
+                                <a href="<?= $utils->siteUrl('/login.php'); ?>" class="btn btn-primary">
                                     <i class="fas fa-sign-in-alt me-2"></i>Go to Login
                                 </a>
                             </div>

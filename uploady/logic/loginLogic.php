@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     } elseif ($loginstatus == 405) {
         $error = $lang["general"]['account_not_activated'];
     } else {
-        $error = $lang["general"]['unxpected_error'];
+        $error = $lang["general"]['unexpected_error'];
     }
 }
 

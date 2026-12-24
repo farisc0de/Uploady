@@ -172,6 +172,19 @@ final class AdminTest extends TestCase
         self::assertSame(200, $this->guest()->get('signup.php')->status);
     }
 
+    public function testLanguageWithoutAFileIsShownInEnglish(): void
+    {
+        $admin = $this->admin();
+        $file = $this->app->path('languages/fr.json');
+        $admin->get('admin/languages/actions/changeStatus.php?lang=fr&status=active&csrf=' . $admin->token());
+        self::assertFileExists($file);
+        self::assertStringContainsString('lang="fr"', $this->guest()->get('login.php?lang=fr')->body);
+
+        unlink($file);
+
+        self::assertStringContainsString('lang="en"', $this->guest()->get('login.php?lang=fr')->body);
+    }
+
     public function testSettingsAreStoredWithoutChanges(): void
     {
         $password = 'p&"<w\'d>';

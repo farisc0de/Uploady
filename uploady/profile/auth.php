@@ -38,7 +38,7 @@ include_once 'logic/authLogic.php';
                         ); ?>
                     <?php elseif ($_GET['msg'] == "error") : ?>
                         <?php echo $utils->alert(
-                            $lang["general"]['unexpected_error'],
+                            $lang["general"]['two_factor_auth_failed'],
                             "danger",
                             "times-circle"
                         ); ?>

@@ -175,6 +175,18 @@ final class TwoFactorTest extends TestCase
         self::assertSame(0, $this->user('bob', 'otp_status'));
     }
 
+    public function testWrongCodeShowsAnErrorWhenTwoFactorIsEnabled(): void
+    {
+        $bob = $this->loggedInUser('bob');
+
+        $page = $bob->submit('profile/actions/auth.php', [
+            'enable' => 1, 'otp_secret' => self::SECRET, 'otp_code' => '000000',
+        ], 'profile/auth.php')->location;
+
+        self::assertStringContainsString('alert-danger', $bob->get($page)->body);
+        self::assertSame(0, $this->user('bob', 'otp_status'));
+    }
+
     public function testUserCannotChangeTheTwoFactorOfSomeoneElse(): void
     {
         $id = $this->createUser('bob', ['otp_status' => 1, 'otp_secret' => self::SECRET]);

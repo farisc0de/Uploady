@@ -1,7 +1,7 @@
 loadLanguge().then((data) => {
   let myDropzone = new Dropzone("#my-dropzone", {
     maxFiles: 10,
-    maxFilesize: document.querySelector("#max_file_size").value,
+    maxFilesize: Number(document.querySelector("#max_file_size").value),
     addRemoveLinks: true,
     dictDefaultMessage: data["drop_files"],
     dictRemoveFile: data["remove_file"],

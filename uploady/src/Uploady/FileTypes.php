@@ -1,0 +1,104 @@
+<?php
+
+namespace Uploady;
+
+use Farisc0de\PhpFileUploading\Utility;
+
+/**
+ * The file types that can be uploaded
+ *
+ * @package Uploady
+ * @version 3.0.x
+ * @author fariscode <farisksa79@gmail.com>
+ * @license MIT
+ * @link https://github.com/farisc0de/Uploady
+ */
+class FileTypes
+{
+    /**
+     * Other names that PHP detects for the supported types
+     */
+    private const DETECTED_MIME_TYPES = [
+        'text/xml',
+        'text/rtf',
+        'image/vnd.microsoft.icon',
+        'image/x-ms-bmp',
+        'application/x-rar',
+        'application/x-gzip',
+        'application/x-ole-storage',
+        'application/CDFV2',
+        'application/ogg',
+        'application/java-archive',
+        'application/vnd.adobe.flash.movie',
+        'application/vnd.ms-opentype',
+        'application/font-woff',
+        'font/sfnt',
+        'audio/x-wav',
+        'audio/x-flac',
+        'audio/x-m4a',
+        'audio/x-hx-aac-adts',
+        'video/x-ms-asf',
+    ];
+
+    /**
+     * Get the supported extensions
+     *
+     * @return array
+     *  Return the extensions without a dot
+     */
+    public static function extensions(): array
+    {
+        return array_keys((new Utility())->getMimeTypeMap());
+    }
+
+    /**
+     * Get the MIME types that a file can have
+     *
+     * @param string $filename
+     *  The name of the uploaded file
+     * @return array
+     *  Return the MIME types
+     */
+    public static function mimeTypes($filename): array
+    {
+        $types = array_merge(array_values((new Utility())->getMimeTypeMap()), self::DETECTED_MIME_TYPES);
+
+        // DAT files can contain anything, so PHP does not know their type
+        if (strtolower(pathinfo($filename, PATHINFO_EXTENSION)) === 'dat') {
+            $types[] = 'application/octet-stream';
+        }
+
+        return array_values(array_unique($types));
+    }
+
+    /**
+     * Get the largest file that can be uploaded
+     *
+     * @param string $size_limit
+     *  The limit of Uploady, for example 150 MB
+     * @return float
+     *  Return the limit in bytes. It is lower if PHP only accepts smaller files
+     */
+    public static function maxSize($size_limit): float
+    {
+        $limits = [
+            (new Utility())->sizeInBytes($size_limit),
+            ini_parse_quantity(ini_get('upload_max_filesize')),
+            ini_parse_quantity(ini_get('post_max_size')),
+        ];
+
+        // PHP uses 0 for no limit
+        return min(array_filter($limits, fn($limit) => $limit > 0) ?: [0]);
+    }
+
+    /**
+     * Check if PHP ignored the upload because it is larger than post_max_size
+     *
+     * @return bool
+     *  Return true if the request had a body that PHP did not read
+     */
+    public static function isRequestTooLarge(): bool
+    {
+        return empty($_FILES) && empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
+    }
+}

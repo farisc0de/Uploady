@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 ]);
                 $msg_code = "two_factor_enabled";
             } else {
-                $msg_code = "err";
+                $msg_code = "error";
             }
         }
 

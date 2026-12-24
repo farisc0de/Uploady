@@ -29,6 +29,10 @@ $handler = new UploadHandler($db);
 
 if ($_SERVER['REQUEST_METHOD'] === "POST") {
     try {
+        if (Uploady\FileTypes::isRequestTooLarge()) {
+            throw new \RuntimeException($lang["general"]['file_is_too_large']);
+        }
+
         if (!isset($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) {
             throw new \RuntimeException($lang["general"]['file_is_empty']);
         }
@@ -59,43 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 'mini.php', 'bypass.php', 'rootkit.php', 'filesman.php', 'adminer.php', 'phpinfo.php',
                 '.htaccess', '.htpasswd', 'config.php', 'wp-config.php', 'configuration.php'
             ]))
-            ->addValidator(new ExtensionValidator([
-                'tiff', 'tga', 'gif', 'psd', 'tif', 'bmp', 'png', 'jpeg', 'jpg', 'webp', 'svg',
-                'ico', 'heic', 'heif', 'avif',
-                'txt', 'json', 'xml', 'csv', 'md', 'markdown', 'rtf',
-                'ttf', 'otf', 'woff', 'woff2',
-                'tar.gz', 'gz', 'bz2', 'iso', 'torrent', '7z', 'ace', 'gtar', 'tar', 'zip', 'rar',
-                'pps', 'ppt', 'pptx', 'docx', 'doc', 'pdf', 'xls', 'xlsx', 'odp', 'ods', 'odt',
-                'epub', 'mobi',
-                'ra', 'ram', 'rm', 'wma', '3ga', 'm4a', 'acc', 'oga', 'aac', 'ogg', 'mp3', 'wav', 'flac',
-                'wmv', 'swf', 'flv', 'mov', 'm4v', '3g2', 'avi', '3gp', 'mp4', 'dat', 'mkv', 'mpg', 'mpeg', 'ogm',
-                'apk'
-            ]))
-            ->addValidator(new MimeTypeValidator([
-                'image/tiff', 'image/x-tga', 'image/gif', 'image/vnd.adobe.photoshop', 'image/bmp',
-                'image/png', 'image/jpeg', 'image/webp', 'image/svg+xml', 'image/x-icon',
-                'image/heic', 'image/heif', 'image/avif',
-                'text/plain', 'text/csv', 'text/markdown',
-                'font/ttf', 'font/otf', 'font/woff', 'font/woff2',
-                'application/json', 'application/xml',
-                'application/gzip', 'application/x-bzip2', 'application/x-iso9660-image',
-                'application/x-bittorrent', 'application/x-7z-compressed', 'application/x-ace-compressed',
-                'application/x-gtar', 'application/x-tar', 'application/zip', 'application/x-rar-compressed',
-                'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-                'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/msword',
-                'application/pdf', 'application/rtf',
-                'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                'application/vnd.oasis.opendocument.presentation', 'application/vnd.oasis.opendocument.spreadsheet',
-                'application/vnd.oasis.opendocument.text',
-                'application/epub+zip', 'application/x-mobipocket-ebook',
-                'audio/x-pn-realaudio', 'application/vnd.rn-realmedia', 'audio/x-ms-wma',
-                'audio/3ga', 'audio/mp4', 'application/vnd.americandynamics.acc', 'audio/ogg',
-                'audio/x-aac', 'audio/mpeg', 'audio/wav', 'audio/flac',
-                'video/x-ms-wmv', 'application/x-shockwave-flash', 'video/x-flv', 'video/quicktime',
-                'video/x-m4v', 'video/3gpp2', 'video/x-msvideo', 'video/3gpp', 'video/mp4',
-                'zz-application/zz-winassoc-dat', 'video/x-matroska', 'video/mpeg', 'video/ogg',
-                'application/vnd.android.package-archive'
-            ]))
+            ->addValidator(new ExtensionValidator(Uploady\FileTypes::extensions()))
+            ->addValidator(new MimeTypeValidator(Uploady\FileTypes::mimeTypes($_FILES['file']['name'])))
             ->addValidator(new SizeValidator(null, $sizeLimit));
 
         $uploadManager = new UploadManager(

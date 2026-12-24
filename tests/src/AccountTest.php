@@ -159,7 +159,9 @@ final class AccountTest extends TestCase
         $bob->get('profile/actions/delete_me.php?token=wrong');
         self::assertNotNull($this->user('bob', 'id'));
 
-        $bob->get('profile/actions/delete_me.php?token=' . $bob->token());
+        $page = $bob->get('profile/actions/delete_me.php?token=' . $bob->token())->location;
+        $page = $bob->get($page)->location;
+        self::assertStringContainsString('alert-success', $bob->get($page)->body);
 
         self::assertNull($this->user('bob', 'id'));
         self::assertSame(0, $this->countFiles('bob'));

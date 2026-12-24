@@ -17,6 +17,10 @@ include_once APP_PATH . 'logic/editFileLogic.php';
                 </a>
             </div>
 
+            <?php if (isset($_GET['success'])) : ?>
+                <?= $utils->alert($lang["general"]['file_settings_saved'], 'success', 'check-circle'); ?>
+            <?php endif; ?>
+
             <input type="hidden" id="file_name" value="<?= htmlspecialchars($file_data['filehash'], ENT_QUOTES, 'UTF-8') ?>">
 
             <!-- File Info Card -->

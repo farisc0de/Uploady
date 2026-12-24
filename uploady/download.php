@@ -77,13 +77,13 @@ include_once APP_PATH . 'logic/downloadLogic.php';
                           </div>
                         </div>
                       </div>
-                      <?php if (isset($file_data->filemime)) : ?>
+                      <?php if (isset($file_data->filemime) || isset($file_data->filetype)) : ?>
                       <div class="col-sm-6 mb-3">
                         <div class="d-flex align-items-center">
                           <i class="fas fa-file-code me-2"></i>
                           <div>
                             <small class="text-muted d-block"><?= $lang["general"]['file_type'] ?? 'File Type' ?></small>
-                            <span><?= htmlspecialchars($file_data->filemime, ENT_QUOTES, 'UTF-8') ?></span>
+                            <span><?= htmlspecialchars($file_data->filemime ?? $file_data->filetype, ENT_QUOTES, 'UTF-8') ?></span>
                           </div>
                         </div>
                       </div>
@@ -126,12 +126,12 @@ include_once APP_PATH . 'logic/downloadLogic.php';
       </div>
 
       <!-- Download Stats (Optional) -->
-      <?php if (isset($file_data->downloads)) : ?>
+      <?php if ($downloads) : ?>
         <div class="card mt-3 shadow-sm border-0 rounded-3">
           <div class="card-body">
             <div class="d-flex align-items-center">
               <i class="fas fa-chart-bar me-2"></i>
-              <span><?= $lang["general"]['download_count'] ?? 'Downloads' ?>: <?= $file_data->downloads ?></span>
+              <span><?= $lang["general"]['download_count'] ?? 'Downloads' ?>: <?= $downloads ?></span>
             </div>
           </div>
         </div>

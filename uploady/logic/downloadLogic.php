@@ -30,6 +30,7 @@ if ($file_settings['delete_at']["days"] != 0) {
 }
 
 $handler->addDownload($_GET['file_id']);
+$downloads = $file->downloads + 1;
 
 $page = 'download_file';
 $title = $lang["general"]['download_file_title'];

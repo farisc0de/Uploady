@@ -28,7 +28,7 @@ include_once APP_PATH . 'logic/indexLogic.php';
           <?php else: ?>
             <?php $maxSize = MAX_SIZE; ?>
           <?php endif; ?>
-          <input type="hidden" id="max_file_size" value="<?= $maxSize; ?>">
+          <input type="hidden" id="max_file_size" value="<?= round(Uploady\FileTypes::maxSize($maxSize) / 1024 / 1024, 2); ?>">
           <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
           <!-- Upload Instructions -->

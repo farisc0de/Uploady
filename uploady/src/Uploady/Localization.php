@@ -148,7 +148,7 @@ class Localization
             return false;
         }
 
-        return file_put_contents($targetPath, json_encode($data, JSON_PRETTY_PRINT)) !== false;
+        return @file_put_contents($targetPath, json_encode($data, JSON_PRETTY_PRINT)) !== false;
     }
 
     /**
@@ -327,19 +327,17 @@ class Localization
      */
     public function activateLanguage($code)
     {
+        if (!$this->loadLangauge($code) && !$this->createLanguage($code)) {
+            return false;
+        }
+
         $language = "UPDATE languages SET is_active = 1 WHERE language_code = :code";
 
         $this->db->prepare($language);
 
         $this->db->bind(":code", $code);
 
-        $this->db->execute();
-
-        if (!file_exists(APP_PATH . "/languages/{$code}.json")) {
-            $this->createLanguage($code);
-        }
-
-        return true;
+        return $this->db->execute();
     }
 
     /**

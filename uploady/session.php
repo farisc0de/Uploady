@@ -85,7 +85,12 @@ if (isset($_SESSION)) {
 $language = $_GET['lang'] ?? $localization->getLanguage();
 $language_row = is_string($language) ? $localization->getLanguageByCode($language) : false;
 
-if (!$language_row || !$language_row->is_active) {
+// The file of a language can be missing, for example after an update
+if (
+    !$language_row ||
+    !$language_row->is_active ||
+    !$localization->loadLangauge($language_row->language_code)
+) {
     $language_row = $localization->getLanguageByCode('en');
 }
 

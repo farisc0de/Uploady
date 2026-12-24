@@ -24,6 +24,8 @@ include_once APP_PATH . 'logic/loginLogic.php';
                 <div class="card-body p-4">
                     <?php if (isset($error)) : ?>
                         <?= $utils->alert($error, 'danger', 'times-circle'); ?>
+                    <?php elseif (($_GET['msg'] ?? '') === 'delete') : ?>
+                        <?= $utils->alert($lang["general"]['account_deleted'], 'success', 'check-circle'); ?>
                     <?php endif; ?>
 
                     <form method="POST" id="login_form">

@@ -84,6 +84,11 @@ class API
     {
         $lang = $this->localization->loadLangauge("en");
 
+        if (FileTypes::isRequestTooLarge()) {
+            $this->respondBadRequest($lang["general"]['file_is_too_large']);
+            return;
+        }
+
         if (!isset($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) {
             $this->respondBadRequest($lang["general"]['file_is_empty']);
             return;
@@ -123,7 +128,7 @@ class API
             exit();
         }
 
-        if (!$this->gateway->checkMime()) {
+        if (!in_array(mime_content_type($_FILES['file']['tmp_name']), FileTypes::mimeTypes($_FILES['file']['name']), true)) {
             $this->respondBadRequest($lang["general"]['file_mime_type_is_not_allowed']);
             exit();
         }

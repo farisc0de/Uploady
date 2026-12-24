@@ -16,8 +16,8 @@ if (!$loclizer->getLanguageByCode($lang) || ($lang == 'en' && $_GET['status'] !=
 }
 
 if ($_GET['status'] == "active") {
-    $loclizer->activateLanguage($lang);
-    $utils->redirect($utils->siteUrl("/admin/languages/view.php?msg=language_enabled"));
+    $msg = $loclizer->activateLanguage($lang) ? "language_enabled" : "error";
+    $utils->redirect($utils->siteUrl("/admin/languages/view.php?msg={$msg}"));
 } else {
     $loclizer->deactivateLanguage($lang);
     $utils->redirect($utils->siteUrl("/admin/languages/view.php?msg=language_disabled"));

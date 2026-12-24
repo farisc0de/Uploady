@@ -1,8 +1,15 @@
 var lang = document.querySelector("html").getAttribute("lang");
 
-if (lang == "en") {
-  lang = "en-GB";
-}
+// DataTables adds the country to the names of some translations
+lang =
+  {
+    en: "en-GB",
+    es: "es-ES",
+    it: "it-IT",
+    fr: "fr-FR",
+    de: "de-DE",
+    pt: "pt-PT",
+  }[lang] || lang;
 
 $(document).ready(function () {
   $("#dataTable").DataTable({

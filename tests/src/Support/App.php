@@ -87,7 +87,7 @@ final class App
         );
         $this->query('DELETE FROM files');
         $this->query("UPDATE settings SET setting_value = '0' WHERE setting_key IN
-            ('public_upload', 'maintenance_mode', 'disable_signup', 'virus_scanner', 'smtp_status')");
+            ('public_upload', 'maintenance_mode', 'disable_signup', 'virus_scanner', 'smtp_status', 'sharethis_status')");
         $this->query("UPDATE languages SET is_active = (language_code IN ('en', 'ar', 'it'))");
 
         foreach (glob($this->path('uploads/*'), GLOB_ONLYDIR) as $folder) {
@@ -106,8 +106,9 @@ final class App
     {
         return array_values(preg_grep(
             '/PHP (Fatal|Parse|Warning|Deprecated|Notice)/',
-            // Extensions that can't be loaded are not a problem of Uploady
-            preg_grep('/PHP Startup/', file($this->logFile()) ?: [], PREG_GREP_INVERT)
+            // Extensions that can't be loaded and requests that are too large are
+            // reported by PHP before Uploady runs
+            preg_grep('/PHP Startup|POST Content-Length/', file($this->logFile()) ?: [], PREG_GREP_INVERT)
         ));
     }
 
@@ -198,6 +199,8 @@ final class App
                 '-d', 'display_errors=0',
                 '-d', 'log_errors=1',
                 '-d', 'date.timezone=UTC',
+                '-d', 'upload_max_filesize=2M',
+                '-d', 'post_max_size=2M',
                 // Some systems do not allow PHP to clean up the default folder
                 '-d', "session.save_path={$this->folder}/sessions",
                 '-d', "error_log={$this->logFile()}",
