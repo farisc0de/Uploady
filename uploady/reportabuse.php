@@ -59,6 +59,18 @@
                                 </div>
                             </div>
                         <?php endif; ?>
+
+                        <?php if ($_GET['msg'] == 'report_failed') : ?>
+                            <div class="alert alert-danger d-flex align-items-center" role="alert">
+                                <div class="me-3">
+                                    <i class="fas fa-times-circle fa-2x"></i>
+                                </div>
+                                <div>
+                                    <h5 class="alert-heading"><?= $lang["general"]['error'] ?? 'Error'; ?></h5>
+                                    <p class="mb-0"><?= $lang["general"]['report_abuse_failed'] ?? 'Your report could not be sent. Please try again later.'; ?></p>
+                                </div>
+                            </div>
+                        <?php endif; ?>
                     <?php endif; ?>
 
                     <!-- Report Abuse Info -->

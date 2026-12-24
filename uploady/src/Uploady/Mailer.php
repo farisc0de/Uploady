@@ -24,6 +24,13 @@ class Mailer
     private $db;
 
     /**
+     * Why the last message was not sent
+     *
+     * @var string
+     */
+    private $error = "";
+
+    /**
      * Mailer class constructor
      *
      * @param object $database
@@ -82,6 +89,8 @@ class Mailer
 
             $mail = new PHPMailer(true);
             $mail->CharSet = PHPMailer::CHARSET_UTF8;
+            $mail->Timeout = 30;
+            $mail->getSMTPInstance()->Timelimit = 30;
 
             if ($smtp['smtp_status'] == true) {
                 $mail->isSMTP();
@@ -105,7 +114,22 @@ class Mailer
 
             return $mail->send();
         } catch (Exception $th) {
+            $this->error = trim(preg_replace('/\s+/', ' ', $mail->ErrorInfo ?: $th->getMessage()));
+
+            error_log("Uploady could not send an email: {$this->error}");
+
             return false;
         }
+    }
+
+    /**
+     * Get the reason why the last message was not sent
+     *
+     * @return string
+     *  Return the error message or an empty string
+     */
+    public function getError()
+    {
+        return $this->error;
     }
 }

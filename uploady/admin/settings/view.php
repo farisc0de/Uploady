@@ -242,6 +242,14 @@ include_once 'logic/settings.php';
                                             </div>
                                         </div>
 
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-secondary" id="test_email">Send Test Email</button>
+                                            <small class="d-block mt-1">
+                                                Sends a message to <?= $st['owner_email']; ?> using the saved settings. Update the settings first if you changed them.
+                                            </small>
+                                            <div id="test_email_result" class="alert mt-2 d-none"></div>
+                                        </div>
+
                                         <hr>
 
                                         <div class="form-group">
@@ -331,6 +339,35 @@ include_once 'logic/settings.php';
     <script>
         $("#keywords").val()
         bsCustomFileInput.init()
+
+        $("#test_email").click(function() {
+            var button = $(this).prop("disabled", true);
+
+            function show(sent, message) {
+                $("#test_email_result")
+                    .removeClass("d-none alert-success alert-danger")
+                    .addClass(sent ? "alert-success" : "alert-danger")
+                    .text(message);
+            }
+
+            $.ajax({
+                url: "actions/test_email.php",
+                type: "POST",
+                dataType: "json",
+                data: {
+                    csrf: $("#csrf").val()
+                },
+                success: function(data) {
+                    show(data.sent, data.message);
+                },
+                error: function() {
+                    show(false, "The test email request failed. Please reload the page and try again.");
+                },
+                complete: function() {
+                    button.prop("disabled", false);
+                }
+            });
+        });
     </script>
 
 </body>

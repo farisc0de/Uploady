@@ -66,6 +66,8 @@
     "remember_me": "Remember me",
     "account_not_activated": "Your account is not activated. Please check your email to activate your account.",
     "signup_success": "Your account has been created successfully. Please check your email to activate your account.",
+    "signup_email_failed": "Your account has been created, but we could not send the activation email. Please contact the site administrator to activate your account.",
+    "report_abuse_failed": "Your report could not be sent. Please try again later.",
     "user_already_exist": "User already exists",
     "activation_email_subject": "Activate your account",
     "reset_password_title": "Reset Password",

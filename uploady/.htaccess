@@ -7,3 +7,8 @@
         Header always set Content-Security-Policy "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox"
     </FilesMatch>
 </IfModule>
+
+# Logs can contain email addresses and server details.
+<FilesMatch "(?i)\.log$">
+    Require all denied
+</FilesMatch>

@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $mailer = new Mailer($db);
 
-    $mailer->sendMessage(
+    $sent = $mailer->sendMessage(
         $st["owner_email"],
         "Action Required: Report Abuse - " . $fileId,
         $tpl->loadTemplate(
@@ -37,5 +37,5 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         )
     );
 
-    $utils->redirect(SITE_URL . "/reportabuse.php?msg=report_sent&file_id=" . urlencode($fileId));
+    $utils->redirect(SITE_URL . "/reportabuse.php?msg=" . ($sent ? "report_sent" : "report_failed") . "&file_id=" . urlencode($fileId));
 }

@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 'is_active' => 0
             ]);
 
-            $mailer->sendMessage(
+            $sent = $mailer->sendMessage(
                 $email,
                 $lang["general"]['activation_email_subject'],
                 $tpl->loadTemplate('activation_email', [
@@ -57,7 +57,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 ])
             );
 
-            $msg = $lang["general"]['signup_success'];
+            if ($sent) {
+                $msg = $lang["general"]['signup_success'];
+            } else {
+                $error = $lang["general"]['signup_email_failed'] ?? 'Your account has been created, but we could not send the activation email. Please contact the site administrator to activate your account.';
+            }
         }
     } else {
         $error = $lang["general"]['user_already_exist'];
