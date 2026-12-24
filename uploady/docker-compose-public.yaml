@@ -14,6 +14,7 @@ services:
       UPLOADY_DB_HOST: ${UPLOADY_MYSQL_HOST:?error}
       UPLOADY_DB_USER: ${UPLOADY_MYSQL_USER:?error}
       UPLOADY_DB_PASS: ${UPLOADY_MYSQL_PASS:?error}
+      UPLOADY_DB_NAME: ${UPLOADY_MYSQL_DB:-uploady}
     build:
       context: .
       args:
@@ -46,6 +47,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  uploads:
   uploady_mysql_data:
 
 networks:

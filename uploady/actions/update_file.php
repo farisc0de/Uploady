@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             
             $targetFilename = basename($_FILES['file']['name']);
             
-            $allowedMimes = array_filter($utility->getMimeTypeMap(), fn($mime) => str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml');
+            $allowedMimes = array_filter(Uploady\FileTypes::mimeTypeMap(), fn($mime) => str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml');
             $allowedExtensions = array_merge(array_keys($allowedMimes), ['svg']);
             
             $extension = strtolower(pathinfo($targetFilename, PATHINFO_EXTENSION));

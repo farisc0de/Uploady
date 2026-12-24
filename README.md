@@ -25,23 +25,27 @@ Free and open source under the MIT license.
   - ClamAV virus scanning (optional)
 - **Admin Panel** - Charts, stats, and complete file management
 - **Role-based Access** - User roles with configurable upload size limits
+- **Account Security** - Two-factor authentication, trusted devices, login lockout, and reCAPTCHA
 - **Data Collection** - IP address, browser, OS, and country detection
-- **Localization** - Multi-language support with RTL compatibility
+- **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
 - **Customization** - Custom CSS/JS, logo, favicon, AdSense, and Google Analytics
 - **File Management** - Auto-delete after X days or X downloads
 - **Pages System** - Create and manage custom pages
-- **Report Abuse** - Built-in abuse reporting system
+- **Report Abuse** - Visitors can report files to the site owner by email
+- **Maintenance Mode** - Close the site for visitors while you work on it
 - **Social Sharing** - Share uploaded files on social media
 - **API Access** - RESTful API with API key authentication
 
 ## Project Structure
 
 ```
+tests/                 # Automated tests (not needed on your server)
 uploady/
 ├── actions/           # AJAX action handlers (upload, delete, etc.)
 ├── admin/             # Admin panel pages and settings
 ├── api/               # REST API endpoints
 ├── assets/            # CSS, JS, and static assets
+├── bin/               # Command line scripts
 ├── components/        # Reusable PHP components
 ├── config/            # Configuration files
 ├── languages/         # Language translation files
@@ -50,13 +54,17 @@ uploady/
 ├── profile/           # User profile pages
 ├── src/Uploady/       # Core application classes
 │   ├── Handler/       # Upload and file handlers
+│   ├── API.php        # REST API
 │   ├── Auth.php       # Authentication
 │   ├── Database.php   # Database wrapper
+│   ├── FileTypes.php  # Supported file types and size limits
 │   ├── Mailer.php     # Email functionality
 │   ├── Role.php       # Role management
 │   ├── Settings.php   # Application settings
 │   ├── User.php       # User management
-│   └── Utils.php      # Utility functions
+│   ├── Utils.php      # Utility functions
+│   └── VirusScanner.php # ClamAV scanning
+├── template/          # Email templates
 ├── uploads/           # User uploaded files
 └── vendor/            # Composer dependencies
 ```
@@ -78,17 +86,18 @@ uploady/
 
 - PHP 8.2 or higher
 - MySQL 5.7 or higher
-- Composer
-- Required PHP extensions: `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `json`, `mbstring`
+- Apache with `mod_rewrite` and `mod_headers`, or [Nginx with extra rules](#nginx)
+- Required PHP extensions: `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `iconv`, `json`, `mbstring`
+- Optional: the `openssl` PHP extension for encrypted SMTP
 - Optional: ClamAV for virus scanning
 
 ## Installation
 
 ### Standard Installation
 
-1. Upload all files to your server
-2. Run `composer install` in the `uploady/` directory
-3. Modify `config/config.php` with your database credentials:
+1. Upload the content of the `uploady/` directory to your server. The Composer packages are included
+2. Create an empty MySQL database
+3. Modify `config/config.php` with your database credentials and the address of your website:
 
 ```php
 define("DB_HOST", "localhost");
@@ -98,17 +107,19 @@ define("DB_NAME", "uploady");
 define("SITE_URL", "https://yourdomain.com/");
 ```
 
-4. Set directory permissions:
+You can also keep the file as it is and set the [environment variables](#configuration).
+
+4. Allow the web server to write to these files and directories:
 
 ```bash
-chmod 755 -R uploady/
-chmod 775 uploady/uploads/
-chmod 775 uploady/storage/
+chmod 775 uploads/ languages/
+chmod 664 config/config.php config/environment.php
 ```
 
 5. Navigate to `install.php` in your browser
 6. Follow the installation wizard
 7. Delete `install.php` after successful installation
+8. Log in, open **Edit Settings** in the admin panel, and set up your email. Use **Send Test Email** to check it, because new users activate their account by email
 
 ### Nginx
 
@@ -144,22 +155,67 @@ Put them before the `location` of your PHP files. If you changed the upload fold
 
 ```bash
 git clone https://github.com/farisc0de/Uploady
-cd Uploady/
+cd Uploady/uploady/
 ```
 
-2. Update `config/config.php` for Docker:
+2. Create a file called `.env` with your settings:
 
-```php
-define("DB_HOST", "db");
-define("DB_USER", "uploady");
-define("DB_PASS", "uploady");
-define("DB_NAME", "uploady");
+```bash
+UPLOADY_SITE_URL=http://localhost:8080
+UPLOADY_MYSQL_HOST=uploady-db
+UPLOADY_MYSQL_USER=uploady
+UPLOADY_MYSQL_PASS=choose_a_password
+UPLOADY_MYSQL_ROOT_PASS=choose_another_password
 ```
 
 3. Build and run:
 
 ```bash
-docker-compose up -d
+docker compose up -d
+```
+
+4. Open `http://localhost:8080/install.php` and follow the installation wizard
+
+Set `UPLOADY_PORT` to use another port, and `UPLOADY_UPLOADS_PATH` to store the uploaded files in a directory of the host.
+
+The images are also published as [`ghcr.io/farisc0de/uploady`](https://github.com/farisc0de/Uploady/pkgs/container/uploady).
+
+## Configuration
+
+Uploady reads these environment variables. If you don't use them, change the values in `config/config.php`.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `UPLOADY_DB_HOST` | `localhost` | Database server |
+| `UPLOADY_DB_USER` | `root` | Database user |
+| `UPLOADY_DB_PASS` | | Database password |
+| `UPLOADY_DB_NAME` | `uploady` | Database name |
+| `UPLOADY_SITE_URL` | `http://localhost/` | Address of your website |
+| `UPLOADY_MAX_SIZE` | `1 GB` | Upload limit that is shown to guests |
+| `UPLOADY_UPLOAD_FOLDER` | `uploads` | Directory of the uploaded files |
+| `UPLOADY_HASH_FILENAMES` | `true` | Set it to `false` to keep the original filenames in the direct links |
+| `UPLOADY_CLAMAV_SOCKET` | `/var/run/clamav/clamd.sock` | [Socket or address of ClamAV](#configure-uploady-for-clamav). It is not in `config/config.php` |
+
+The size limits of the roles are in the admin panel. PHP must allow them too, so check `upload_max_filesize` and `post_max_size` in your `php.ini`.
+
+## Updating
+
+1. Read the [release notes](https://github.com/farisc0de/Uploady/releases) of all versions after yours
+2. Back up your files and your database
+3. Replace the files, but **keep** these:
+   - `config/config.php` and `config/environment.php`. The `environment.php` of a new version opens the installer again
+   - `uploads/`
+   - `assets/css/custom.css` and `assets/js/custom.js`, if you use custom code
+   - `languages/`, if you added or changed translations
+4. If you changed the `.htaccess` file, add your changes to the new one
+
+With Docker, copy the files that are not in a volume out of the container and back:
+
+```bash
+docker cp uploady:/var/www/html/config/environment.php .
+git pull
+docker compose up -d --build
+docker cp environment.php uploady:/var/www/html/config/environment.php
 ```
 
 ## ClamAV Integration (Optional)
@@ -223,13 +279,13 @@ If you allow large files, set `StreamMaxLength` in `clamd.conf` to at least your
 # Check socket exists
 ls -la /var/run/clamav/clamd.sock
 
-# Test ClamAV
-echo "X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*" | clamdscan -
+# Test ClamAV. It must report a virus
+echo 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' | clamdscan -
 ```
 
 ## Finding Leftover Files
 
-Older versions removed a deleted file from the database but could leave it on disk, still reachable by its direct link. To list those files, run this in the `uploady/` directory:
+Versions before v3.1.5 removed a deleted file from the database but could leave it on disk, still reachable by its direct link. To list those files, run this in the `uploady/` directory:
 
 ```bash
 php bin/list-orphaned-files.php > orphaned-files.txt
@@ -245,6 +301,8 @@ The script only lists files. Review the list and make a backup before you delete
 
 ## API Usage
 
+Your API key is on your account page. The API is at the root of the domain, for example `https://yourdomain.com/api/`.
+
 ### Upload a File
 
 ```bash
@@ -253,20 +311,42 @@ curl --location 'https://yourdomain.com/api/upload' \
 --form 'file=@"/path/to/your/file.jpg"'
 ```
 
-### Response
+The response has the status `201`:
 
 ```json
 {
-  "filename": "original_name.jpg",
-  "filehash": "hashed_filename.jpg",
-  "filesize": "1.5 MB",
-  "uploaddate": "2025-01-23 12:00:00",
-  "fileurl": "https://yourdomain.com/uploads/user_id/hashed_filename.jpg",
-  "filetype": "image/jpeg",
+  "filename": "stored_filename.jpg",
+  "filehash": "b94d27b9934d3e08...",
+  "filesize": "1.50 MB",
+  "uploaddate": "2026-12-24 12:00:00",
+  "filemime": "image/jpeg",
+  "user_id": "xyz789...",
   "file_id": "abc123...",
-  "user_id": "xyz789..."
+  "qrcode": "https://quickchart.io/qr?text=...",
+  "downloadlink": "https://yourdomain.com/download.php?file_id=abc123...",
+  "directlink": "https://yourdomain.com/uploads/xyz789.../stored_filename.jpg",
+  "deletelink": "https://yourdomain.com/delete.php?file_id=abc123...&user_id=xyz789...",
+  "editlink": "https://yourdomain.com/edit.php?file_id=abc123...&user_id=xyz789..."
 }
 ```
+
+### Get a File
+
+```bash
+curl 'https://yourdomain.com/api/list/abc123...'
+```
+
+This does not need an API key. The response has the status `200` and the same fields, without `user_id`, `deletelink` and `editlink`.
+
+### Errors
+
+| Status | Reason |
+| --- | --- |
+| `400` | The API key or the file is missing, or the file is not allowed, too large or infected |
+| `401` | The API key is not valid or the account is not active |
+| `404` | The file does not exist |
+| `405` | The method is not allowed |
+| `503` | The file could not be scanned for viruses |
 
 ## Wiki
 
@@ -280,7 +360,7 @@ curl --location 'https://yourdomain.com/api/upload' \
 - [x] Modernize the UI
 - [x] ClamAV malware scanning support
 - [ ] Report abuse dashboard
-- [ ] S3 Bucket integration (PhpFileUploading supports it, but not implemented yet in Uploady)
+- [ ] S3 Bucket integration
 - [ ] File tagging system (In Progress)
 - [ ] Short URL generation (In Progress)
 - [ ] File preview (PDF, video, audio players)
@@ -301,7 +381,11 @@ They use their own database called `uploady_test`, which is **deleted** before a
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome! Please feel free to submit a Pull Request, and add a test if you fix a bug.
+
+## Security
+
+Please report vulnerabilities [privately on GitHub](https://github.com/farisc0de/Uploady/security/advisories/new) or by email. See [SECURITY.md](SECURITY.md).
 
 ## License
 
@@ -309,4 +393,4 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 ## Copyright
 
-Developed by Faris AL-Otaibi - 2024-2025
+Developed by Faris AL-Otaibi - 2024-2026

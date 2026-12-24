@@ -41,6 +41,19 @@ class FileTypes
     ];
 
     /**
+     * Get the supported extensions and their MIME types
+     *
+     * @return array
+     *  Return the MIME types with the extensions as keys
+     */
+    public static function mimeTypeMap(): array
+    {
+        $filter = APP_PATH . 'vendor/farisc0de/phpfileuploading/src/filter.json';
+
+        return json_decode(file_get_contents($filter), true)['extensions'];
+    }
+
+    /**
      * Get the supported extensions
      *
      * @return array
@@ -48,7 +61,7 @@ class FileTypes
      */
     public static function extensions(): array
     {
-        return array_keys((new Utility())->getMimeTypeMap());
+        return array_keys(self::mimeTypeMap());
     }
 
     /**
@@ -61,7 +74,7 @@ class FileTypes
      */
     public static function mimeTypes($filename): array
     {
-        $types = array_merge(array_values((new Utility())->getMimeTypeMap()), self::DETECTED_MIME_TYPES);
+        $types = array_merge(array_values(self::mimeTypeMap()), self::DETECTED_MIME_TYPES);
 
         // DAT files can contain anything, so PHP does not know their type
         if (strtolower(pathinfo($filename, PATHINFO_EXTENSION)) === 'dat') {
