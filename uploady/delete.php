@@ -1,6 +1,7 @@
-<?php include_once 'session.php'; ?>
-
-<?php include_once 'logic/deleteLogic.php'; ?>
+<?php
+include_once 'session.php';
+include_once APP_PATH . 'logic/deleteLogic.php';
+?>
 
 <?php include_once 'components/header.php'; ?>
 

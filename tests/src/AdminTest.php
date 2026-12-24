@@ -1,0 +1,242 @@
+<?php
+
+namespace Uploady\Tests;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Uploady\Tests\Support\App;
+use Uploady\Tests\Support\Browser;
+use Uploady\Tests\Support\Response;
+use Uploady\Tests\Support\TestCase;
+
+final class AdminTest extends TestCase
+{
+    private function addUser(Browser $admin, string $username, array $fields = []): Response
+    {
+        return $admin->submit('admin/users/actions/new.php', $fields + [
+            'username' => $username,
+            'email' => "{$username}@example.com",
+            'password' => App::PASSWORD,
+            'role' => 1,
+            'is_active' => 1,
+        ], 'admin/users/new.php');
+    }
+
+    /**
+     * Every PHP file that is not included by another page
+     */
+    public static function adminPages(): array
+    {
+        $folder = realpath(getenv('UPLOADY_TEST_SOURCE') ?: __DIR__ . '/../../uploady') . DIRECTORY_SEPARATOR;
+        $pages = [];
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("{$folder}admin")) as $file) {
+            $page = str_replace('\\', '/', substr($file->getPathname(), strlen($folder)));
+
+            // The abuse pages are not finished and nothing links to them
+            if ($file->getExtension() === 'php' && !preg_match('#/(components|abuse|\w+/logic)/|(session|homeLogic)\.php#', $page)) {
+                $pages[$page] = [$page];
+            }
+        }
+
+        return $pages;
+    }
+
+    #[DataProvider('adminPages')]
+    public function testAdminPageIsOnlyForAdmins(string $page): void
+    {
+        $bob = $this->loggedInUser('bob');
+
+        foreach ([[$this->guest(), 'login.php'], [$bob, 'index.php']] as [$browser, $location]) {
+            self::assertSame($location, $browser->get($page)->location);
+            self::assertSame($location, $browser->post($page)->location);
+        }
+    }
+
+    #[DataProvider('pagesWithoutParameters')]
+    public function testAdminPageOpens(string $page): void
+    {
+        $response = $this->admin()->get("admin/{$page}");
+
+        self::assertSame(200, $response->status);
+        self::assertStringContainsString('</html>', $response->body);
+    }
+
+    public static function pagesWithoutParameters(): array
+    {
+        return array_map(fn($page) => [$page], [
+            'index.php', 'users/view.php', 'users/new.php', 'users/edit.php?id=1', 'roles/view.php', 'roles/new.php',
+            'roles/edit.php?id=1', 'files/view.php', 'pages/view.php', 'pages/add.php', 'pages/edit.php?pageid=1',
+            'translations/view.php', 'translations/new.php', 'languages/view.php', 'languages/edit.php?lang=en',
+            'languages/edit.php?lang=it', 'settings/view.php', 'custom/view.php',
+        ]);
+    }
+
+    #[DataProvider('unknownItems')]
+    public function testUnknownItemShowsAnError(string $page): void
+    {
+        self::assertStringContainsString('msg=error', $this->admin()->get("admin/{$page}")->location);
+    }
+
+    public static function unknownItems(): array
+    {
+        return array_map(fn($page) => [$page], [
+            'users/edit.php?id=999', 'users/edit.php', 'roles/edit.php?id=999', 'pages/edit.php?pageid=999',
+            'translations/edit.php?id=999', 'languages/edit.php?lang=zz',
+        ]);
+    }
+
+    public function testAccountsHaveTheirOwnApiKey(): void
+    {
+        $admin = $this->admin();
+        $this->addUser($admin, 'bob');
+        $this->addUser($admin, 'eve');
+
+        self::assertNotEmpty($this->user('bob', 'api_key'));
+        self::assertNotSame($this->user('bob', 'api_key'), $this->user('eve', 'api_key'));
+        $this->loggedIn('bob');
+    }
+
+    public function testAccountCannotUseTheNameOrEmailOfAnotherOne(): void
+    {
+        $admin = $this->admin();
+        $id = $this->createUser('bob');
+        $this->createUser('eve');
+
+        self::assertStringContainsString('msg=already_exists', $this->addUser($admin, 'bob')->location);
+        self::assertStringContainsString('msg=already_exists', $this->addUser($admin, 'new', ['email' => 'bob@example.com'])->location);
+        self::assertStringContainsString('msg=already_exists', $admin->submit('admin/users/actions/update.php', [
+            'id' => $id, 'username' => 'eve', 'email' => 'bob@example.com', 'password' => '',
+        ], 'admin/users/view.php')->location);
+    }
+
+    public function testAdminCanEditAUserButNotTheOwnRole(): void
+    {
+        $admin = $this->admin();
+        $id = $this->createUser('bob');
+        $edit = fn(int $id, string $username) => $admin->submit('admin/users/actions/update.php', [
+            'id' => $id, 'username' => $username, 'email' => "{$username}@example.com", 'password' => '',
+            'role' => 2, 'is_active' => 0, 'otp_status' => 1,
+        ], 'admin/users/view.php');
+
+        $edit($id, 'robert');
+        self::assertSame(2, $this->user('robert', 'role'));
+        self::assertSame(0, $this->user('robert', 'is_active'));
+        self::assertSame(0, $this->user('robert', 'otp_status'), 'Only the fields of the form can be changed');
+
+        $edit(1, App::ADMIN);
+        self::assertSame(3, $this->user(App::ADMIN, 'role'));
+        $this->assertCanUseAdminPanel($admin);
+    }
+
+    public function testDeletingAUserDeletesTheFiles(): void
+    {
+        $this->loggedInUser('bob')->upload();
+        $this->loggedInUser('eve')->upload();
+        $admin = $this->admin();
+        $id = $this->user('bob', 'id');
+
+        $admin->post('admin/users/actions/delete.php', ['csrf' => 'wrong', 'userid' => [$id]]);
+        self::assertSame(1, $this->countFiles('bob'));
+
+        $admin->submit('admin/users/actions/delete.php', ['userid' => [$id]], 'admin/users/view.php');
+        self::assertNull($this->user('bob', 'id'));
+        self::assertSame(0, $this->countFiles('bob'));
+        self::assertSame([], $this->filesOnDisk('bob'));
+        self::assertCount(1, $this->filesOnDisk('eve'));
+
+        $admin->submit('admin/users/actions/delete.php', ['userid' => [1]], 'admin/users/view.php');
+        self::assertNotNull($this->user(App::ADMIN, 'id'), 'Admins can not delete themselves');
+    }
+
+    public function testDeletingAFileRemovesItFromTheDisk(): void
+    {
+        $id = $this->loggedInUser('bob')->upload()->json('file_id');
+
+        $this->admin()->submit('admin/files/actions/delete.php', ['fileid' => [$id]], 'admin/files/view.php');
+
+        self::assertSame(0, $this->countFiles());
+        self::assertSame([], $this->filesOnDisk('bob'));
+    }
+
+    public function testAdminCanTurnMaintenanceModeOff(): void
+    {
+        $this->setting('maintenance_mode', '1');
+
+        foreach (['index.php', 'signup.php', 'signup.php?maintenance.php', 'signup.php/admin/'] as $page) {
+            self::assertSame('maintenance.php', $this->guest()->get($page)->location);
+        }
+
+        $admin = $this->admin();
+        $admin->submit('admin/settings/actions/edit.php', ['maintenance_mode' => 0], 'admin/settings/view.php');
+
+        self::assertSame(200, $this->guest()->get('signup.php')->status);
+    }
+
+    public function testSettingsAreStoredWithoutChanges(): void
+    {
+        $password = 'p&"<w\'d>';
+
+        $this->admin()->submit('admin/settings/actions/edit.php', ['smtp_password' => $password], 'admin/settings/view.php');
+
+        self::assertSame($password, $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'smtp_password'"));
+        self::assertStringContainsString(
+            'value="' . htmlspecialchars($password, ENT_QUOTES) . '"',
+            $this->admin()->get('admin/settings/view.php')->body
+        );
+    }
+
+    #[DataProvider('invalidForms')]
+    public function testInvalidFormShowsAnError(string $action, array $fields, string $error): void
+    {
+        $response = $this->admin()->submit("admin/{$action}", $fields, 'admin/users/view.php');
+
+        self::assertStringEndsWith("msg={$error}", $response->location);
+    }
+
+    public static function invalidForms(): array
+    {
+        return [
+            'long setting' => ['settings/actions/edit.php', ['description' => str_repeat('a', 226)], 'too_long'],
+            'size of a new role' => ['roles/new.php', ['role_name' => 'Test', 'size_limit' => 'a lot'], 'invalid_size'],
+            'size of a role' => ['roles/actions/update.php', ['id' => 1, 'role_name' => 'User', 'size_limit' => ''], 'invalid_size'],
+            'existing page' => ['pages/actions/add.php', ['slug' => 'about'], 'already_exists'],
+            'page without a name' => ['pages/actions/add.php', ['slug' => ''], 'error'],
+            'translation without a page' => ['translations/actions/new.php', ['lang_id' => 'Select language', 'page_id' => 'x'], 'error'],
+        ];
+    }
+
+    #[DataProvider('actionsWithToken')]
+    public function testActionNeedsCsrfToken(string $method, string $action, array $fields = []): void
+    {
+        $admin = $this->admin();
+        $script = file_get_contents($this->app->path('assets/js/custom.js'));
+
+        $response = $method === 'GET' ? $admin->get("admin/{$action}") : $admin->post("admin/{$action}", ['csrf' => 'wrong'] + $fields);
+
+        self::assertTrue($response->status === 403 || str_contains($response->location, 'msg=csrf'));
+        self::assertSame($script, file_get_contents($this->app->path('assets/js/custom.js')));
+    }
+
+    public static function actionsWithToken(): array
+    {
+        return [
+            ['POST', 'custom/actions/save.php', ['button' => 'js', 'editor' => 'alert(1)']],
+            ['POST', 'settings/actions/edit.php'],
+            ['POST', 'settings/actions/test_email.php'],
+            ['POST', 'users/actions/new.php'],
+            ['POST', 'users/actions/update.php'],
+            ['POST', 'users/actions/delete.php'],
+            ['POST', 'files/actions/delete.php'],
+            ['POST', 'pages/actions/add.php'],
+            ['POST', 'pages/actions/update.php'],
+            ['POST', 'pages/actions/delete.php'],
+            ['POST', 'roles/new.php'],
+            ['POST', 'roles/actions/update.php'],
+            ['POST', 'translations/actions/new.php'],
+            ['POST', 'translations/actions/edit.php'],
+            ['POST', 'translations/actions/delete.php'],
+            ['POST', 'languages/actions/edit.php'],
+            ['GET', 'languages/actions/changeStatus.php?lang=it&status=deactive'],
+        ];
+    }
+}

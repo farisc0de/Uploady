@@ -76,7 +76,7 @@ uploady/
 
 ## Requirements
 
-- PHP 8.0 or higher
+- PHP 8.2 or higher
 - MySQL 5.7 or higher
 - Composer
 - Required PHP extensions: `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `json`, `mbstring`
@@ -258,6 +258,18 @@ curl --location 'https://yourdomain.com/api/upload' \
 - [ ] File preview (PDF, video, audio players)
 - [ ] File comments/notes
 - [ ] Email file sharing
+
+## Tests
+
+The tests install a temporary copy of Uploady and use it like a visitor. They need PHP 8.2, the `gd` extension and a MySQL server, and they run on GitHub for every pull request.
+
+```bash
+cd tests
+composer install
+vendor/bin/phpunit
+```
+
+They use their own database called `uploady_test`, which is **deleted** before and after each run. The connection is `root` without a password on `127.0.0.1`. To change it, set `UPLOADY_TEST_DB_HOST`, `UPLOADY_TEST_DB_USER` and `UPLOADY_TEST_DB_PASS`.
 
 ## Contributing
 

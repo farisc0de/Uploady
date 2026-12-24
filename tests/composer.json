@@ -1,0 +1,23 @@
+{
+  "name": "farisc0de/uploady-tests",
+  "description": "Tests for Uploady. They are kept out of uploady/ so they are never deployed.",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.2",
+    "ext-curl": "*",
+    "ext-gd": "*",
+    "ext-pdo_mysql": "*",
+    "phpunit/phpunit": "^11.5"
+  },
+  "autoload": {
+    "psr-4": {
+      "Uploady\\Tests\\": "src"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "8.2.0"
+    },
+    "sort-packages": true
+  }
+}
