@@ -14,6 +14,16 @@ namespace Uploady;
 class Auth
 {
     /**
+     * Failed attempts allowed before the account is locked
+     */
+    private const MAX_FAILED_LOGIN = 5;
+
+    /**
+     * How long the account stays locked in minutes
+     */
+    private const LOCKOUT_MINUTES = 15;
+
+    /**
      * Database Connection
      *
      * @var Database
@@ -87,11 +97,13 @@ class Auth
      */
     public function newLogin($username, $password)
     {
-        $total_failed_login = 5;
-        $lockout_time = 15;
-        $account_locked = false;
-
-        $this->db->prepare('SELECT * FROM users WHERE username = (:user) LIMIT 1;');
+        // The lockout window is compared by the database, because last_login is
+        // written with its clock and its timezone can differ from PHP's.
+        $this->db->prepare(sprintf(
+            'SELECT *, (last_login > now() - INTERVAL %d MINUTE) AS in_lockout_window
+             FROM users WHERE username = (:user) LIMIT 1;',
+            self::LOCKOUT_MINUTES
+        ));
 
         $this->db->bind(':user', $username, \PDO::PARAM_STR);
 
@@ -104,31 +116,20 @@ class Auth
             return 401; // Invalid credentials
         }
 
-        if (($this->db->rowCount() >= 1) && ($row->failed_login >= $total_failed_login)) {
-            $last_login = strtotime($row->last_login);
-            $timeout = $last_login + ($lockout_time * 60);
-            $timenow = time();
-
-            if ($timenow < $timeout) {
-                $account_locked = true;
-                return 403;
-            }
+        if ($row->failed_login >= self::MAX_FAILED_LOGIN && $row->in_lockout_window) {
+            return 403;
         }
 
         if ($row->is_active == 0) {
             return 405;
         }
 
-        if (
-            ($this->db->rowCount() == 1) &&
-            (\password_verify($password, $row->password)) &&
-            ($account_locked == false)
-        ) {
-            $this->db->prepare('UPDATE users SET failed_login = 0, last_login = now() WHERE username = (:user) LIMIT 1;');
-
-            $this->db->bind(':user', $username, \PDO::PARAM_STR);
-
-            $this->db->execute();
+        if (\password_verify($password, $row->password)) {
+            // With 2FA the login is not complete yet. Resetting the counter here
+            // would allow unlimited code guesses by logging in again.
+            if (!$row->otp_status) {
+                $this->resetFailedLogin($username);
+            }
 
             return 200;
         } else {
@@ -146,6 +147,51 @@ class Auth
         }
     }
 
+    /**
+     * Count a 2FA attempt before the code is checked
+     *
+     * This is a single query so parallel requests can't exceed the limit.
+     *
+     * @param string $username
+     *  The username
+     * @return bool
+     *  Return false if the account is locked, true if the code can be checked
+     */
+    public function registerTwoFAAttempt($username)
+    {
+        $this->db->prepare(sprintf(
+            'UPDATE users SET
+             failed_login = IF(last_login > now() - INTERVAL %1$d MINUTE, failed_login + 1, 1),
+             last_login = now()
+             WHERE username = (:user)
+             AND (failed_login < %2$d OR last_login <= now() - INTERVAL %1$d MINUTE)
+             LIMIT 1;',
+            self::LOCKOUT_MINUTES,
+            self::MAX_FAILED_LOGIN
+        ));
+
+        $this->db->bind(':user', $username, \PDO::PARAM_STR);
+
+        $this->db->execute();
+
+        return $this->db->rowCount() === 1;
+    }
+
+    /**
+     * Reset the failed attempts after a complete login
+     *
+     * @param string $username
+     *  The username
+     * @return void
+     */
+    public function resetFailedLogin($username)
+    {
+        $this->db->prepare('UPDATE users SET failed_login = 0, last_login = now() WHERE username = (:user) LIMIT 1;');
+
+        $this->db->bind(':user', $username, \PDO::PARAM_STR);
+
+        $this->db->execute();
+    }
 
     /**
      * Authenticate the user using the API key

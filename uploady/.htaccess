@@ -1,0 +1,9 @@
+# Uploaded files can contain scripts (for example SVG, XML or HTML with another
+# extension). Stop them from running on this origin when they are opened directly.
+# PDF is excluded because browsers can't open it under a sandbox policy.
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)^(?!.*\.(php|pdf)$).+$">
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set Content-Security-Policy "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox"
+    </FilesMatch>
+</IfModule>

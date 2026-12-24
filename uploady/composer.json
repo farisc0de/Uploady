@@ -6,7 +6,8 @@
     "robthree/twofactorauth": "^3.0",
     "wolfcast/browser-detection": "^2.9",
     "farisc0de/phpmigration": "^3.0",
-    "filp/whoops": "^2.15"
+    "filp/whoops": "^2.15",
+    "bacon/bacon-qr-code": "^3.1"
   },
   "autoload": {
     "psr-4": {

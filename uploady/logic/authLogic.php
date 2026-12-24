@@ -19,15 +19,20 @@ if (!isset($_SESSION['loggedin'])) {
 $account = $user->get($_SESSION['username']);
 
 if ($auth->checkTrustedDeviceToken($account, $_COOKIE['trusted_device'] ?? null)) {
+    $auth->resetFailedLogin($account->username);
     $user->regenerateSession();
 }
 
-$g = new \RobThree\Auth\TwoFactorAuth(new \RobThree\Auth\Providers\Qr\ImageChartsQRCodeProvider(), "Uploady");
+$g = new \RobThree\Auth\TwoFactorAuth(new \RobThree\Auth\Providers\Qr\BaconQrCodeProvider(format: 'svg'), "Uploady");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $code = $utils->sanitize($_POST['otp_code']);
 
-    if ($g->verifyCode($account->otp_secret, $code)) {
+    if (!$auth->registerTwoFAAttempt($account->username)) {
+        $error = $lang["general"]["account_locked"];
+    } elseif ($g->verifyCode($account->otp_secret, $code)) {
+        $auth->resetFailedLogin($account->username);
+
         if (isset($_POST['remberme'])) {
             $utils->createCookie(
                 "trusted_device",
