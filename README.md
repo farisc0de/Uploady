@@ -203,19 +203,25 @@ The size limits of the roles are in the admin panel. PHP must allow them too, so
 1. Read the [release notes](https://github.com/farisc0de/Uploady/releases) of all versions after yours
 2. Back up your files and your database
 3. Replace the files, but **keep** these:
-   - `config/config.php` and `config/environment.php`. The `environment.php` of a new version opens the installer again
+   - `config/config.php`, and `config/environment.php` if you changed it
    - `uploads/`
    - `assets/css/custom.css` and `assets/js/custom.js`, if you use custom code
    - `languages/`, if you added or changed translations
 4. If you changed the `.htaccess` file, add your changes to the new one
 
-With Docker, copy the files that are not in a volume out of the container and back:
+With Docker, run this in the `uploady/` directory:
 
 ```bash
-docker cp uploady:/var/www/html/config/environment.php .
 git pull
 docker compose up -d --build
-docker cp environment.php uploady:/var/www/html/config/environment.php
+```
+
+The database and the uploaded files are kept. Custom CSS, custom JavaScript and changed translations are not, so copy them first and copy them back after the update:
+
+```bash
+docker cp uploady:/var/www/html/assets/js/custom.js .
+docker cp uploady:/var/www/html/assets/css/custom.css .
+docker cp uploady:/var/www/html/languages .
 ```
 
 ## ClamAV Integration (Optional)

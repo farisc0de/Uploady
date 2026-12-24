@@ -142,11 +142,20 @@ final class App
         file_put_contents($this->logFile(), '');
         $this->copyFolder($source, $this->path());
 
+        $this->resetEnvironment();
+    }
+
+    /**
+     * Restore the file that says that Uploady is not installed, like an update does
+     */
+    public function resetEnvironment(): void
+    {
         $environment = $this->path('config/environment.php');
         file_put_contents($environment, preg_replace(
-            "/define\('ENVIRONMENT', '\w+'\)/",
-            "define('ENVIRONMENT', 'installation')",
-            file_get_contents($environment)
+            "/(define\('ENVIRONMENT', |^\\\$environment = )'\w+'/m",
+            "$1'installation'",
+            file_get_contents($environment),
+            1
         ));
     }
 

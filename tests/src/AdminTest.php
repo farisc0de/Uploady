@@ -158,6 +158,23 @@ final class AdminTest extends TestCase
         self::assertSame([], $this->filesOnDisk('bob'));
     }
 
+    public function testUpdateDoesNotOpenTheInstallerAgain(): void
+    {
+        $this->app->resetEnvironment();
+
+        self::assertSame('login.php', $this->guest()->get('index.php')->location);
+        self::assertStringContainsString("'production'", file_get_contents($this->app->path('config/environment.php')));
+
+        $this->app->resetEnvironment();
+        $users = $this->app->value('SELECT COUNT(*) FROM users');
+        $response = $this->guest()->post('install.php', [
+            'username' => 'evil', 'email' => 'evil@example.com', 'password' => App::PASSWORD,
+        ]);
+
+        self::assertSame(302, $response->status);
+        self::assertSame($users, $this->app->value('SELECT COUNT(*) FROM users'));
+    }
+
     public function testAdminCanTurnMaintenanceModeOff(): void
     {
         $this->setting('maintenance_mode', '1');
