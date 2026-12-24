@@ -46,7 +46,7 @@ include_once 'logic/viewLogic.php';
                                                 <th>
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="select-all" name="select-all">
-                                                        <label class="custom-control-label" for="select-all"></label>
+                                                        <label class="custom-control-label" for="select-all"><span class="sr-only">Select all</span></label>
                                                     </div>
                                                 </th>
                                                 <th>Filename</th>
@@ -60,7 +60,7 @@ include_once 'logic/viewLogic.php';
                                                     <td>
                                                         <div class="custom-control custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input" id="<?= $file['file_id']; ?>" name="fileid[]" value="<?= $file['file_id']; ?>" />
-                                                            <label class="custom-control-label" for="<?= $file['file_id']; ?>"></label>
+                                                            <label class="custom-control-label" for="<?= $file['file_id']; ?>"><span class="sr-only">Select <?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></span></label>
                                                         </div>
                                                     </td>
                                                     <td><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></td>

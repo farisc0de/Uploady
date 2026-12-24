@@ -33,27 +33,28 @@ include_once 'logic/addLogic.php';
                                 <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
                                 <div class="form-group">
-                                    <input type="text" class="form-control" name="username" placeholder="Enter Username" value="">
+                                    <label for="username">Username</label>
+                                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter Username" value="">
                                 </div>
                                 <div class="form-group">
-                                    <input type="email" class="form-control" name="email" placeholder="Enter Email" value="">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter Email" value="">
                                 </div>
-                                <div class="form-group" class="text-left">
-                                    <input type="password" class="form-control" name="password" placeholder="Enter Password">
+                                <div class="form-group">
+                                    <label for="password">Password</label>
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password">
                                 </div>
 
                                 <div class="form-group">
-                                    <input hidden name="role" value="1" />
-                                    <div class="form-group">
-                                        <select class="form-control">
-                                            <?php foreach ($roles as $role) : ?>
-                                                <option value="<?= $role->id ?>"><?= $role->title ?></option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
+                                    <label for="role">Role</label>
+                                    <select class="form-control" id="role" name="role">
+                                        <?php foreach ($roles as $role) : ?>
+                                            <option value="<?= $role->id ?>"><?= $role->title ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
                                 </div>
                                 <div class="form-group">
-                                    <input hidden name="is_active" value="0" />
+                                    <input type="hidden" name="is_active" value="0" />
                                     <div class="custom-control custom-switch custom-control-right">
                                         <input class="custom-control-input" id="is_active" name="is_active" value="1" type="checkbox">
                                         <label class="custom-control-label" for="is_active">Active</label>

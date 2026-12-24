@@ -74,10 +74,11 @@ final class Browser
     /**
      * Open a page and return the lines of its headers
      */
-    public function headers(string $path): array
+    public function headers(string $path, array $headers = []): array
     {
         curl_setopt($this->curl, CURLOPT_HEADER, true);
-        $response = $this->get($path);
+        curl_setopt($this->curl, CURLOPT_HTTPGET, true);
+        $response = $this->send($path, $headers);
         curl_setopt($this->curl, CURLOPT_HEADER, false);
 
         return explode("\r\n", strstr($response->body, "\r\n\r\n", true));

@@ -45,7 +45,7 @@ include_once 'logic/viewLogic.php';
                                                 <th>
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="select-all" name="select-all">
-                                                        <label class="custom-control-label" for="select-all"></label>
+                                                        <label class="custom-control-label" for="select-all"><span class="sr-only">Select all</span></label>
                                                     </div>
                                                 </th>
                                                 <th>Page Slug</th>
@@ -60,7 +60,7 @@ include_once 'logic/viewLogic.php';
                                                     <td>
                                                         <div class="custom-control custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input" id="page_<?= $p->id ?>" name="slug[]" value="<?= $p->slug; ?>" />
-                                                            <label class="custom-control-label" for="page_<?= $p->id; ?>" </label>
+                                                            <label class="custom-control-label" for="page_<?= $p->id; ?>"><span class="sr-only">Select <?= htmlspecialchars($p->slug, ENT_QUOTES, 'UTF-8', false); ?></span></label>
                                                         </div>
                                                     </td>
                                                     <td><?= $p->slug; ?>

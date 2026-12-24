@@ -47,7 +47,7 @@
                                                 <th>
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="select-all" name="select-all">
-                                                        <label class="custom-control-label" for="select-all"></label>
+                                                        <label class="custom-control-label" for="select-all"><span class="sr-only">Select all</span></label>
                                                     </div>
                                                 </th>
                                                 <th>Page Title</th>
@@ -61,7 +61,7 @@
                                                     <td>
                                                         <div class="custom-control custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input" id="role_<?= $translation->id ?>" name="translations[]" value="<?= $translation->id; ?>" />
-                                                            <label class="custom-control-label" for="role_<?= $translation->id; ?>" </label>
+                                                            <label class="custom-control-label" for="role_<?= $translation->id; ?>"><span class="sr-only">Select <?= htmlspecialchars($translation->title, ENT_QUOTES, 'UTF-8', false); ?></span></label>
                                                         </div>
                                                     </td>
                                                     <td><?= $translation->title; ?>

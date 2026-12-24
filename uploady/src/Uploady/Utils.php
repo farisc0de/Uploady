@@ -116,16 +116,16 @@ class Utils
      */
     public function input($name, $value, $hidden = true)
     {
-        $h = ($hidden ? 'hidden' : "");
+        $h = ($hidden ? 'hidden' : 'text');
 
         $name = $this->sanitize($name);
 
         return sprintf(
-            '<input type="text" value="%s" name="%s" id="%s" %s />',
+            '<input type="%s" value="%s" name="%s" id="%s" />',
+            $h,
             $this->sanitize($value),
             $name,
-            $name,
-            $h
+            $name
         );
     }
 

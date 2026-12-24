@@ -59,18 +59,19 @@ include_once 'logic/settings.php';
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" id="description" type="text" name="description" placeholder="Website Name" value="<?= $settings->getSettingValue('description'); ?>">
-                                                <label for="website_name">Website Description</label>
+                                                <input class="form-control" id="description" type="text" name="description" placeholder="Website Description" value="<?= $settings->getSettingValue('description'); ?>">
+                                                <label for="description">Website Description</label>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
+                                            <label for="keywords">Keywords</label>
                                             <input class="form-control" id="keywords" type="text" name="keywords" placeholder="Enter Keyword" data-role="tagsinput" value="<?= $settings->getSettingValue('keywords'); ?>">
                                         </div>
 
                                         <div class="form-group">
                                             <?php if ($settings->getSettingValue("website_logo")) : ?>
-                                                <img src="<?= $settings->getSettingValue("website_logo") ?>" height="64">
+                                                <img src="<?= $settings->getSettingValue("website_logo") ?>" alt="Current logo" height="64">
                                                 <button type="submit" name="delete_logo" class="btn btn-danger">Delete</button>
                                             <?php endif; ?>
                                         </div>
@@ -86,7 +87,7 @@ include_once 'logic/settings.php';
 
                                         <div class="form-group">
                                             <?php if ($settings->getSettingValue("website_favicon")) : ?>
-                                                <img src="<?= $settings->getSettingValue("website_favicon") ?>" height="64">
+                                                <img src="<?= $settings->getSettingValue("website_favicon") ?>" alt="Current icon" height="64">
                                                 <button type="submit" name="delete_favicon" class="btn btn-danger">Delete</button>
                                             <?php endif; ?>
                                         </div>
@@ -104,21 +105,21 @@ include_once 'logic/settings.php';
                                         <div class="form-group">
                                             <div class="form-label-group">
                                                 <input class="form-control" id="owner_name" type="text" name="owner_name" placeholder="Owner Name" value="<?= $settings->getSettingValue('owner_name'); ?>">
-                                                <label for="website_name">Owner Name</label>
+                                                <label for="owner_name">Owner Name</label>
                                             </div>
                                         </div>
 
                                         <div class="form-group">
                                             <div class="form-label-group">
-                                                <input class="form-control" id="email" type="text" name="email" placeholder="Owner Email" value="<?= $settings->getSettingValue('owner_email'); ?>">
-                                                <label for="email">Owner Email</label>
+                                                <input class="form-control" id="owner_email" type="email" name="owner_email" placeholder="Owner Email" value="<?= $settings->getSettingValue('owner_email'); ?>">
+                                                <label for="owner_email">Owner Email</label>
                                             </div>
                                         </div>
 
                                         <hr />
                                         
                                         <div class="form-group">
-                                            <input hidden name="virus_scanner" value="0" />
+                                            <input type="hidden" name="virus_scanner" value="0" />
                                             <div class="custom-control custom-switch custom-control-right">
                                                 <input class="custom-control-input" id="virus_scanner" name="virus_scanner" value="1" type="checkbox" <?= ($settings->getSettingValue('virus_scanner') == true) ? 'checked' : null; ?>>
                                                 <label class="custom-control-label" for="virus_scanner">Virus Scanner</label>
@@ -132,7 +133,7 @@ include_once 'logic/settings.php';
                                         <hr />
 
                                         <div class="form-group">
-                                            <input hidden name="public_upload" value="0" />
+                                            <input type="hidden" name="public_upload" value="0" />
                                             <div class="custom-control custom-switch custom-control-right">
                                                 <input class="custom-control-input" id="public_upload" name="public_upload" value="1" type="checkbox" <?= ($settings->getSettingValue('public_upload') == true) ? 'checked' : null; ?>>
                                                 <label class="custom-control-label" for="public_upload">Public Upload</label>
@@ -142,7 +143,7 @@ include_once 'logic/settings.php';
                                         <hr />
 
                                         <div class="form-group">
-                                            <input hidden name="disable_signup" value="0" />
+                                            <input type="hidden" name="disable_signup" value="0" />
                                             <div class="custom-control custom-switch custom-control-right">
                                                 <input class="custom-control-input" id="disable_signup" name="disable_signup" value="1" type="checkbox" <?= ($settings->getSettingValue('disable_signup') == true) ? 'checked' : null; ?>>
                                                 <label class="custom-control-label" for="disable_signup">Disable Signup</label>
@@ -175,7 +176,7 @@ include_once 'logic/settings.php';
                                         <hr />
 
                                         <div class="form-group">
-                                            <input hidden name="recaptcha_status" value="0" />
+                                            <input type="hidden" name="recaptcha_status" value="0" />
                                             <div class="custom-control custom-switch custom-control-right">
                                                 <input class="custom-control-input" id="recaptcha_status" name="recaptcha_status" value="1" type="checkbox" <?= ($settings->getSettingValue('recaptcha_status') == true) ? 'checked' : null; ?>>
                                                 <label class="custom-control-label" for="recaptcha_status">Enable reCAPTCHA</label>
@@ -202,7 +203,7 @@ include_once 'logic/settings.php';
                                         <hr>
 
                                         <div class="form-group">
-                                            <input hidden name="smtp_status" value="0" />
+                                            <input type="hidden" name="smtp_status" value="0" />
                                             <div class="custom-control custom-switch custom-control-right">
                                                 <input class="custom-control-input" id="smtp_status" value="1" name="smtp_status" type="checkbox" <?= ($settings->getSettingValue('smtp_status') == true) ? 'checked' : null; ?>>
                                                 <label class="custom-control-label" for="smtp_status">Enable SMTP</label>
@@ -231,7 +232,8 @@ include_once 'logic/settings.php';
                                         </div>
 
                                         <div class="form-group">
-                                            <select label="Select a Security type" name="smtp_security" id="smtp_security" class="form-control custom-select">
+                                            <label for="smtp_security">SMTP Security</label>
+                                            <select name="smtp_security" id="smtp_security" class="form-control custom-select">
                                                 <option>Select a Security type</option>
                                                 <?php foreach ($smtp_types as $smtp_type) : ?>
                                                     <option value="<?= strtolower($smtp_type); ?>" <?= ($settings->getSettingValue('smtp_security') == strtolower($smtp_type)) ? "selected" : null; ?>><?= $smtp_type ?></option>
@@ -257,7 +259,7 @@ include_once 'logic/settings.php';
                                         <hr>
 
                                         <div class="form-group">
-                                            <input hidden name="maintenance_mode" value="0" />
+                                            <input type="hidden" name="maintenance_mode" value="0" />
                                             <div class="custom-control custom-switch custom-control-right">
                                                 <input class="custom-control-input" id="maintenance_mode" name="maintenance_mode" value="1" type="checkbox" <?= ($settings->getSettingValue('maintenance_mode') == true) ? 'checked' : null; ?>>
                                                 <label class="custom-control-label" for="maintenance_mode">Enable Maintenance Mode</label>
@@ -269,7 +271,7 @@ include_once 'logic/settings.php';
                                         <?php if ($utils->module_exist("adsense")) : ?>
 
                                             <div class="form-group">
-                                                <input hidden name="adsense_status" value="0" />
+                                                <input type="hidden" name="adsense_status" value="0" />
                                                 <div class="custom-control custom-switch custom-control-right">
                                                     <input class="custom-control-input" id="adsense_status" name="adsense_status" value="1" type="checkbox" <?= ($settings->getSettingValue('adsense_status') == true) ? 'checked' : null; ?>>
                                                     <label class="custom-control-label" for="adsense_status">Enable Adsense</label>
@@ -289,7 +291,7 @@ include_once 'logic/settings.php';
                                         <?php if ($utils->module_exist("analytics")) : ?>
 
                                             <div class="form-group">
-                                                <input hidden name="analytics_status" value="0" />
+                                                <input type="hidden" name="analytics_status" value="0" />
                                                 <div class="custom-control custom-switch custom-control-right">
                                                     <input class="custom-control-input" id="analytics_status" name="analytics_status" value="1" type="checkbox" <?= ($settings->getSettingValue('analytics_status') == true) ? 'checked' : null; ?>>
                                                     <label class="custom-control-label" for="analytics_status">Enable Google Analytics</label>
@@ -308,7 +310,7 @@ include_once 'logic/settings.php';
                                         <?php if ($utils->module_exist("sharethis")) : ?>
 
                                             <div class="form-group">
-                                                <input hidden name="sharethis_status" value="0" />
+                                                <input type="hidden" name="sharethis_status" value="0" />
                                                 <div class="custom-control custom-switch custom-control-right">
                                                     <input class="custom-control-input" id="sharethis_status" name="sharethis_status" value="1" type="checkbox" <?= ($settings->getSettingValue('sharethis_status') == true) ? 'checked' : null; ?>>
                                                     <label class="custom-control-label" for="sharethis_status">Enable ShareThis</label>

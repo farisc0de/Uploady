@@ -85,6 +85,69 @@ final class AdminTest extends TestCase
         ]);
     }
 
+    /**
+     * Every visible field needs a label for screen readers, and every label a field
+     */
+    #[DataProvider('pagesWithForms')]
+    public function testFormFieldsHaveLabels(string $page): void
+    {
+        $id = $this->loggedInUser('bob')->upload()->json('file_id');
+        $document = new \DOMDocument();
+        @$document->loadHTML($this->admin()->get(str_replace('{file}', $id, $page))->body);
+        $xpath = new \DOMXPath($document);
+        $problems = [];
+
+        foreach ($xpath->query('//input[not(@type="hidden") and not(@type="submit")] | //select | //textarea') as $field) {
+            $fieldId = $field->getAttribute('id');
+
+            if ($fieldId === '' || !$xpath->query("//label[@for='{$fieldId}']")->length) {
+                $problems[] = "field {$field->getAttribute('name')}{$fieldId}";
+            }
+        }
+
+        foreach ($xpath->query('//label') as $label) {
+            $for = $label->getAttribute('for');
+
+            if (trim($label->textContent) === '' || !$xpath->query("//*[@id='{$for}']")->length) {
+                $problems[] = "label for {$for}";
+            }
+        }
+
+        self::assertSame([], $problems);
+    }
+
+    public static function pagesWithForms(): array
+    {
+        return array_map(fn($page) => [$page], [
+            'admin/settings/view.php', 'admin/users/new.php', 'admin/users/edit.php?id=1', 'admin/users/view.php',
+            'admin/roles/new.php', 'admin/roles/edit.php?id=1', 'admin/roles/view.php', 'admin/files/view.php',
+            'admin/pages/view.php', 'admin/translations/view.php', 'admin/translations/new.php',
+            'admin/languages/edit.php?lang=en', 'reportabuse.php?file_id={file}',
+        ]);
+    }
+
+    public function testRoleOfANewUserCanBeSelected(): void
+    {
+        self::assertMatchesRegularExpression('/<select [^>]*name="role"/', $this->admin()->get('admin/users/new.php')->body);
+
+        $this->addUser($this->admin(), 'boss', ['role' => 3]);
+
+        $this->assertCanUseAdminPanel($this->loggedIn('boss'));
+    }
+
+    public function testOwnerEmailCanBeChanged(): void
+    {
+        $admin = $this->admin();
+        $email = fn() => $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'owner_email'");
+        $save = fn(string $value) => $admin->submit('admin/settings/actions/edit.php', ['owner_email' => $value], 'admin/settings/view.php')->location;
+
+        self::assertStringContainsString('name="owner_email"', $admin->get('admin/settings/view.php')->body);
+        self::assertStringEndsWith('msg=settings_updated', $save('owner@example.com'));
+        self::assertSame('owner@example.com', $email());
+        self::assertStringEndsWith('msg=invalid_email', $save('owner'));
+        self::assertSame('owner@example.com', $email());
+    }
+
     public function testAccountsHaveTheirOwnApiKey(): void
     {
         $admin = $this->admin();

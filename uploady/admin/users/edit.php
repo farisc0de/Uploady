@@ -33,18 +33,22 @@ include_once 'logic/editLogic.php';
                                 <?= $utils->input('csrf', $_SESSION['csrf']); ?>
                                 <?= $utils->input('id', $user_data->id); ?>
                                 <div class="form-group">
-                                    <input type="text" class="form-control" name="username" placeholder="Enter Username" value="<?= $user_data->username; ?>">
+                                    <label for="username">Username</label>
+                                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter Username" value="<?= $user_data->username; ?>">
                                 </div>
                                 <div class="form-group">
-                                    <input type="email" class="form-control" name="email" placeholder="Enter Email" value="<?= $user_data->email; ?>">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter Email" value="<?= $user_data->email; ?>">
                                 </div>
-                                <div class="form-group" class="text-left">
-                                    <input type="password" class="form-control" name="password" placeholder="Enter Password">
+                                <div class="form-group">
+                                    <label for="password">Password</label>
+                                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password">
                                     <small>Keep it empty if you don't want to change the password.</small>
                                 </div>
                                 <?php if ($_SESSION['username'] != $user_data->username) : ?>
                                     <div class="form-group">
-                                        <select class="form-control" name="role">
+                                        <label for="role">Role</label>
+                                        <select class="form-control" id="role" name="role">
                                             <?php foreach ($roles as $role) : ?>
                                                 <option value="<?= $role->id; ?>" <?= $user_data->role == $role->id ? 'selected' : ''; ?>><?= $role->title; ?></option>
                                             <?php endforeach; ?>
@@ -53,7 +57,7 @@ include_once 'logic/editLogic.php';
                                 <?php endif; ?>
                                 <?php if ($_SESSION['username'] != $user_data->username) : ?>
                                     <div class="form-group">
-                                        <input hidden name="is_active" value="0" />
+                                        <input type="hidden" name="is_active" value="0" />
                                         <div class="custom-control custom-switch custom-control-right">
                                             <input class="custom-control-input" id="is_active" name="is_active" value="1" type="checkbox" <?= $user_data->is_active ? 'checked' : ''; ?>>
                                             <label class="custom-control-label" for="is_active">Active</label>

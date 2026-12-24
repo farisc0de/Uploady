@@ -122,8 +122,8 @@
                             </div>
                         </div>
                         
-                        <div class="mb-4">
-                            <label class="form-label"><?= $lang["general"]['abuse_type'] ?? 'Type of Abuse'; ?> <span class="text-danger">*</span></label>
+                        <div class="mb-4" role="radiogroup" aria-labelledby="abusetype">
+                            <span class="form-label d-inline-block" id="abusetype"><?= $lang["general"]['abuse_type'] ?? 'Type of Abuse'; ?> <span class="text-danger">*</span></span>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="abusetype" id="copyright" value="copyright" required>
                                 <label class="form-check-label" for="copyright">

@@ -9,3 +9,11 @@ updates:
     directory: "/uploady" # Location of package manifests
     schedule:
       interval: "weekly"
+  - package-ecosystem: "composer"
+    directory: "/tests"
+    schedule:
+      interval: "monthly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

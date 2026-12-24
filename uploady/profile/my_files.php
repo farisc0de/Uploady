@@ -45,6 +45,7 @@ include_once 'logic/myFilesLogic.php';
                         <div class="row g-2 align-items-center">
                             <div class="col-md-6 col-lg-4">
                                 <div class="input-group">
+                                    <label for="file-search" class="visually-hidden"><?= $lang["general"]['search_files'] ?? 'Search files...' ?></label>
                                     <input type="text" class="form-control" id="file-search" placeholder="<?= $lang["general"]['search_files'] ?? 'Search files...' ?>">
                                     <button class="btn btn-outline-secondary" type="button">
                                         <i class="fas fa-search"></i>
@@ -70,7 +71,7 @@ include_once 'logic/myFilesLogic.php';
                                         <th style="width: 40px;">
                                             <div class="form-check">
                                                 <input type="checkbox" class="form-check-input" id="select-all" name="select-all">
-                                                <label class="form-check-label" for="select-all"></label>
+                                                <label class="form-check-label" for="select-all"><span class="visually-hidden"><?= $lang["general"]['select_all'] ?? 'Select all' ?></span></label>
                                             </div>
                                         </th>
                                         <th><?= $lang["general"]['file_name']; ?></th>
@@ -118,7 +119,7 @@ include_once 'logic/myFilesLogic.php';
                                                 <td>
                                                     <div class="form-check">
                                                         <input type="checkbox" class="form-check-input" id="<?= $file['file_id']; ?>" name="fileid[]" value="<?= $file['file_id']; ?>" />
-                                                        <label class="form-check-label" for="<?= $file['file_id']; ?>"></label>
+                                                        <label class="form-check-label" for="<?= $file['file_id']; ?>"><span class="visually-hidden"><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></span></label>
                                                     </div>
                                                 </td>
                                                 <td>

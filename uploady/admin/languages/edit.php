@@ -33,9 +33,9 @@
                                 <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
                                 <div class="m-3">
-                                    <label>Language Direction</label>
+                                    <label for="direction">Language Direction</label>
 
-                                    <select class="form-control" name="direction">
+                                    <select class="form-control" id="direction" name="direction">
                                         <option value="ltr" <?= $loclizer->getLanguageByCode($_GET['lang'])->language_direction == 'ltr' ? 'selected' : '' ?>>Left to Right</option>
                                         <option value="rtl" <?= $loclizer->getLanguageByCode($_GET['lang'])->language_direction == 'rtl' ? 'selected' : '' ?>>Right to Left</option>
                                     </select>
@@ -48,8 +48,8 @@
                                 <h3>General</h3>
 
                                 <?php foreach ($language['general'] as $key => $value) : ?>
-                                    <label><?= $key; ?></label>
-                                    <input class="form-control" type="text" name="general_<?= $key ?>" value="<?= $value ?>">
+                                    <label for="general_<?= $key ?>"><?= $key; ?></label>
+                                    <input class="form-control" type="text" id="general_<?= $key ?>" name="general_<?= $key ?>" value="<?= $value ?>">
                                 <?php endforeach; ?>
 
                                 <div class="m-3">
@@ -60,8 +60,8 @@
 
                                 <?php foreach ($language['navbar'] as $key => $value) : ?>
 
-                                    <label><?= $key; ?></label>
-                                    <input class="form-control" type="text" name="navbar_<?= $key ?>" value="<?= $value ?>">
+                                    <label for="navbar_<?= $key ?>"><?= $key; ?></label>
+                                    <input class="form-control" type="text" id="navbar_<?= $key ?>" name="navbar_<?= $key ?>" value="<?= $value ?>">
 
                                 <?php endforeach; ?>
 
@@ -73,8 +73,8 @@
 
                                 <?php foreach ($language['theme'] as $key => $value) : ?>
 
-                                    <label><?= $key; ?></label>
-                                    <input class="form-control" type="text" name="theme_<?= $key ?>" value="<?= $value ?>">
+                                    <label for="theme_<?= $key ?>"><?= $key; ?></label>
+                                    <input class="form-control" type="text" id="theme_<?= $key ?>" name="theme_<?= $key ?>" value="<?= $value ?>">
 
                                 <?php endforeach; ?>
 

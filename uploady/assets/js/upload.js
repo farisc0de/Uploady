@@ -31,7 +31,7 @@ loadLanguge().then((data) => {
       });
     });
   });
-});
+}).catch((error) => console.error(error));
 
 async function loadLanguge() {
   let lang = document.querySelector("html").getAttribute("lang");

@@ -128,6 +128,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
         $sanitizable = $utils->esc($sanitizable) ?: [];
 
+        if (isset($_POST['owner_email']) && !filter_var($_POST['owner_email'], FILTER_VALIDATE_EMAIL)) {
+            $utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=invalid_email'));
+        }
+
         foreach ($sanitizable + $verbatim as $value) {
             if (mb_strlen((string) $value) > 225) {
                 $utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=too_long'));

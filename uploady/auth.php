@@ -34,7 +34,7 @@ include_once  APP_PATH . 'logic/authLogic.php';
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-lock"></i></span>
                                 <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="form-control form-control-lg text-center" 
-                                    id="otp_code" name="otp_code" placeholder="000000" required autofocus>
+                                    id="otp_code" name="otp_code" placeholder="000000" required>
                             </div>
                             <div id="codeHelp" class="form-text">
                                 <small><i class="fas fa-info-circle me-1"></i><?= $lang["general"]['code_expires'] ?? 'This code expires after 30 seconds'; ?></small>

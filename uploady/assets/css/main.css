@@ -16,7 +16,7 @@ body {
 }
 
 .dropzone .dz-message::before {
-  font-family: FontAwesome;
+  font-family: FontAwesome, sans-serif;
   content: "\f093";
   font-size: 1.5em;
   margin-right: 0.3em;

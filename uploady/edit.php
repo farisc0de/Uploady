@@ -117,6 +117,7 @@ include_once APP_PATH . 'logic/editFileLogic.php';
                             <h5 class="border-bottom pb-2 mb-3"><?= $lang["general"]['effects_title'] ?></h5>
                             <div class="row">
                                 <div class="col-md-6 mx-auto">
+                                    <label for="effects" class="visually-hidden"><?= $lang["general"]['effects_title'] ?></label>
                                     <select class="form-select" id="effects">
                                         <option value="none"><?= $lang["general"]['select_effect'] ?></option>
                                         <?php foreach ($effects as $value => $name) : ?>

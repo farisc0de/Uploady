@@ -33,10 +33,12 @@ include_once 'logic/addLogic.php';
                                 <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
                                 <div class="form-group">
-                                    <input type="text" class="form-control" name="role_name" placeholder="Enter Role Name">
+                                    <label for="role_name">Role Name</label>
+                                    <input type="text" class="form-control" id="role_name" name="role_name" placeholder="Enter Role Name">
                                 </div>
                                 <div class="form-group">
-                                    <input type="text" class="form-control" name="size_limit" placeholder="Enter Size Limit">
+                                    <label for="size_limit">Size Limit</label>
+                                    <input type="text" class="form-control" id="size_limit" name="size_limit" placeholder="For example 150 MB">
                                 </div>
 
                                 <button type="submit" class="btn btn-primary">

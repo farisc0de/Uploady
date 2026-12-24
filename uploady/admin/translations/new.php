@@ -31,7 +31,8 @@
                                 <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
                                 <div class="form-group">
-                                    <select label="Select Language" name="lang_id" id="lang_id" class="form-control custom-select">
+                                    <label for="lang_id">Language</label>
+                                    <select name="lang_id" id="lang_id" class="form-control custom-select">
                                         <option>Select language</option>
                                         <?php foreach ($langs as $lang) : ?>
                                             <option value="<?= $lang->id ?>"><?= $lang->language ?></option>
@@ -40,7 +41,8 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <select label="Select a page to translate" name="page_id" id="page_id" class="form-control custom-select">
+                                    <label for="page_id">Page</label>
+                                    <select name="page_id" id="page_id" class="form-control custom-select">
                                         <option>Select a page to translate</option>
                                         <?php foreach ($pages as $page) : ?>
                                             <option value="<?= $page->id ?>"><?= $page->slug ?></option>
@@ -51,10 +53,11 @@
                                 <div class="form-group">
                                     <div class="form-label-group">
                                         <input class="form-control" type="text" id="title" name="title" placeholder="Page title">
-                                        <label for="page_title">Page title</label>
+                                        <label for="title">Page title</label>
                                     </div>
                                 </div>
 
+                                <label for="page_content">Page content</label>
                                 <textarea id="page_content" name="content" class="form-control" placeholder="Page content"></textarea>
 
                                 <div class="form-group mt-3">

@@ -5,8 +5,18 @@
 
 # Docker
 .dockerignore
-docker-compose*.yaml
+docker-compose*
 Dockerfile
+
+# Files of the local installation
+uploads/*
+!uploads/.htaccess
+!uploads/index.html
+!uploads/settings/
+uploads/settings/*
+!uploads/settings/.htaccess
+!uploads/settings/index.html
+error_logs/*.log
 
 # Environment files
 .env*

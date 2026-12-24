@@ -4,7 +4,7 @@
 if (preg_match('#^/api(/|$)#', $_SERVER['REQUEST_URI'])) {
     chdir($_SERVER['DOCUMENT_ROOT'] . '/api');
     $_SERVER['SCRIPT_FILENAME'] = $_SERVER['DOCUMENT_ROOT'] . '/api/index.php';
-    require $_SERVER['SCRIPT_FILENAME'];
+    require_once $_SERVER['SCRIPT_FILENAME'];
 
     return true;
 }

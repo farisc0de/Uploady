@@ -46,7 +46,7 @@ include_once 'logic/viewLogic.php';
                                                 <th>
                                                     <div class="custom-control custom-checkbox">
                                                         <input type="checkbox" class="custom-control-input" id="select-all" name="select-all">
-                                                        <label class="custom-control-label" for="select-all"></label>
+                                                        <label class="custom-control-label" for="select-all"><span class="sr-only">Select all</span></label>
                                                     </div>
                                                 </th>
                                                 <th>Username</th>
@@ -62,7 +62,7 @@ include_once 'logic/viewLogic.php';
                                                     <td>
                                                         <div class="custom-control custom-checkbox">
                                                             <input type="checkbox" class="custom-control-input" id="user_<?= $u->id ?>" name="userid[]" value="<?= $u->id; ?>" <?= ($u->id == $data->id) ? 'disabled' : '' ?> />
-                                                            <label class="custom-control-label" for="user_<?= $u->id; ?>" </label>
+                                                            <label class="custom-control-label" for="user_<?= $u->id; ?>"><span class="sr-only">Select <?= htmlspecialchars($u->username, ENT_QUOTES, 'UTF-8', false); ?></span></label>
                                                         </div>
                                                     </td>
                                                     <td><?= $u->username; ?>

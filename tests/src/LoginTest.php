@@ -27,8 +27,16 @@ final class LoginTest extends TestCase
             foreach ($cookies as $cookie) {
                 self::assertMatchesRegularExpression('/; HttpOnly/i', $cookie, $page);
                 self::assertMatchesRegularExpression('/; SameSite=Lax/i', $cookie, $page);
+                self::assertDoesNotMatchRegularExpression('/; Secure/i', $cookie, 'Browsers ignore it without HTTPS');
             }
         }
+    }
+
+    public function testSessionCookieIsOnlySentWithHttpsIfTheWebsiteUsesIt(): void
+    {
+        $cookies = preg_grep('/^Set-Cookie: PHPSESSID=/i', $this->guest()->headers('login.php', ['X-Forwarded-Proto: https']));
+
+        self::assertMatchesRegularExpression('/; Secure/i', (string) reset($cookies));
     }
 
     public function testWrongPasswordIsRejectedAndCounted(): void

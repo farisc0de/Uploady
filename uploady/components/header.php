@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html <?= $dir ?> class="h-100" data-bs-theme="<?= $theme ?>">
+<html dir="<?= $direction ?>" lang="<?= $language ?>" class="h-100" data-bs-theme="<?= $theme ?>">
 
 <head>
     <meta charset="UTF-8" />
