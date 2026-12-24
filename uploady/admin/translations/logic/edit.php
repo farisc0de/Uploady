@@ -8,4 +8,8 @@ $langs = $localization->getActiveLanguages();
 
 $translation = new Uploady\PageTranslation($db);
 
-$paget = $translation->getTranslationRecord($_GET['id']);
+$paget = $translation->getTranslationRecord($_GET['id'] ?? 0);
+
+if (!$paget) {
+    $utils->redirect($utils->siteUrl('/admin/translations/view.php?msg=error'));
+}

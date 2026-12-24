@@ -126,8 +126,16 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             }
         }
 
+        $sanitizable = $utils->esc($sanitizable) ?: [];
+
+        foreach ($sanitizable + $verbatim as $value) {
+            if (mb_strlen((string) $value) > 225) {
+                $utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=too_long'));
+            }
+        }
+
         if (!empty($sanitizable)) {
-            $settings->updateSettings($utils->esc($sanitizable));
+            $settings->updateSettings($sanitizable);
         }
 
         if (!empty($verbatim)) {

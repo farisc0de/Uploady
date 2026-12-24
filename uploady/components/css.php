@@ -1,5 +1,5 @@
 <?php
-if ($_SESSION['language'] == 'ar') {
+if ($direction == 'rtl') {
     $utils->style("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css");
 } else {
     $utils->style("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css");

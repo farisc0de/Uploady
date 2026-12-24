@@ -4,14 +4,12 @@ use Uploady\Handler\UploadHandler;
 
 $handler = new UploadHandler($db);
 
-$user_id = $_GET['user_id'];
-$file_id = $_GET['file_id'];
+$file = $handler->getFile($_GET['file_id'] ?? '');
 
-if ($_SESSION['user_id'] != $user_id) {
+if (!$file || $file->user_id !== $_SESSION['user_id']) {
+    http_response_code(403);
     die("You are not authorized to edit this file");
 }
-
-$file = $handler->getFile($file_id);
 
 $file_data = json_decode($file->file_data, true);
 $file_settings = json_decode($file->file_settings, true);

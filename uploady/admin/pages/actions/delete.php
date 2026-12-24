@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $utils->redirect(SITE_URL . "/admin/pages/view.php?msg=csrf");
     }
 
-    foreach ($_POST['slug'] as $slug) {
+    foreach ($_POST['slug'] ?? [] as $slug) {
         if (!$page->delete($slug)) {
             $utils->redirect(SITE_URL . "/admin/pages/view.php?msg=forbidden");
         }

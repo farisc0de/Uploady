@@ -64,7 +64,7 @@ include_once 'logic/myFilesLogic.php';
                 <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
                     <div class="card-body p-0">
                         <div class="table-responsive">
-                            <table class="table table-hover mb-0" id="dataTable">
+                            <table class="table table-hover mb-0" <?= empty($files_info) ? '' : 'id="dataTable"' ?>>
                                 <thead>
                                     <tr>
                                         <th style="width: 40px;">
@@ -127,7 +127,7 @@ include_once 'logic/myFilesLogic.php';
                                                             <i class="fas <?= $icon_class ?> fa-lg"></i>
                                                         </div>
                                                         <div class="file-info">
-                                                            <a href="<?= $file['downloadlink'] ?>" class="text-decoration-none">
+                                                            <a href="<?= htmlspecialchars($file['downloadlink'], ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-none">
                                                                 <span class="d-block text-truncate" style="max-width: 250px;"><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></span>
                                                             </a>
                                                             <?php if (isset($file['filesize'])) : ?>
@@ -144,13 +144,13 @@ include_once 'logic/myFilesLogic.php';
                                                 </td>
                                                 <td>
                                                     <div class="d-flex justify-content-end gap-2">
-                                                        <a href="<?= $file['downloadlink'] ?>" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="<?= $lang["general"]['download'] ?? 'Download' ?>">
+                                                        <a href="<?= htmlspecialchars($file['downloadlink'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="<?= $lang["general"]['download'] ?? 'Download' ?>">
                                                             <i class="fas fa-download"></i>
                                                         </a>
-                                                        <a href="<?= $file['editlink'] ?>" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="<?= $lang["general"]['edit'] ?? 'Edit' ?>">
+                                                        <a href="<?= htmlspecialchars($file['editlink'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="<?= $lang["general"]['edit'] ?? 'Edit' ?>">
                                                             <i class="fas fa-edit"></i>
                                                         </a>
-                                                        <a href="<?= $file['deletelink'] ?>" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="<?= $lang["general"]['delete'] ?? 'Delete' ?>">
+                                                        <a href="<?= htmlspecialchars($file['deletelink'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="<?= $lang["general"]['delete'] ?? 'Delete' ?>">
                                                             <i class="fas fa-trash-alt"></i>
                                                         </a>
                                                     </div>

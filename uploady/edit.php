@@ -16,7 +16,7 @@
                 </a>
             </div>
 
-            <input type="hidden" id="file_name" value="<?= $file_data['filehash'] ?>">
+            <input type="hidden" id="file_name" value="<?= htmlspecialchars($file_data['filehash'], ENT_QUOTES, 'UTF-8') ?>">
 
             <!-- File Info Card -->
             <div class="card shadow-sm border-0 rounded-3 mb-4">
@@ -28,6 +28,7 @@
                 </div>
                 <div class="card-body p-4">
                     <form id="delete_form" method="POST" action="actions/update_file.php?action=delete_settings">
+                        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
                         <input type="hidden" name="file_id" value="<?= $utils->sanitize($_GET['file_id']) ?>">
                         <div class="row">
                             <div class="col-md-6 mb-3">
@@ -65,7 +66,7 @@
                 </div>
             </div>
 
-            <?php if (in_array($file_data['filetype'], $image_mime)) : ?>
+            <?php if (in_array($file_data['filetype'] ?? '', $image_mime)) : ?>
                 <div id="alert" class="mb-4"></div>
 
                 <!-- Image Editor Card -->

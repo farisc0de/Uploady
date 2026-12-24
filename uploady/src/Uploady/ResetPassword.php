@@ -98,14 +98,14 @@ class ResetPassword
 
         $email = $rows->email;
 
-        $created_at = date("Y-m-d h:i:s", time());
+        $created_at = date("Y-m-d H:i:s");
 
         $this->db->prepare("UPDATE users SET
              reset_hash = :hash,
              created_at = :ct
-             WHERE username = :user");
+             WHERE id = :id");
 
-        $this->db->bind(":user", $rows->username, \PDO::PARAM_STR);
+        $this->db->bind(":id", $rows->id, \PDO::PARAM_INT);
         $this->db->bind(":hash", hash("sha256", $token), \PDO::PARAM_STR);
         $this->db->bind(":ct", $created_at, \PDO::PARAM_STR);
 
@@ -129,31 +129,28 @@ class ResetPassword
      *
      * @param string $key
      *  The token to verfiy the request
-     * @param string $username
-     *  The username you want to update it password
      * @param string $password
      *  The new password that the user chooses
      * @return bool
      *  True if the password is updated otherwise false
      */
-    public function updatePassword($key, $username, $password)
+    public function updatePassword($key, $password)
     {
         $validations = [
             "uppercase" => preg_match('@[A-Z]@', $password),
             "lowercase" => preg_match('@[a-z]@', $password),
-            "number" => preg_match('@[0-9]@', $password),
-            "specialChars" => preg_match('@[^\w]@', $password),
+            "numberOrSymbol" => preg_match('@[0-9]|[^\w]@', $password),
             "length" => strlen($password) >= 8
         ];
 
-        if (in_array(false, $validations, true)) {
+        if (in_array(false, $validations)) {
             return false;
         }
 
-        $this->db->prepare("UPDATE users SET password = :password WHERE username = :username");
+        $this->db->prepare("UPDATE users SET password = :password WHERE reset_hash = :token");
 
         $this->db->bind(":password", password_hash($password, PASSWORD_BCRYPT), \PDO::PARAM_STR);
-        $this->db->bind(":username", $username, \PDO::PARAM_STR);
+        $this->db->bind(":token", hash("sha256", $key), \PDO::PARAM_STR);
 
         if ($this->db->execute()) {
             return $this->deleteToken($key);

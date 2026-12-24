@@ -98,7 +98,7 @@ class Utils
      */
     public function redirect($url)
     {
-        header('Location: ' . $url, true, 301);
+        header('Location: ' . $url, true, 302);
         exit;
     }
 
@@ -638,6 +638,34 @@ class Utils
             case "{$module}_disabled":
                 $msg = "{$module} has been disabled";
                 break;
+            case "{$module}_added":
+                $msg = "{$module} has been added";
+                break;
+            case "already_exists":
+                $msg = "This {$module} already exists";
+                $status = "danger";
+                $icon = "times-circle";
+                break;
+            case "invalid_username":
+                $msg = "The username must have 1 to 25 characters and can't contain @";
+                $status = "danger";
+                $icon = "times-circle";
+                break;
+            case "invalid_email":
+                $msg = "The email address is not valid";
+                $status = "danger";
+                $icon = "times-circle";
+                break;
+            case "invalid_size":
+                $msg = "The size limit must look like 150 MB";
+                $status = "danger";
+                $icon = "times-circle";
+                break;
+            case "too_long":
+                $msg = "Settings can't be longer than 225 characters";
+                $status = "danger";
+                $icon = "times-circle";
+                break;
             case "csrf":
                 $msg = "CSRF token is invalid.";
                 $status = "danger";
@@ -680,6 +708,29 @@ class Utils
         $filehash = $file->filehash ?? "";
 
         return str_contains($filehash, ".") ? $filehash : ($file->filename ?? "");
+    }
+
+    /**
+     * Get a filename that is not used in a folder yet
+     *
+     * @param string $folder
+     *  The folder path
+     * @param string $filename
+     *  The wanted filename
+     * @return string
+     *  Return the filename, with a number like "photo (1).jpg" if it is taken
+     */
+    public function getUnusedFilename($folder, $filename)
+    {
+        $extension = pathinfo($filename, PATHINFO_EXTENSION);
+        $extension = $extension === "" ? "" : ".{$extension}";
+        $name = substr($filename, 0, strlen($filename) - strlen($extension));
+
+        for ($i = 1; file_exists("{$folder}/{$filename}"); $i++) {
+            $filename = "{$name} ({$i}){$extension}";
+        }
+
+        return $filename;
     }
 
     /**

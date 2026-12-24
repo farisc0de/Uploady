@@ -87,25 +87,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $schema->create('users', function ($table) {
             $table->id();
             $table->string('username', 25);
-            $table->string('email', 225)->unique();
+            $table->string('email', 225);
             $table->string('password', 225);
-            $table->string('user_id', 64)->unique();
+            $table->string('user_id', 64);
             $table->integer('role')->default(1);
-            $table->string('api_key', 255)->default(bin2hex(random_bytes(16)));
+            $table->string('api_key', 255);
             $table->boolean('otp_status')->default(false);
             $table->string('otp_secret', 255)->nullable();
             $table->integer('failed_login')->default(0);
             $table->timestamp('last_login')->useCurrent();
             $table->string('reset_hash', 64)->nullable();
             $table->timestamp('created_at')->nullable();
-            $table->string('activation_hash', 64)->nullable()->unique();
+            $table->string('activation_hash', 64)->nullable();
             $table->boolean('is_active')->default(false);
         });
 
         // Create files table
         $schema->create('files', function ($table) {
             $table->id();
-            $table->string('file_id', 100)->unique();
+            $table->string('file_id', 100);
             $table->string('user_id', 100);
             $table->longText('file_data');
             $table->longText('file_settings');
@@ -157,6 +157,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $table->string('size_limit', 150);
             $table->timestamp('created_at')->useCurrent();
         });
+
+        // The schema builder of PHPMigration 3.0 ignores unique indexes
+        $connection->exec("ALTER TABLE users ADD UNIQUE (username), ADD UNIQUE (email), ADD UNIQUE (user_id), ADD UNIQUE (activation_hash)");
+        $connection->exec("ALTER TABLE files ADD UNIQUE (file_id)");
 
         // Insert admin user
         $connection->prepare(
@@ -247,9 +251,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         // Insert languages
         foreach ($utils->getLanguages() as $code => $name) {
-            $connection->prepare("INSERT INTO languages (language, language_code, is_active) VALUES (:language, :language_code, :is_active)");
+            $connection->prepare("INSERT INTO languages (language, language_code, language_direction, is_active) VALUES (:language, :language_code, :language_direction, :is_active)");
             $connection->bind(':language', $name);
             $connection->bind(':language_code', $code);
+            $connection->bind(':language_direction', in_array($code, ['ar', 'dv', 'fa', 'he', 'ps', 'sd', 'ug', 'ur', 'yi']) ? 'rtl' : 'ltr');
             $connection->bind(':is_active', $code == 'en' ? 1 : 0);
             $connection->execute();
         }

@@ -5,7 +5,7 @@ session_start();
 include_once 'config/config.php';
 
 if (isset($_SESSION)) {
-    $username = isset($_SESSION['username']) ? $_SESSION['username'] : null;
+    $username = null;
     $data = null;
 
     if (!isset($_SESSION['user_role'])) {
@@ -23,21 +23,22 @@ if (isset($_SESSION)) {
         $auth->generateSessionToken();
     }
 
-    if ($username != null) {
-        if (isset($_SESSION['loggedin'])) {
-            $data = $user->get($username);
+    if (isset($_SESSION['loggedin'])) {
+        $data = $user->getSessionAccount();
+
+        // The account was deleted or deactivated after the login
+        if (!$data) {
+            $utils->redirect($utils->siteUrl('/logout.php'));
         }
 
+        $username = $_SESSION['username'] = $data->username;
         $_SESSION['user_id'] = $data->user_id;
+        $_SESSION['user_role'] = $data->role;
 
         // Two Factor Authentication
 
-        if ($user->isTwoFAEnabled($username) == true) {
-            if (!isset($_SESSION['OTP']) || $_SESSION['OTP'] != true) {
-                if (realpath($_SERVER['SCRIPT_FILENAME']) !== realpath(APP_PATH . 'auth.php')) {
-                    $utils->redirect($utils->siteUrl("/auth.php"));
-                }
-            }
+        if ($data->otp_status && empty($_SESSION['OTP']) && $current_script !== 'auth.php') {
+            $utils->redirect($utils->siteUrl("/auth.php"));
         }
 
         if (isset($_SESSION['isHuman'])) {
@@ -55,14 +56,14 @@ if (isset($_SESSION)) {
     // Public Uploads handling
 
     if (!isset($_SESSION['loggedin'])) {
-        if (!in_array(basename($_SERVER['PHP_SELF']), $allowed_pages)) {
+        if (!in_array($current_script, $allowed_pages)) {
             if (!$settings->getSettingValue("public_upload")) {
                 $utils->redirect($utils->siteUrl('/login.php'));
             }
         }
     }
 
-    if (strpos($current_url, "profile/")) {
+    if (str_starts_with($current_script, 'profile/')) {
         if (!isset($_SESSION['loggedin'])) {
             $utils->redirect($utils->siteUrl('/login.php'));
         }
@@ -82,7 +83,14 @@ if (isset($_SESSION)) {
 }
 
 $language = $_GET['lang'] ?? $localization->getLanguage();
-$direction = $localization->getLanguageByCode($language)->language_direction;
+$language_row = is_string($language) ? $localization->getLanguageByCode($language) : false;
+
+if (!$language_row || !$language_row->is_active) {
+    $language_row = $localization->getLanguageByCode('en');
+}
+
+$language = $language_row->language_code ?? 'en';
+$direction = $language_row->language_direction ?? 'ltr';
 $theme = $_GET['theme'] ?? $_SESSION['theme'] ?? 'light';
 
 $dir = "dir=\"{$direction}\" lang=\"{$language}\"";

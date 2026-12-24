@@ -1,7 +1,7 @@
 <?php
 
 header("Content-Type: application/json");
-require_once '../../config/config.php';
+require_once '../session.php';
 
 $database = new Uploady\Database();
 

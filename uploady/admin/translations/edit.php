@@ -35,12 +35,12 @@
 
                                 <div class="form-group">
                                     <div class="form-label-group">
-                                        <input class="form-control" type="text" id="title" name="title" placeholder="Page title" value="<?= $paget->title ?>">
+                                        <input class="form-control" type="text" id="title" name="title" placeholder="Page title" value="<?= htmlspecialchars($paget->title, ENT_QUOTES, 'UTF-8') ?>">
                                         <label for="page_title">Page title</label>
                                     </div>
                                 </div>
 
-                                <textarea id="page_content" name="content" class="form-control" placeholder="Page content"><?= $paget->content ?></textarea>
+                                <textarea id="page_content" name="content" class="form-control" placeholder="Page content"><?= htmlspecialchars($paget->content, ENT_QUOTES, 'UTF-8') ?></textarea>
 
                                 <div class="form-group mt-3">
                                     <button class="btn btn-primary" type="submit">Update</button>

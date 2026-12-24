@@ -17,15 +17,20 @@ $settings = new Uploady\Settings($db);
 $st = $settings->getSettings();
 
 if (isset($_SESSION)) {
-    $username = isset($_SESSION['username']) ? $_SESSION['username'] : null;
-
     if (!isset($_SESSION['loggedin'])) {
         $utils->redirect($utils->siteUrl("/login.php"));
     }
 
-    if ($username != null) {
-        $data = $user->get($username);
+    $data = $user->getSessionAccount();
 
+    // The account was deleted or deactivated after the login
+    if (!$data) {
+        $utils->redirect($utils->siteUrl('/logout.php'));
+    }
+
+    $username = $_SESSION['username'] = $data->username;
+
+    if ($username != null) {
         if (!isset($_SESSION['current_ip'])) {
             $_SESSION['current_ip'] = $utils->sanitize($_SERVER['REMOTE_ADDR']);
         }
@@ -34,10 +39,8 @@ if (isset($_SESSION)) {
             $auth->generateSessionToken();
         }
 
-        if ($user->isTwoFAEnabled($username) == true) {
-            if (!isset($_SESSION['OTP']) || $_SESSION['OTP'] != true) {
-                $utils->redirect($utils->siteUrl("/auth.php"));
-            }
+        if ($data->otp_status && empty($_SESSION['OTP'])) {
+            $utils->redirect($utils->siteUrl("/auth.php"));
         }
 
         if (isset($_SESSION['isHuman'])) {

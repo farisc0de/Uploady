@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $utils->redirect($utils->siteUrl('/admin/users/view.php?msg=csrf'));
     }
 
-    foreach ($_POST['userid'] as $id) {
+    foreach ($_POST['userid'] ?? [] as $id) {
         if ($data->id == $id) {
             $utils->redirect($utils->siteUrl('/admin/users/view.php?msg=forbidden'));
         }

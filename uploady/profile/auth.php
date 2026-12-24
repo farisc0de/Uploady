@@ -63,7 +63,7 @@ include_once 'logic/authLogic.php';
                     <form method="POST" action="actions/auth.php">
                         <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
-                        <?php if (!$user->isTwoFAEnabled($username)) : ?>
+                        <?php if (!$data->otp_status) : ?>
                             <div class="row">
                                 <div class="col-lg-7 mb-4 mb-lg-0">
                                     <div class="mb-4">

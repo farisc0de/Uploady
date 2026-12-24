@@ -75,12 +75,17 @@ class API
         // Only expose public file metadata. The raw row also contains
         // user_data (IP address, country, browser, OS) which must never
         // be disclosed through the API.
-        $this->respondCreated(json_decode($file->file_data));
+        echo $file->file_data;
     }
 
     private function handlePostRequest(): void
     {
         $lang = $this->localization->loadLangauge("en");
+
+        if (!isset($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) {
+            $this->respondBadRequest($lang["general"]['file_is_empty']);
+            return;
+        }
 
         $this->gateway->setSiteUrl(SITE_URL);
         $this->gateway->generateUserID();

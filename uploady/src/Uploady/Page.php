@@ -136,7 +136,7 @@ class Page
 
         $page = $this->db->single();
 
-        if (!$page->deletable) {
+        if (!$page || !$page->deletable) {
             return false;
         }
 

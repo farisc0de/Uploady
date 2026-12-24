@@ -90,7 +90,7 @@ class PageTranslation
      */
     public function getTranslation($language, $page)
     {
-        $this->db->prepare("SELECT * FROM pages_translation WHERE language_id = :language AND page = :page");
+        $this->db->prepare("SELECT * FROM pages_translation WHERE language_id = :language AND page_id = :page");
         $this->db->bind(":language", $language);
         $this->db->bind(":page", $page);
         $this->db->execute();

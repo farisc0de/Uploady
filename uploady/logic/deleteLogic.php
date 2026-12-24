@@ -10,7 +10,15 @@ if (isset($_GET['file_id']) && isset($_GET['user_id'])) {
 
     if ($handler->fileExist($fileID) && $handler->userExist($userID) && $_SESSION['user_id'] == $userID) {
         $file = json_decode($handler->getFile($fileID)->file_data);
-        if ($handler->deleteFile($fileID, $userID)) {
+
+        // Opening the link only asks for a confirmation, so other websites and
+        // link scanners can't delete the file
+        if ($_SERVER['REQUEST_METHOD'] != "POST") {
+            $confirm = true;
+            $msg = $lang["general"]['delete_file_confirm'];
+        } elseif (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+            $msg = $lang["general"]['csrf_error'];
+        } elseif ($handler->deleteFile($fileID, $userID)) {
             $utils->deleteUploadedFile($userID, $file);
             $msg = $lang["general"]['file_deleted_success'];
         } else {

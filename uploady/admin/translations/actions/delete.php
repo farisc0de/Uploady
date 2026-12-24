@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $utils->redirect(SITE_URL . "/admin/translations/view.php?msg=csrf");
     }
 
-    foreach ($_POST['translations'] as $translation) {
+    foreach ($_POST['translations'] ?? [] as $translation) {
         if (!$PageTranslation->deleteTranslation($translation)) {
             $utils->redirect(SITE_URL . "/admin/translations/view.php?msg=forbidden");
         }

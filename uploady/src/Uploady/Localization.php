@@ -103,7 +103,13 @@ class Localization
         }
 
         $data = json_decode($content, true);
-        return is_array($data) ? $data : null;
+
+        if (!is_array($data)) {
+            return null;
+        }
+
+        // Show the English text if a translation is missing
+        return $language === 'en' ? $data : array_replace_recursive($this->loadLangauge('en') ?? [], $data);
     }
 
     /**

@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $utils->redirect($utils->siteUrl('/admin/files/view.php?msg=csrf'));
     }
 
-    foreach ($_POST['fileid'] as $id) {
+    foreach ($_POST['fileid'] ?? [] as $id) {
         $fileRow = $handler->getFile($id);
 
         if (!$fileRow) {

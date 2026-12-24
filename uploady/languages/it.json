@@ -63,6 +63,8 @@
     "signup_success": "Il suo account è stato creato con successo. Controlli la sua email per attivarlo.",
     "signup_email_failed": "Il suo account è stato creato, ma non è stato possibile inviare l'email di attivazione. Contatti l'amministratore del sito per attivarlo.",
     "report_abuse_failed": "Non è stato possibile inviare la segnalazione. Riprovare più tardi.",
+    "invalid_username": "Il nome utente deve avere da 1 a 25 caratteri e non può contenere @.",
+    "delete_file_confirm": "Vuole eliminare questo file?",
     "user_already_exist": "User già presente",
     "activation_email_subject": "Attivazione account",
     "reset_password_title": "Reimposta Password",

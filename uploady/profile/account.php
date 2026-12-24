@@ -32,6 +32,16 @@ include_once 'logic/accountLogic.php';
                             "danger",
                             "times-circle"
                         ); ?>
+                    <?php elseif (in_array($_GET['msg'], ["already_exists", "invalid_username", "invalid_email"], true)) : ?>
+                        <?php echo $utils->alert(
+                            $lang["general"][[
+                                'already_exists' => 'user_already_exist',
+                                'invalid_username' => 'invalid_username',
+                                'invalid_email' => 'no_valid_email'
+                            ][$_GET['msg']]],
+                            "danger",
+                            "times-circle"
+                        ); ?>
                     <?php elseif ($_GET['msg'] == "attack") : ?>
                         <?php echo $utils->alert(
                             $lang["general"]['attack_error'],
@@ -172,13 +182,6 @@ include_once 'logic/accountLogic.php';
             }, 2000);
         });
     });
-
-    // Delete account function
-    function deleteAccount(csrf) {
-        if (confirm('<?= $lang["general"]['delete_account_confirm'] ?? 'Are you sure you want to delete your account? This action cannot be undone.' ?>')) {
-            window.location.href = 'actions/delete_account.php?csrf=' + csrf;
-        }
-    }
 </script>
 
 <?php include_once '../components/footer.php'; ?>

@@ -14,9 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $loginstatus = 0;
     } else {
         $username = $utils->sanitize($_POST['username']);
-        $password = $utils->sanitize($_POST['password']);
 
-        $loginstatus = $auth->newLogin($username, $password);
+        $loginstatus = $auth->newLogin($username, $_POST['password']);
     }
 
     if ($error ?? false) {
@@ -38,13 +37,18 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             }
         }
         if (!isset($error)) {
+            $account = $user->getByUsername($username);
+
+            $user->replaceSharedApiKey($account);
+
             session_regenerate_id();
 
             $_SESSION['loggedin'] = true;
-            $_SESSION['username'] = $username;
-            $_SESSION['user_role'] = $role->getUserRole($username);
+            $_SESSION['account_id'] = $account->id;
+            $_SESSION['username'] = $account->username;
+            $_SESSION['user_role'] = $account->role;
 
-            if ($user->isTwoFAEnabled($username) == true) {
+            if ($account->otp_status) {
                 $utils->redirect($utils->siteUrl("/auth.php"));
             } else {
                 $_SESSION['OTP'] = true;

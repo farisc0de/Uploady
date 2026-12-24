@@ -19,17 +19,25 @@ $handler = new UploadHandler($db);
 
 if ($_SERVER['REQUEST_METHOD'] === "POST") {
 
+    if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+        http_response_code(403);
+        echo json_encode([
+            "error" => $lang["general"]["csrf_error"],
+        ]);
+        exit;
+    }
+
     if (isset($_GET['action']) && $_GET['action'] == "delete_settings") {
         $handler->updateFileSettings(
             $_POST['file_id'],
             $_SESSION['user_id'],
             json_encode(["delete_at" => [
-                "days" => $_POST['days'],
-                "downloads" => $_POST['downloads'],
+                "days" => max(0, (int) $_POST['days']),
+                "downloads" => max(0, (int) $_POST['downloads']),
             ]])
         );
 
-        $utils->redirect($utils->siteUrl("/edit.php?user_id=" . $_SESSION['user_id'] . "&file_id=" . $_POST['file_id'] . "&success=1"));
+        $utils->redirect($utils->siteUrl("/edit.php?user_id=" . $_SESSION['user_id'] . "&file_id=" . urlencode($_POST['file_id']) . "&success=1"));
     }
 
     if (isset($_GET['action']) && $_GET['action'] == "edit_image") {
@@ -42,16 +50,12 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             $sizeLimit = $userRole->size_limit ?? '1 GB';
 
             $userUploadDir = realpath("../" . UPLOAD_FOLDER) . '/' . $_SESSION['user_id'];
-            if (!is_dir($userUploadDir)) {
-                mkdir($userUploadDir, 0755, true);
-            }
-
             $file = new File($_FILES['file'], $utility);
             
             $targetFilename = basename($_FILES['file']['name']);
             
-            $allowedExtensions = $utility->getAllExtensions();
-            $allowedMimes = $utility->getAllMimeTypes();
+            $allowedMimes = array_filter($utility->getMimeTypeMap(), fn($mime) => str_starts_with($mime, 'image/') && $mime !== 'image/svg+xml');
+            $allowedExtensions = array_merge(array_keys($allowedMimes), ['svg']);
             
             $extension = strtolower(pathinfo($targetFilename, PATHINFO_EXTENSION));
             if (!in_array($extension, $allowedExtensions)) {
@@ -69,14 +73,20 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             }
             
             $targetPath = $userUploadDir . '/' . $targetFilename;
-            
+
+            // This action only replaces an existing image. New files must go through
+            // upload_file.php, which also scans them for viruses.
+            if (!is_file($targetPath)) {
+                throw new \RuntimeException($lang["general"]['file_or_user_not_found']);
+            }
+
             if (move_uploaded_file($_FILES['file']['tmp_name'], $targetPath)) {
                 chmod($targetPath, 0644);
                 
                 http_response_code(200);
                 echo json_encode([
                     "success" => $lang["general"]['image_saved_success'],
-                    "url" => SITE_URL . '/' . UPLOAD_FOLDER . '/' . $_SESSION['user_id'] . '/' . $targetFilename,
+                    "url" => $utils->siteUrl('/' . UPLOAD_FOLDER . '/' . $_SESSION['user_id'] . '/' . rawurlencode($targetFilename)),
                 ]);
             } else {
                 throw new \RuntimeException($lang["general"]['upload_failed'] ?? 'Failed to save file');

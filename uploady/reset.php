@@ -120,7 +120,7 @@ include_once APP_PATH . 'logic/resetPasswordLogic.php';
             form.addEventListener('submit', function(e) {
                 if (password.value !== confirmPassword.value) {
                     e.preventDefault();
-                    alert('<?= $lang["general"]['passwords_dont_match'] ?? "Passwords don't match!" ?>');
+                    alert(<?= json_encode($lang["general"]['passwords_dont_match'] ?? "Passwords don't match!", JSON_HEX_TAG) ?>);
                 }
             });
         }

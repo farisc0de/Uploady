@@ -16,10 +16,10 @@ if (!isset($_SESSION['loggedin'])) {
     $_SESSION['OTP'] = false;
 }
 
-$account = $user->get($_SESSION['username']);
+$account = $data;
 
 if ($auth->checkTrustedDeviceToken($account, $_COOKIE['trusted_device'] ?? null)) {
-    $auth->resetFailedLogin($account->username);
+    $auth->resetFailedLogin($account->id);
     $user->regenerateSession();
 }
 
@@ -28,10 +28,10 @@ $g = new \RobThree\Auth\TwoFactorAuth(new \RobThree\Auth\Providers\Qr\BaconQrCod
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $code = $utils->sanitize($_POST['otp_code']);
 
-    if (!$auth->registerTwoFAAttempt($account->username)) {
+    if (!$auth->registerTwoFAAttempt($account->id)) {
         $error = $lang["general"]["account_locked"];
     } elseif ($g->verifyCode($account->otp_secret, $code)) {
-        $auth->resetFailedLogin($account->username);
+        $auth->resetFailedLogin($account->id);
 
         if (isset($_POST['remberme'])) {
             $utils->createCookie(

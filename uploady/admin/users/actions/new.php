@@ -2,13 +2,11 @@
 
 include_once '../../session.php';
 
-$utility = new \Farisc0de\PhpFileUploading\Utility();
-
-$upload = new \Farisc0de\PhpFileUploading\Upload($utility);
+$upload = new \Farisc0de\PhpFileUploading\Upload(new \Farisc0de\PhpFileUploading\Utility());
 
 $upload->generateUserID(true);
 
-$user_id = $upload->getUserID();
+$msg = 'error';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
@@ -16,16 +14,26 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $utils->redirect($utils->siteUrl("/admin/users/view.php?msg=csrf"));
     }
 
-    unset($_POST['csrf']);
-
+    $username = $utils->sanitize($_POST['username']);
+    $email = $utils->sanitize($_POST['email']);
     $password = $utils->sanitize($_POST['password']);
-    $_POST['password'] = password_hash($password, PASSWORD_BCRYPT);
-    $_POST['user_id'] = $user_id;
 
-    if ($user->add($utils->esc($_POST))) {
+    $account_error = $user->validateAccount($username, $email);
+
+    if ($account_error) {
+        $msg = $account_error;
+    } elseif (
+        $password != "" && $user->add([
+            'username' => $username,
+            'email' => $email,
+            'password' => password_hash($password, PASSWORD_BCRYPT),
+            'user_id' => $upload->getUserID(),
+            'api_key' => bin2hex(random_bytes(16)),
+            'role' => (int) $_POST['role'],
+            'is_active' => (int) $_POST['is_active']
+        ])
+    ) {
         $msg = 'user_created';
-    } else {
-        $msg = 'error';
     }
 }
 

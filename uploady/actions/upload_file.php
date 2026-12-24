@@ -122,6 +122,11 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
 
         $uploadManager->setBaseFolderName(UPLOAD_FOLDER . '/' . $userId);
 
+        // Without hashed names, a second file with the same name would replace the first
+        if (!HASH_FILENAMES) {
+            $_FILES['file']['name'] = $utils->getUnusedFilename($userUploadDir, $_FILES['file']['name']);
+        }
+
         $file = new File($_FILES['file'], $utility);
         $clientIp = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
 
@@ -132,12 +137,15 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         }
 
         if ($result->isSuccess()) {
+            // The name can contain characters like # or % when it is not hashed
+            $directLink = $utils->siteUrl('/' . UPLOAD_FOLDER . '/' . $userId . '/' . rawurlencode($result->getStoredFilename()));
+
             $fileData = [
                 'filename' => $result->getOriginalFilename(),
                 'filehash' => $result->getStoredFilename(),
                 'filesize' => $utility->formatBytes($result->getFileSize()),
                 'uploaddate' => date('Y-m-d H:i:s'),
-                'fileurl' => $result->getPublicUrl(),
+                'fileurl' => $directLink,
                 'filetype' => $result->getMimeType(),
                 'file_id' => $fileId,
                 'user_id' => $userId,
@@ -145,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 'hash' => $result->getFileHash(),
                 'qrcode' => $result->getQrCode(),
                 'downloadlink' => $result->getDownloadLink(),
-                'directlink' => $result->getDirectLink(),
+                'directlink' => $directLink,
                 'deletelink' => $result->getDeleteLink(),
                 'editlink' => $result->getEditLink(),
             ];

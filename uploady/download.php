@@ -55,7 +55,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
                           <i class="fas fa-weight-hanging me-2"></i>
                           <div>
                             <small class="text-muted d-block"><?= $lang["general"]['file_size'] ?></small>
-                            <span><?= $file_data->filesize ?></span>
+                            <span><?= htmlspecialchars($file_data->filesize, ENT_QUOTES, 'UTF-8') ?></span>
                           </div>
                         </div>
                       </div>
@@ -64,7 +64,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
                           <i class="fas fa-calendar-alt me-2"></i>
                           <div>
                             <small class="text-muted d-block"><?= $lang["general"]['upload_date'] ?></small>
-                            <span><?= $file_data->uploaddate ?></span>
+                            <span><?= htmlspecialchars($file_data->uploaddate, ENT_QUOTES, 'UTF-8') ?></span>
                           </div>
                         </div>
                       </div>
@@ -73,7 +73,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
                           <i class="fas fa-fingerprint me-2"></i>
                           <div>
                             <small class="text-muted d-block"><?= $lang["general"]['file_hash'] ?></small>
-                            <span class="text-break small"><?= $file_data->filehash ?></span>
+                            <span class="text-break small"><?= htmlspecialchars($file_data->filehash, ENT_QUOTES, 'UTF-8') ?></span>
                           </div>
                         </div>
                       </div>
@@ -83,7 +83,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
                           <i class="fas fa-file-code me-2"></i>
                           <div>
                             <small class="text-muted d-block"><?= $lang["general"]['file_type'] ?? 'File Type' ?></small>
-                            <span><?= $file_data->filemime ?></span>
+                            <span><?= htmlspecialchars($file_data->filemime, ENT_QUOTES, 'UTF-8') ?></span>
                           </div>
                         </div>
                       </div>
@@ -98,7 +98,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
                 <div class="card h-100 border rounded-3">
                   <div class="card-body text-center">
                     <h5 class="card-title border-bottom pb-2 mb-3"><?= $lang["general"]['scan_qr'] ?? 'Scan QR Code' ?></h5>
-                    <img class="img-fluid rounded" src="<?= $file_data->qrcode ?>" alt="QR Code" style="max-width: 150px;" />
+                    <img class="img-fluid rounded" src="<?= htmlspecialchars($file_data->qrcode, ENT_QUOTES, 'UTF-8') ?>" alt="QR Code" style="max-width: 150px;" />
                     <p class="small text-muted mt-2"><?= $lang["general"]['scan_to_download'] ?? 'Scan to download' ?></p>
                   </div>
                 </div>
@@ -114,7 +114,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
 
             <!-- Action Buttons -->
             <div class="d-flex flex-wrap gap-2 mt-4">
-              <a href="<?= $file_data->directlink ?>" class="btn btn-primary" download>
+              <a href="<?= htmlspecialchars($file_data->directlink, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-primary" download>
                 <i class="fas fa-download me-2"></i><?= $lang["general"]['download_button'] ?>
               </a>
               <a href="reportabuse.php?file_id=<?= $file_data->file_id ?>" class="btn btn-outline-danger">

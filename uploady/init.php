@@ -9,6 +9,10 @@ $localization = new Uploady\Localization($db);
 $role = new Uploady\Role($db, $user);
 
 
+// The path of the running script inside the project, for example profile/auth.php.
+// Access checks must use this and not the URL, because the visitor controls the URL.
+$current_script = str_replace('\\', '/', substr((string) realpath($_SERVER['SCRIPT_FILENAME']), strlen(APP_PATH)));
+
 if (ENVIRONMENT != "installation") {
     $st = $settings->getSettings();
 
@@ -18,10 +22,21 @@ if (ENVIRONMENT != "installation") {
         $whoops->register();
     }
 
-    if ($st['maintenance_mode'] == 1) {
-        if (!strpos($_SERVER['REQUEST_URI'], "maintenance.php")) {
-            $utils->redirect($utils->siteUrl('/maintenance.php'));
-        }
+    // Admins must be able to log in and turn the maintenance mode off
+    $maintenance_pages = array(
+        'maintenance.php',
+        'login.php',
+        'auth.php',
+        'logout.php',
+        'bin/list-orphaned-files.php',
+    );
+
+    if (
+        $st['maintenance_mode'] == 1 &&
+        !in_array($current_script, $maintenance_pages) &&
+        !str_starts_with($current_script, 'admin/')
+    ) {
+        $utils->redirect($utils->siteUrl('/maintenance.php'));
     }
 
     $allowed_pages = array(
@@ -34,8 +49,10 @@ if (ENVIRONMENT != "installation") {
         'maintenance.php',
         'forgot-password.php',
         'reset.php',
+        'expire.php',
         'supported.php',
         'reportabuse.php',
+        'actions/reportabuse.php',
     );
 
     $current_url = $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];

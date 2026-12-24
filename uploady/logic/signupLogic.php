@@ -4,6 +4,10 @@ if ($settings->getSettingValue("disable_signup") == true) {
     $utils->redirect($utils->siteUrl("/login.php"));
 }
 
+if (isset($_SESSION['loggedin'])) {
+    $utils->redirect($utils->siteUrl("/index.php"));
+}
+
 $upload = new \Farisc0de\PhpFileUploading\Upload(new \Farisc0de\PhpFileUploading\Utility());
 
 $mailer = new Uploady\Mailer($db);
@@ -17,7 +21,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
         $error = $lang["general"]["csrf_error"];
-    } elseif (!$user->isExist($email) && !$user->isExist($username)) {
+    } elseif ($password == "") {
+        $error = $lang["general"]['enter_password'];
+    } elseif ($account_error = $user->validateAccount($username, $email)) {
+        $error = $lang["general"][[
+            'invalid_username' => 'invalid_username',
+            'invalid_email' => 'no_valid_email',
+            'already_exists' => 'user_already_exist'
+        ][$account_error]];
+    } else {
         if ($settings->getSettingValue('recaptcha_status') == true) {
             $recaptcha = new \ReCaptcha\ReCaptcha($settings->getSettingValue('recaptcha_secret_key'));
 
@@ -37,6 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $hash = hash("sha256", $token);
 
             $upload->generateUserID();
+
+            // A second signup in the same browser must not share the files of the first
+            if ($user->countByUserId($upload->getUserID()) > 0) {
+                $upload->generateUserID(true);
+            }
 
             $user->add([
                 'username' => $username,
@@ -63,8 +80,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $error = $lang["general"]['signup_email_failed'] ?? 'Your account has been created, but we could not send the activation email. Please contact the site administrator to activate your account.';
             }
         }
-    } else {
-        $error = $lang["general"]['user_already_exist'];
     }
 }
 

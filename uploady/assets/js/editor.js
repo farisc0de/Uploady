@@ -223,16 +223,20 @@ document.getElementById("saveImageToUploads").addEventListener("click", (e) => {
           document.getElementById("file_name").value
         );
 
+        formData.append("csrf", document.getElementById("csrf").value);
+
         var request = new XMLHttpRequest();
         request.open("POST", "actions/update_file.php?action=edit_image");
         request.send(formData);
 
         request.onreadystatechange = function () {
-          if (this.readyState == 4 && this.status == 200) {
-            document.getElementById(
-              "alert"
-            ).innerHTML = `<div class="alert alert-success" id="alert">
-              ${JSON.parse(this.responseText).success}</div>`;
+          if (this.readyState == 4) {
+            var saved = this.status == 200;
+            var response = JSON.parse(this.responseText);
+
+            document.getElementById("alert").innerHTML = `<div class="alert alert-${
+              saved ? "success" : "danger"
+            }">${saved ? response.success : response.error}</div>`;
           }
         };
       });

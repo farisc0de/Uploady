@@ -21,7 +21,7 @@ if ($file_settings['delete_at']["downloads"] != 0) {
 if ($file_settings['delete_at']["days"] != 0) {
     if (
         $file_settings['delete_at']["days"] <=
-        round((time() - strtotime($file->uploaded_at)) / (60 * 60 * 24))
+        floor((time() - strtotime($file->uploaded_at)) / (60 * 60 * 24))
     ) {
         $handler->deleteFileAsAdmin($_GET['file_id']);
         $utils->deleteUploadedFile($file->user_id, $file_data);

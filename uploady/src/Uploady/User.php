@@ -310,7 +310,10 @@ class User
 
         $this->db->execute();
 
-        return $this->db->single();
+        $users = $this->db->resultset();
+
+        // A key that is shared by several users does not identify any of them
+        return count($users) === 1 && $users[0]->is_active ? $users[0] : false;
     }
 
     /**
@@ -339,5 +342,128 @@ class User
         session_regenerate_id();
         $_SESSION['OTP'] = true;
         $this->utils->redirect($this->utils->siteUrl("/index.php"));
+    }
+
+    /**
+     * Get the account that logged in to the current session
+     *
+     * The account is found by its id. A username can't be trusted for this,
+     * because get() treats a username that looks like an email as an email.
+     *
+     * @return object|bool
+     *  Return the user row, or false if the account can't be used anymore
+     */
+    public function getSessionAccount()
+    {
+        $account = isset($_SESSION['account_id']) ? $this->get((int) $_SESSION['account_id']) : false;
+
+        return $account && $account->is_active ? $account : false;
+    }
+
+    /**
+     * Get a user by the username only
+     *
+     * @param string $username
+     *  The username
+     * @return object|bool
+     *  Return the user row or false if it does not exist
+     */
+    public function getByUsername($username)
+    {
+        $this->db->prepare("SELECT * FROM users WHERE username = :username ORDER BY id LIMIT 1");
+
+        $this->db->bind(":username", $username, \PDO::PARAM_STR);
+
+        return $this->db->execute() ? $this->db->single() : false;
+    }
+
+    /**
+     * Check the username and the email of a new or an edited account
+     *
+     * @param string $username
+     *  The sanitized username
+     * @param string $email
+     *  The sanitized email
+     * @param object|null $current
+     *  The user row when an existing account is edited
+     * @return string|null
+     *  Return an error code or null if both can be used
+     */
+    public function validateAccount($username, $email, $current = null)
+    {
+        // An @ is not allowed because the username would be treated as an email
+        if (
+            (!$current || $username !== $current->username) &&
+            !preg_match('/^[^@]{1,25}$/u', (string) $username)
+        ) {
+            return "invalid_username";
+        }
+
+        if (
+            (!$current || $email !== $current->email) &&
+            (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 225)
+        ) {
+            return "invalid_email";
+        }
+
+        $this->db->prepare(
+            "SELECT id FROM users WHERE id <> :id AND
+             (username IN (:username, :email) OR email IN (:email2, :username2)) LIMIT 1"
+        );
+
+        $this->db->bind(":id", $current->id ?? 0, \PDO::PARAM_INT);
+        $this->db->bind(":username", $username, \PDO::PARAM_STR);
+        $this->db->bind(":email", $email, \PDO::PARAM_STR);
+        $this->db->bind(":email2", $email, \PDO::PARAM_STR);
+        $this->db->bind(":username2", $username, \PDO::PARAM_STR);
+
+        $this->db->execute();
+
+        return $this->db->single() ? "already_exists" : null;
+    }
+
+    /**
+     * Give the user a new API key if another user has the same one
+     *
+     * Accounts created in the admin panel used to share the default key.
+     *
+     * @param object $account
+     *  The user row
+     * @return void
+     */
+    public function replaceSharedApiKey($account)
+    {
+        $this->db->prepare("SELECT id FROM users WHERE api_key = :api_key AND id <> :id LIMIT 1");
+
+        $this->db->bind(":api_key", $account->api_key, \PDO::PARAM_STR);
+        $this->db->bind(":id", $account->id, \PDO::PARAM_INT);
+
+        $this->db->execute();
+
+        if ($this->db->single()) {
+            $this->db->prepare("UPDATE users SET api_key = :api_key WHERE id = :id");
+
+            $this->db->bind(":api_key", bin2hex(random_bytes(16)), \PDO::PARAM_STR);
+            $this->db->bind(":id", $account->id, \PDO::PARAM_INT);
+
+            $this->db->execute();
+        }
+    }
+
+    /**
+     * Count the accounts that own the files of a user id
+     *
+     * @param string $user_id
+     *  The user id
+     * @return int
+     *  Return the number of accounts
+     */
+    public function countByUserId($user_id)
+    {
+        $this->db->prepare("SELECT id FROM users WHERE user_id = :user_id");
+
+        $this->db->bind(":user_id", $user_id, \PDO::PARAM_STR);
+
+        return $this->db->execute() ? count($this->db->resultset()) : 0;
     }
 }

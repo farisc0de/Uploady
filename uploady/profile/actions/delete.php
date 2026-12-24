@@ -5,7 +5,7 @@ $handler = new \Uploady\Handler\UploadHandler($db);
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if ($auth->checkToken($_POST['csrf'], $_SESSION['csrf'])) {
-        foreach ($_POST['fileid'] as $id) {
+        foreach ($_POST['fileid'] ?? [] as $id) {
             if ($handler->fileExist($id) && $handler->userExist($_SESSION['user_id'])) {
                 $file = json_decode($handler->getFile($id)->file_data);
                 if ($handler->deleteFile($id, $_SESSION['user_id'])) {

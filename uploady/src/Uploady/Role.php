@@ -89,6 +89,23 @@ class Role
     }
 
     /**
+     * Check if a size limit can be used, because uploads fail if it can't be read
+     *
+     * @param string $size_limit
+     *  The size limit, for example 150 MB
+     * @return bool
+     *  Return true if the size limit is valid
+     */
+    public function isValidSizeLimit($size_limit)
+    {
+        try {
+            return (new \Farisc0de\PhpFileUploading\Utility())->sizeInBytes((string) $size_limit) > 0;
+        } catch (\InvalidArgumentException $e) {
+            return false;
+        }
+    }
+
+    /**
      * Create a new role
      *
      * @param mixed $title

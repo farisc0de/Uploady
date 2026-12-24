@@ -71,7 +71,7 @@ include_once 'logic/viewLogic.php';
                                                     <td><?= $role->get($u->role)->title ?></td>
                                                     <td><?= $u->is_active ? 'yes' : 'no'; ?></td>
                                                     <td>
-                                                        <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/users/edit.php?username=' . $u->username); ?>">
+                                                        <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/users/edit.php?id=' . $u->id); ?>">
                                                             Edit User
                                                         </a>
                                                     </td>

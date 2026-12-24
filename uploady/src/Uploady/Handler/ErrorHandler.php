@@ -34,11 +34,9 @@ class ErrorHandler
     {
         http_response_code(500);
 
-        echo json_encode([
-            "code" => $exception->getCode(),
-            "message" => $exception->getMessage(),
-            "file" => $exception->getFile(),
-            "line" => $exception->getLine()
-        ]);
+        // The details can contain server paths and queries, so they are only logged
+        error_log((string) $exception);
+
+        echo json_encode(["message" => "An unexpected error has occurred"]);
     }
 }

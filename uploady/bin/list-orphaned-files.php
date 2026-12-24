@@ -21,10 +21,10 @@ function fail(string $message): never
     exit(1);
 }
 
-// The config expects a web request and redirects depending on the URL. This one
-// is accepted during maintenance and before the installation.
+// The config expects a web request. During the installation it redirects all URLs
+// that do not contain install.php.
 $_SERVER['HTTP_HOST'] = 'cli';
-$_SERVER['REQUEST_URI'] = '/maintenance.php?install.php';
+$_SERVER['REQUEST_URI'] = '/install.php';
 
 try {
     require_once dirname(__DIR__) . '/config/config.php';

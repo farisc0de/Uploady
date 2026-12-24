@@ -19,7 +19,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 $user_array['password'] = password_hash($password, PASSWORD_BCRYPT);
             }
 
-            if ($user->update($id, $user_array)) {
+            $account_error = $user->validateAccount($user_array['username'], $user_array['email'], $data);
+
+            if ($account_error) {
+                $msg_code = $account_error;
+            } elseif ($user->update($id, $user_array)) {
                 $_SESSION['username'] = $user_array['username'];
                 $msg_code = "profile_updated";
             } else {

@@ -101,7 +101,7 @@ class Auth
         // written with its clock and its timezone can differ from PHP's.
         $this->db->prepare(sprintf(
             'SELECT *, (last_login > now() - INTERVAL %d MINUTE) AS in_lockout_window
-             FROM users WHERE username = (:user) LIMIT 1;',
+             FROM users WHERE username = (:user) ORDER BY id LIMIT 1;',
             self::LOCKOUT_MINUTES
         ));
 
@@ -124,11 +124,16 @@ class Auth
             return 405;
         }
 
-        if (\password_verify($password, $row->password)) {
+        // Most forms sanitize the password before it is hashed, but the reset form
+        // does not. They differ if the password contains characters like & or <
+        if (
+            \password_verify($this->utils->sanitize($password), $row->password) ||
+            \password_verify($password, $row->password)
+        ) {
             // With 2FA the login is not complete yet. Resetting the counter here
             // would allow unlimited code guesses by logging in again.
             if (!$row->otp_status) {
-                $this->resetFailedLogin($username);
+                $this->resetFailedLogin($row->id);
             }
 
             return 200;
@@ -136,10 +141,10 @@ class Auth
             sleep(random_int(2, 4));
 
             $this->db->prepare(
-                'UPDATE users SET failed_login = (failed_login + 1), last_login = now() WHERE username = (:user) LIMIT 1;'
+                'UPDATE users SET failed_login = (failed_login + 1), last_login = now() WHERE id = :id;'
             );
 
-            $this->db->bind(':user', $username, \PDO::PARAM_STR);
+            $this->db->bind(':id', $row->id, \PDO::PARAM_INT);
 
             $this->db->execute();
 
@@ -152,25 +157,24 @@ class Auth
      *
      * This is a single query so parallel requests can't exceed the limit.
      *
-     * @param string $username
-     *  The username
+     * @param int $id
+     *  The id of the user row
      * @return bool
      *  Return false if the account is locked, true if the code can be checked
      */
-    public function registerTwoFAAttempt($username)
+    public function registerTwoFAAttempt($id)
     {
         $this->db->prepare(sprintf(
             'UPDATE users SET
              failed_login = IF(last_login > now() - INTERVAL %1$d MINUTE, failed_login + 1, 1),
              last_login = now()
-             WHERE username = (:user)
-             AND (failed_login < %2$d OR last_login <= now() - INTERVAL %1$d MINUTE)
-             LIMIT 1;',
+             WHERE id = :id
+             AND (failed_login < %2$d OR last_login <= now() - INTERVAL %1$d MINUTE);',
             self::LOCKOUT_MINUTES,
             self::MAX_FAILED_LOGIN
         ));
 
-        $this->db->bind(':user', $username, \PDO::PARAM_STR);
+        $this->db->bind(':id', $id, \PDO::PARAM_INT);
 
         $this->db->execute();
 
@@ -180,15 +184,15 @@ class Auth
     /**
      * Reset the failed attempts after a complete login
      *
-     * @param string $username
-     *  The username
+     * @param int $id
+     *  The id of the user row
      * @return void
      */
-    public function resetFailedLogin($username)
+    public function resetFailedLogin($id)
     {
-        $this->db->prepare('UPDATE users SET failed_login = 0, last_login = now() WHERE username = (:user) LIMIT 1;');
+        $this->db->prepare('UPDATE users SET failed_login = 0, last_login = now() WHERE id = :id;');
 
-        $this->db->bind(':user', $username, \PDO::PARAM_STR);
+        $this->db->bind(':id', $id, \PDO::PARAM_INT);
 
         $this->db->execute();
     }
