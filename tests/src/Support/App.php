@@ -196,6 +196,7 @@ final class App
                 PHP_BINARY,
                 '-d', 'display_errors=0',
                 '-d', 'log_errors=1',
+                '-d', 'date.timezone=UTC',
                 '-d', "error_log={$this->logFile()}",
                 '-S', substr($this->url, strlen('http://')),
                 '-t', $this->path(),

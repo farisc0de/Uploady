@@ -47,4 +47,15 @@ jobs:
 
       - name: Run the tests
         working-directory: tests
-        run: vendor/bin/phpunit --testdox
+        run: vendor/bin/phpunit --testdox --log-junit result.xml
+
+      - name: Show the failed tests on the pull request
+        if: failure()
+        working-directory: tests
+        run: |
+          php -r '
+            foreach (@simplexml_load_file("result.xml")?->xpath("//testcase[failure or error]") ?: [] as $test) {
+              $message = strtr($test->failure . $test->error, ["%" => "%25", "\r" => "", "\n" => "%0A"]);
+              echo "::error title={$test["class"]}::{$message}\n";
+            }
+          '
