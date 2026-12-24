@@ -137,6 +137,7 @@ final class App
         }
 
         mkdir($this->folder);
+        mkdir("{$this->folder}/sessions");
         file_put_contents($this->logFile(), '');
         $this->copyFolder($source, $this->path());
 
@@ -197,6 +198,8 @@ final class App
                 '-d', 'display_errors=0',
                 '-d', 'log_errors=1',
                 '-d', 'date.timezone=UTC',
+                // Some systems do not allow PHP to clean up the default folder
+                '-d', "session.save_path={$this->folder}/sessions",
                 '-d', "error_log={$this->logFile()}",
                 '-S', substr($this->url, strlen('http://')),
                 '-t', $this->path(),

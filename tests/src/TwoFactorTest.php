@@ -140,6 +140,27 @@ final class TwoFactorTest extends TestCase
         self::assertSame('', $sameDevice('bob'), 'A new secret revokes the device');
     }
 
+    /**
+     * PHP can read the start of the hash as an exponent, for example 1800000000.5e3
+     */
+    public function testDeviceIsTrustedWithEveryHash(): void
+    {
+        $this->createUser('bob', ['otp_status' => 1, 'otp_secret' => self::SECRET]);
+        $key = self::SECRET . $this->user('bob', 'password');
+        $expires = time() + 1000;
+
+        do {
+            $expires++;
+            $hash = hash_hmac('sha256', hash('sha256', 'bob') . "|{$expires}", $key);
+        } while (!preg_match('/^\d*e\d/', $hash));
+
+        $bob = $this->guest();
+        $bob->setCookie('trusted_device', "{$expires}.{$hash}");
+        $bob->login('bob');
+
+        self::assertSame('index.php', $bob->get('auth.php')->location);
+    }
+
     public function testUserCanEnableAndDisableTwoFactor(): void
     {
         $bob = $this->loggedInUser('bob');

@@ -242,7 +242,8 @@ class Auth
             return false;
         }
 
-        $expires = (int) $token;
+        // Casting the whole token would read a hash like 5e3 as an exponent
+        $expires = (int) strstr($token, ".", true);
 
         return $expires > time() &&
             hash_equals($this->generateTrustedDeviceToken($user, $expires), $token);
