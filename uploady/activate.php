@@ -54,6 +54,11 @@ include_once APP_PATH . 'logic/activationLogic.php';
             
             <!-- Additional Options -->
             <div class="text-center mt-4">
+                <?php if (!$activated) : ?>
+                    <a href="resend-activation.php" class="btn btn-outline-secondary btn-sm me-2">
+                        <i class="fas fa-paper-plane me-1"></i> <?= $lang["general"]['resend_activation_button']; ?>
+                    </a>
+                <?php endif; ?>
                 <a href="index.php" class="btn btn-outline-secondary btn-sm">
                     <i class="fas fa-home me-1"></i> <?= $lang["general"]['back_to_home'] ?? 'Back to Home'; ?>
                 </a>

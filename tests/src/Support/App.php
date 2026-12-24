@@ -86,8 +86,12 @@ final class App
             [self::ADMIN, 'admin@example.com']
         );
         $this->query('DELETE FROM files');
+        // Uploady creates it when it is needed
+        $this->query('DROP TABLE IF EXISTS rate_limits');
+        array_map('unlink', glob("{$this->folder}/mails/*"));
         $this->query("UPDATE settings SET setting_value = '0' WHERE setting_key IN
-            ('public_upload', 'maintenance_mode', 'disable_signup', 'virus_scanner', 'smtp_status', 'sharethis_status')");
+            ('public_upload', 'maintenance_mode', 'disable_signup', 'virus_scanner', 'smtp_status', 'sharethis_status',
+            'recaptcha_status')");
         $this->query("UPDATE languages SET is_active = (language_code IN ('en', 'ar', 'it'))");
 
         foreach (glob($this->path('uploads/*'), GLOB_ONLYDIR) as $folder) {
@@ -97,6 +101,14 @@ final class App
         }
 
         file_put_contents($this->logFile(), '');
+    }
+
+    /**
+     * The emails since the last reset
+     */
+    public function mails(): array
+    {
+        return array_map('file_get_contents', glob("{$this->folder}/mails/*.eml"));
     }
 
     /**
@@ -139,6 +151,7 @@ final class App
 
         mkdir($this->folder);
         mkdir("{$this->folder}/sessions");
+        mkdir("{$this->folder}/mails");
         file_put_contents($this->logFile(), '');
         $this->copyFolder($source, $this->path());
 
@@ -213,6 +226,7 @@ final class App
                 // Some systems do not allow PHP to clean up the default folder
                 '-d', "session.save_path={$this->folder}/sessions",
                 '-d', "error_log={$this->logFile()}",
+                '-d', sprintf("sendmail_path='\"%s\" \"%s\"'", PHP_BINARY, __DIR__ . '/sendmail.php'),
                 '-S', substr($this->url, strlen('http://')),
                 '-t', $this->path(),
                 __DIR__ . '/router.php',
@@ -227,6 +241,7 @@ final class App
                 'UPLOADY_DB_NAME' => self::DATABASE,
                 'UPLOADY_SITE_URL' => $this->url,
                 'UPLOADY_HASH_FILENAMES' => 'true',
+                'UPLOADY_TEST_MAILS' => "{$this->folder}/mails",
                 // Nothing listens there, so ClamAV is never available
                 'UPLOADY_CLAMAV_SOCKET' => 'tcp://127.0.0.1:1',
             ] + getenv()

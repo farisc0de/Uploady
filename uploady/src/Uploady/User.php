@@ -181,7 +181,7 @@ class User
         ));
 
         foreach ($user_array as $key => $value) {
-            $this->db->bind(":" . $key, $value, \PDO::PARAM_STR);
+            $this->db->bind(":" . $key, $value, $value === null ? \PDO::PARAM_NULL : \PDO::PARAM_STR);
         }
 
         $this->db->bind(":id", $id, \PDO::PARAM_INT);

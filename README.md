@@ -31,7 +31,7 @@ Free and open source under the MIT license.
 - **Customization** - Custom CSS/JS, logo, favicon, AdSense, and Google Analytics
 - **File Management** - Auto-delete after X days or X downloads
 - **Pages System** - Create and manage custom pages
-- **Report Abuse** - Visitors can report files to the site owner by email
+- **Report Abuse** - Visitors can report files to the site owner by email, with spam protection
 - **Maintenance Mode** - Close the site for visitors while you work on it
 - **Social Sharing** - Share uploaded files on social media
 - **API Access** - RESTful API with API key authentication
@@ -119,7 +119,7 @@ chmod 664 config/config.php config/environment.php
 5. Navigate to `install.php` in your browser
 6. Follow the installation wizard
 7. Delete `install.php` after successful installation
-8. Log in, open **Edit Settings** in the admin panel, and set up your email. Use **Send Test Email** to check it, because new users activate their account by email
+8. Log in, open **Edit Settings** in the admin panel, and set up your email. Use **Send Test Email** to check it, because new users activate their account by email. If an email gets lost, they can request a new one on the login page
 
 ### Nginx
 

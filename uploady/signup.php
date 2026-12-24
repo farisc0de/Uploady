@@ -29,6 +29,12 @@ include_once APP_PATH . 'logic/signupLogic.php';
                         <?= $utils->alert($msg, 'success', 'check-circle'); ?>
                     <?php endif; ?>
 
+                    <?php if (isset($can_resend_activation)) : ?>
+                        <p class="text-center">
+                            <a href="<?= $utils->siteUrl('/resend-activation.php'); ?>"><?= $lang["general"]['resend_activation_button']; ?></a>
+                        </p>
+                    <?php endif; ?>
+
                     <form method="POST">
                         <?= $utils->input('csrf', $_SESSION['csrf']); ?>
                         <div class="mb-4">
@@ -73,8 +79,8 @@ include_once APP_PATH . 'logic/signupLogic.php';
                             </div>
                         </div>
 
-                        <?php if ($settings->getSettingValue('recaptcha_status') == true) : ?>
-                            <input type="hidden" name="recaptcha_response" id="recaptchaResponse">
+                        <?php if ($recaptcha->isEnabled()) : ?>
+                            <?= $recaptcha->input(); ?>
                             <div class="mb-4">
                                 <div class="recaptcha-info small p-2 rounded border">
                                     <i class="fas fa-shield-alt me-2"></i>
@@ -182,18 +188,6 @@ include_once APP_PATH . 'logic/signupLogic.php';
     });
 </script>
 
-<?php if ($settings->getSettingValue('recaptcha_status') == true) : ?>
-    <script src="https://www.google.com/recaptcha/api.js?render=<?= urlencode($settings->getSettingValue('recaptcha_site_key')); ?>"></script>
-    <script>
-        grecaptcha.ready(function() {
-            grecaptcha.execute(<?= json_encode($settings->getSettingValue('recaptcha_site_key'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>, {
-                action: 'login_form'
-            }).then(function(token) {
-                var recaptchaResponse = document.getElementById('recaptchaResponse');
-                recaptchaResponse.value = token;
-            });
-        });
-    </script>
-<?php endif; ?>
+<?php include_once 'components/recaptcha.php'; ?>
 
 <?php include_once 'components/footer.php'; ?>

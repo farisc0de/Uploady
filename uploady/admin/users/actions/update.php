@@ -27,6 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         }
     }
 
+    // The activation link must not work again after an admin deactivates the account
+    if ($account && ($account->is_active || !empty($user_array['is_active']))) {
+        $user_array['activation_hash'] = null;
+    }
+
     $msg_code = $account
         ? $user->validateAccount($user_array['username'], $user_array['email'], $account)
         : "error";

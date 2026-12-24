@@ -14,7 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $rp = new Uploady\ResetPassword($database, $user, $utils, $tpl);
 
     if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
-        $err = $lang["general"]["csrf_error"];
+        $error = $lang["general"]["csrf_error"];
+    } elseif (!(new Uploady\RateLimiter($database))->allow('reset_visitor', (new Uploady\DataCollection())->collectIP(), 10)) {
+        $error = $lang["general"]["too_many_requests"];
     } else {
         // Always return the same response regardless of whether the address is
         // registered, to prevent account/email enumeration.

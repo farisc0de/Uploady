@@ -49,6 +49,7 @@ if (ENVIRONMENT != "installation") {
         'page.php',
         'download.php',
         'activate.php',
+        'resend-activation.php',
         'maintenance.php',
         'forgot-password.php',
         'reset.php',

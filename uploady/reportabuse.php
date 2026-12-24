@@ -64,6 +64,18 @@
                             <?= $utils->alert($lang["general"]['csrf_error'], 'danger', 'times-circle'); ?>
                         <?php endif; ?>
 
+                        <?php if ($_GET['msg'] == 'recaptcha') : ?>
+                            <?= $utils->alert($lang["general"]['recaptcha_failed'], 'danger', 'times-circle'); ?>
+                        <?php endif; ?>
+
+                        <?php if ($_GET['msg'] == 'too_many') : ?>
+                            <?= $utils->alert($lang["general"]['too_many_requests'], 'danger', 'times-circle'); ?>
+                        <?php endif; ?>
+
+                        <?php if ($_GET['msg'] == 'already_reported') : ?>
+                            <?= $utils->alert($lang["general"]['already_reported'], 'info', 'info-circle'); ?>
+                        <?php endif; ?>
+
                         <?php if ($_GET['msg'] == 'report_failed') : ?>
                             <div class="alert alert-danger d-flex align-items-center" role="alert">
                                 <div class="me-3">
@@ -150,6 +162,16 @@
                             </div>
                         </div>
                         
+                        <!-- Bots fill in this field. Visitors and screen readers do not see it -->
+                        <div class="d-none" aria-hidden="true">
+                            <label for="website">Website</label>
+                            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <?php if ($recaptcha->isEnabled()) : ?>
+                            <?= $recaptcha->input(); ?>
+                        <?php endif; ?>
+
                         <div class="d-grid gap-2">
                             <button class="btn btn-primary" type="submit">
                                 <i class="fas fa-paper-plane me-2"></i><?= $lang["general"]['report_abuse_button'] ?>
@@ -161,5 +183,7 @@
         </div>
     </div>
 </div>
+
+<?php include_once 'components/recaptcha.php'; ?>
 
 <?php include_once 'components/footer.php'; ?>

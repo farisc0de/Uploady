@@ -2,6 +2,7 @@
 
 $user = new Uploady\User($db, $utils);
 $auth = new Uploady\Auth($db, $utils, $user);
+$recaptcha = new Uploady\Recaptcha($settings, 'login_form');
 /** Check if user is already log in */
 
 if (isset($_SESSION['loggedin'])) {
@@ -21,15 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     if ($error ?? false) {
         // CSRF validation failed; skip authentication handling.
     } elseif ($loginstatus == 200) {
-        if ($settings->getSettingValue('recaptcha_status') == true) {
-            $recaptcha = new \ReCaptcha\ReCaptcha($settings->getSettingValue('recaptcha_secret_key'));
-
-            $resp = $recaptcha->setChallengeTimeout(60)
-                ->setExpectedAction("login_form")
-                ->setScoreThreshold(0.5)
-                ->verify($_POST['recaptcha_response'] ?? '', $_SERVER['REMOTE_ADDR']);
-
-            if ($resp->isSuccess()) {
+        if ($recaptcha->isEnabled()) {
+            if ($recaptcha->verify()) {
                 $_SESSION['isHuman'] = true;
             } else {
                 $_SESSION['isHuman'] = false;
@@ -61,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $error = $lang["general"]['account_locked'];
     } elseif ($loginstatus == 405) {
         $error = $lang["general"]['account_not_activated'];
+        $can_resend_activation = true;
     } else {
         $error = $lang["general"]['unexpected_error'];
     }

@@ -96,6 +96,10 @@ class ResetPassword
 
         $rows = $this->user->get($username);
 
+        if (!(new RateLimiter($this->db))->allow('reset_account', $rows->id, 3)) {
+            return false;
+        }
+
         $email = $rows->email;
 
         $created_at = date("Y-m-d H:i:s");
