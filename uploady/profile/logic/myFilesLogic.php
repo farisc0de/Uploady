@@ -1,6 +1,7 @@
 <?php
 
 $upload = new \Uploady\Handler\UploadHandler($db);
+$short_links = new \Uploady\ShortLinks($db, $utils);
 $access = new \Uploady\FileAccess($db, $upload, $utils);
 
 $storage_space = new \Uploady\Storage($db, $utils);

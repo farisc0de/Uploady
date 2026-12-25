@@ -263,7 +263,7 @@ final class DownloadTest extends TestCase
 
         self::assertSame(200, $this->guest()->get($this->direct($file))->status);
 
-        self::assertSame('8', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('9', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertCount(1, $this->app->query("SHOW INDEX FROM files WHERE Column_name = 'uploaded_at'"));
         self::assertCount(1, $this->app->query("SHOW INDEX FROM files WHERE Column_name = 'user_id'"));
         self::assertCount(1, $this->app->query("SHOW INDEX FROM files WHERE Column_name = 'file_id'"));

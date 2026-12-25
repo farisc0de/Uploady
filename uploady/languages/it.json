@@ -230,7 +230,8 @@
     "storage_used": "{used} di {limit} utilizzati",
     "storage_used_unlimited": "{used} utilizzati",
     "storage_full": "Spazio insufficiente. Le restano {free}. Elimini dei file per fare spazio.",
-    "storage_full_guests": "Lo spazio per gli ospiti è pieno. Acceda o riprovi più tardi."
+    "storage_full_guests": "Lo spazio per gli ospiti è pieno. Acceda o riprovi più tardi.",
+    "open_in_browser": "Apri nel browser"
   },
   "features": {
     "expiry": "File che si eliminano da soli",

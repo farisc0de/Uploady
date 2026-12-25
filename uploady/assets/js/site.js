@@ -99,6 +99,20 @@ document.querySelectorAll("[data-show-password]").forEach((button) => {
   });
 });
 
+// Phones and some browsers can't show PDF files inside of a page. They keep the button
+// that opens the file
+document.querySelectorAll("[data-pdf]").forEach((view) => {
+  if (navigator.pdfViewerEnabled === false || window.innerWidth < 768) {
+    return;
+  }
+
+  const frame = document.createElement("iframe");
+  frame.src = view.dataset.pdf;
+  frame.title = view.dataset.title;
+  view.replaceChildren(frame);
+  view.classList.add("has-pdf");
+});
+
 // Show how strong a new password is
 document.querySelectorAll("[data-strength]").forEach((meter) => {
   const field = document.getElementById(meter.dataset.strength);

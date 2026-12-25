@@ -28,6 +28,7 @@ class API
      * @param \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner
      * @param \Uploady\BlockedFiles $blockedFiles
      * @param \Uploady\Storage $storage
+     * @param \Uploady\ShortLinks $shortLinks
      */
     public function __construct(
         private Upload $gateway,
@@ -39,7 +40,8 @@ class API
         private \Uploady\Handler\UploadHandler $handler,
         private \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner,
         private \Uploady\BlockedFiles $blockedFiles,
-        private \Uploady\Storage $storage
+        private \Uploady\Storage $storage,
+        private \Uploady\ShortLinks $shortLinks
     ) {}
 
     /**
@@ -94,7 +96,7 @@ class API
                 'file_id', 'filename', 'filehash', 'filesize', 'filetype', 'filemime',
                 'uploaddate', 'fileurl', 'directlink', 'downloadlink', 'qrcode',
             ])
-        ));
+        ) + ['shortlink' => $this->shortLinks->getLink($file)]);
     }
 
     private function handlePostRequest(): void
@@ -209,7 +211,9 @@ class API
         }
 
         $files = $this->gateway->getFiles();
-        $this->respondCreated($files[0]);
+        $this->respondCreated($files[0] + [
+            'shortlink' => $this->shortLinks->getLink((object) ['file_id' => $this->gateway->getFileID()])
+        ]);
     }
 
     /**

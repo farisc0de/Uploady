@@ -29,6 +29,8 @@ Free and open source under the MIT license.
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
 - **Customization** - Brand color, logo, favicon, custom CSS/JS, AdSense, and Google Analytics
+- **Short Links** - Every file has a link like `https://yourdomain.com/?f=Kx7mQ2pR9b`
+- **Preview** - Images, videos, music and PDF files open on the download page
 - **File Passwords** - Visitors have to enter a password before they can see or download a file
 - **Blocked Files** - Admins can block a file, so nobody can open it or upload it again
 - **File Management** - Files expire after X days or X downloads, also when someone uses the direct link. Downloads can be resumed
@@ -343,6 +345,7 @@ The response has the status `201`:
   "user_id": "xyz789...",
   "file_id": "abc123...",
   "qrcode": "https://quickchart.io/qr?text=...",
+  "shortlink": "https://yourdomain.com/?f=Kx7mQ2pR9b",
   "downloadlink": "https://yourdomain.com/download.php?file_id=abc123...",
   "directlink": "https://yourdomain.com/uploads/xyz789.../stored_filename.jpg",
   "deletelink": "https://yourdomain.com/delete.php?file_id=abc123...&user_id=xyz789...",
@@ -393,12 +396,15 @@ This does not need an API key. The response has the status `200` and the same fi
 - [x] Brand color
 - [x] Automatic database updates
 
+### v4.1
+
+- [x] Preview of PDF files on the download page
+- [x] Short URL generation
+
 ### Later versions
 
-- [ ] Preview of PDF files on the download page
 - [ ] S3 Bucket integration
 - [ ] File tagging system
-- [ ] Short URL generation
 - [ ] File comments/notes
 - [ ] Email file sharing
 

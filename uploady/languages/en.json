@@ -230,7 +230,8 @@
     "storage_used": "{used} of {limit} used",
     "storage_used_unlimited": "{used} used",
     "storage_full": "Not enough storage. You have {free} left. Delete files to make room.",
-    "storage_full_guests": "The storage for guests is full. Log in or try again later."
+    "storage_full_guests": "The storage for guests is full. Log in or try again later.",
+    "open_in_browser": "Open in the browser"
   },
   "features": {
     "expiry": "Files that delete themselves",

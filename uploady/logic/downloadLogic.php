@@ -47,20 +47,23 @@ if ($is_locked) {
 
     // Everybody could save the file from its preview without counting a download
     $has_preview = $can_manage || $access->maxDownloads($file) === 0;
-    $type = $file_data->filetype ?? '';
+    $type = $file_data->filetype ?? $file_data->filemime ?? '';
 
     $preview = match (true) {
         !$has_preview => null,
         in_array($type, ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp', 'image/avif'], true) => 'image',
         in_array($type, ['video/mp4', 'video/webm', 'video/ogg'], true) => 'video',
         in_array($type, ['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/flac'], true) => 'audio',
+        $type === 'application/pdf' => 'pdf',
         default => null,
     };
+
+    $short_link = (new Uploady\ShortLinks($db, $utils))->getLink($file);
 
     // The code is created here, so no other website learns the link
     $qr_provider = new \RobThree\Auth\Providers\Qr\BaconQrCodeProvider(format: 'svg');
     $qr_code = 'data:image/svg+xml;base64,' . base64_encode(
-        $qr_provider->getQRCodeImage($utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id)), 200)
+        $qr_provider->getQRCodeImage($short_link, 200)
     );
 
     $extension = strtoupper(pathinfo($file_data->filename, PATHINFO_EXTENSION));

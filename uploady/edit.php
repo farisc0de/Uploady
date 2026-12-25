@@ -4,10 +4,11 @@ include_once APP_PATH . 'logic/editFileLogic.php';
 
 use Uploady\Form;
 
-$is_image = in_array($file_data['filetype'] ?? '', $image_mime);
+$is_image = in_array($file_data['filetype'] ?? $file_data['filemime'] ?? '', $image_mime);
 $page_scripts = $is_image ? ['vendor/camansjs/dist/caman.full.min.js', 'js/editor.js'] : [];
 $has_password = (new Uploady\FileAccess($db, $handler, $utils))->hasPassword($file);
 $file_page = $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id));
+$short_link = (new Uploady\ShortLinks($db, $utils))->getLink($file);
 
 $band = [
     'title' => $file_data['filename'],
@@ -33,7 +34,7 @@ include_once 'components/header.php';
         </div>
         <div class="panel panel-body">
             <div class="input-row">
-                <input class="form-control" type="text" id="file_link" value="<?= $file_page ?>" readonly dir="ltr">
+                <input class="form-control" type="text" id="file_link" value="<?= $short_link ?>" readonly dir="ltr">
                 <button class="btn btn-primary" type="button" data-copy-from="file_link" data-copied="<?= $lang['general']['copied'] ?>">
                     <i class="bi bi-copy me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                 </button>
