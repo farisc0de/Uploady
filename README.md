@@ -380,7 +380,7 @@ This does not need an API key. The response has the status `200` and the same fi
 
 - [x] New design for the website, the admin panel and the installer, with Bootstrap 5.3.9
 - [x] Dark mode, right-to-left languages and phones on every page
-- [x] No files from other servers
+- [x] No files from other servers, except for optional services like reCAPTCHA
 - [x] PhpFileUpload refactor
 - [x] ClamAV malware scanning support
 - [x] Upload page with progress for every file, cancel and try again
