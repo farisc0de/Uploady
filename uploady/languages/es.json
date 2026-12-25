@@ -79,6 +79,8 @@
     "resend_activation_success": "Si esta dirección pertenece a una cuenta que aún no está activada, hemos enviado un nuevo enlace de activación. Revisa también la carpeta de spam.",
     "too_many_requests": "Demasiadas solicitudes. Por favor, inténtalo de nuevo en una hora.",
     "already_reported": "Este archivo ya ha sido reportado. El administrador del sitio ha sido informado.",
+    "file_not_available": "Este archivo no está disponible",
+    "file_not_available_msg": "Ha sido eliminado, ha caducado o ha alcanzado su límite de descargas.",
     "user_already_exist": "El usuario ya existe.",
     "activation_email_subject": "Activa tu cuenta",
     "reset_password_title": "Restablecer contraseña",

@@ -1,3 +1,10 @@
+# Direct links must follow the rules of a file, for example its download limit.
+# If you changed the upload folder, use its name instead of "uploads".
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^uploads/(?!settings/)[^/]+/[^/]+$ file.php [L]
+</IfModule>
+
 # Uploaded files can contain scripts (for example SVG, XML or HTML with another
 # extension). Stop them from running on this origin when they are opened directly.
 # PDF is excluded because browsers can't open it under a sandbox policy.

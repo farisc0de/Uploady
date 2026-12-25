@@ -19,6 +19,8 @@ $current_script = str_replace('\\', '/', substr((string) realpath($_SERVER['SCRI
 if (ENVIRONMENT != "installation") {
     $st = $settings->getSettings();
 
+    (new Uploady\DatabaseUpgrade($db))->run($st);
+
     if (ENVIRONMENT == 'development' || ENVIRONMENT == 'testing') {
         $whoops = new \Whoops\Run();
         $whoops->pushHandler(new \Whoops\Handler\PrettyPageHandler());

@@ -24,11 +24,20 @@ final class Browser
         ]);
     }
 
-    public function get(string $path): Response
+    public function get(string $path, array $headers = []): Response
     {
         curl_setopt($this->curl, CURLOPT_HTTPGET, true);
 
-        return $this->send($path);
+        return $this->send($path, $headers);
+    }
+
+    public function head(string $path): Response
+    {
+        curl_setopt($this->curl, CURLOPT_NOBODY, true);
+        $response = $this->send($path);
+        curl_setopt($this->curl, CURLOPT_NOBODY, false);
+
+        return $response;
     }
 
     public function post(string $path, array $fields = [], array $headers = []): Response

@@ -9,4 +9,12 @@ if (preg_match('#^/api(/|$)#', $_SERVER['REQUEST_URI'])) {
     return true;
 }
 
+// The same for the direct links in .htaccess
+if (preg_match('#^/uploads/(?!settings/)[^/]+/[^/?]+(\?|$)#', $_SERVER['REQUEST_URI'])) {
+    $_SERVER['SCRIPT_FILENAME'] = $_SERVER['DOCUMENT_ROOT'] . '/file.php';
+    require_once $_SERVER['SCRIPT_FILENAME'];
+
+    return true;
+}
+
 return false;

@@ -1,0 +1,104 @@
+<?php
+
+namespace Uploady;
+
+/**
+ * Change the database of older versions after an update
+ *
+ * @package Uploady
+ * @version 3.0.x
+ * @author fariscode <farisksa79@gmail.com>
+ * @license MIT
+ * @link https://github.com/farisc0de/Uploady
+ */
+class DatabaseUpgrade
+{
+    /**
+     * The version of the database that this code needs
+     */
+    private const VERSION = 1;
+
+    /**
+     * Database upgrade class constructor
+     *
+     * @param \Uploady\Database $db
+     *  An object from the Database class
+     * @return void
+     */
+    public function __construct(private $db)
+    {
+    }
+
+    /**
+     * Upgrade the database if it is older than the code
+     *
+     * @param array $settings
+     *  The website settings
+     * @return void
+     */
+    public function run($settings): void
+    {
+        if (($settings['db_version'] ?? 0) >= self::VERSION) {
+            return;
+        }
+
+        // Only one request does the upgrade. The other ones work without it
+        if ($this->value("SELECT GET_LOCK('uploady_upgrade', 0)") != 1) {
+            return;
+        }
+
+        try {
+            $version = (int) $this->value("SELECT MAX(setting_value) FROM settings WHERE setting_key = 'db_version'");
+
+            if ($version < 1) {
+                $this->addIndex('files', 'file_id');
+                $this->addIndex('files', 'user_id');
+            }
+
+            if ($version < self::VERSION) {
+                $this->db->exec("DELETE FROM settings WHERE setting_key = 'db_version'");
+                $this->db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('db_version', '" . self::VERSION . "')");
+            }
+        } catch (\PDOException $e) {
+            error_log("Uploady could not upgrade the database: " . $e->getMessage());
+        } finally {
+            $this->value("SELECT RELEASE_LOCK('uploady_upgrade')");
+        }
+    }
+
+    /**
+     * Add an index if the column has none
+     *
+     * @param string $table
+     *  The name of the table
+     * @param string $column
+     *  The name of the column
+     * @return void
+     */
+    private function addIndex($table, $column): void
+    {
+        $indexes = $this->value(
+            "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE()
+             AND table_name = '{$table}' AND column_name = '{$column}' AND seq_in_index = 1"
+        );
+
+        if ($indexes == 0) {
+            $this->db->exec("ALTER TABLE {$table} ADD INDEX ({$column})");
+        }
+    }
+
+    /**
+     * Get the first value of a query
+     *
+     * @param string $query
+     *  The query
+     * @return mixed
+     */
+    private function value($query): mixed
+    {
+        $this->db->query($query);
+        $row = (array) ($this->db->resultset()[0] ?? []);
+
+        return reset($row);
+    }
+}

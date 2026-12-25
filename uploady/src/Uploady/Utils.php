@@ -734,6 +734,21 @@ class Utils
     }
 
     /**
+     * Get the address that sends an uploaded file
+     *
+     * @param string $file_id
+     *  The file id
+     * @param bool $download
+     *  Save the file instead of showing it
+     * @return string
+     *  Return the address, escaped for HTML
+     */
+    public function fileUrl($file_id, $download = false)
+    {
+        return $this->siteUrl('/file.php?id=' . urlencode($file_id) . ($download ? '&amp;download=1' : ''));
+    }
+
+    /**
      * Safely delete an uploaded file from a user's upload folder
      *
      * Guards against path traversal by stripping directory components from the

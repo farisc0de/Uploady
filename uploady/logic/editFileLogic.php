@@ -14,7 +14,7 @@ if (!$file || $file->user_id !== $_SESSION['user_id']) {
 $file_data = json_decode($file->file_data, true);
 $file_settings = json_decode($file->file_settings, true);
 
-$picture = $file_data['directlink'];
+$picture = $utils->fileUrl($file->file_id);
 
 $filters = [
     "Brightness",

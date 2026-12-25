@@ -8,6 +8,18 @@ include_once APP_PATH . 'logic/downloadLogic.php';
 <div class="container py-5">
   <div class="row justify-content-center">
     <div class="col-lg-10 col-md-12">
+      <?php if (!$file) : ?>
+        <div class="card shadow-sm border-0 rounded-3">
+          <div class="card-body p-5 text-center">
+            <i class="fas fa-unlink fa-4x text-muted mb-4"></i>
+            <h4><?= $lang["general"]['file_not_available'] ?></h4>
+            <p class="text-muted mb-4"><?= $lang["general"]['file_not_available_msg'] ?></p>
+            <a href="<?= $utils->siteUrl('/index.php') ?>" class="btn btn-primary">
+              <i class="fas fa-home me-2"></i><?= $lang["general"]['back_to_home'] ?>
+            </a>
+          </div>
+        </div>
+      <?php else : ?>
       <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
         <div class="card-header py-3">
           <h5 class="mb-0"><?= $lang["general"]['download_file_title'] ?></h5>
@@ -21,9 +33,9 @@ include_once APP_PATH . 'logic/downloadLogic.php';
             $file_extension = pathinfo($file_data->filename, PATHINFO_EXTENSION);
             $image_extensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
-            if (in_array(strtolower($file_extension), $image_extensions)) {
+            if ($has_preview && in_array(strtolower($file_extension), $image_extensions)) {
               // Show image preview for image files
-                echo '<div class="file-preview mb-3"><img src="' . htmlspecialchars($file_data->directlink, ENT_QUOTES, 'UTF-8') . '" class="img-fluid rounded" style="max-height: 200px;" alt="' . htmlspecialchars($file_data->filename, ENT_QUOTES, 'UTF-8') . '"></div>';
+                echo '<div class="file-preview mb-3"><img src="' . $utils->fileUrl($file->file_id) . '" class="img-fluid rounded" style="max-height: 200px;" alt="' . htmlspecialchars($file_data->filename, ENT_QUOTES, 'UTF-8') . '"></div>';
             } else {
               // Show file type icon for non-image files
                 echo '<div class="file-icon mb-3"><i class="fas fa-file fa-4x"></i></div>';
@@ -114,7 +126,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
 
             <!-- Action Buttons -->
             <div class="d-flex flex-wrap gap-2 mt-4">
-              <a href="<?= htmlspecialchars($file_data->directlink, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-primary" download>
+              <a href="<?= $utils->fileUrl($file->file_id, true) ?>" class="btn btn-primary">
                 <i class="fas fa-download me-2"></i><?= $lang["general"]['download_button'] ?>
               </a>
               <a href="reportabuse.php?file_id=<?= $file_data->file_id ?>" class="btn btn-outline-danger">
@@ -135,6 +147,7 @@ include_once APP_PATH . 'logic/downloadLogic.php';
             </div>
           </div>
         </div>
+      <?php endif; ?>
       <?php endif; ?>
     </div>
   </div>

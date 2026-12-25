@@ -79,6 +79,8 @@
     "resend_activation_success": "If this address belongs to an account that is not activated yet, we have sent a new activation link. Please also check your spam folder.",
     "too_many_requests": "Too many requests. Please try again in an hour.",
     "already_reported": "This file has already been reported. The site administrator has been informed.",
+    "file_not_available": "This file is not available",
+    "file_not_available_msg": "It was deleted, its time is over, or its download limit is reached.",
     "user_already_exist": "User already exists",
     "activation_email_subject": "Activate your account",
     "reset_password_title": "Reset Password",

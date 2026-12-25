@@ -29,7 +29,7 @@ Free and open source under the MIT license.
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
 - **Customization** - Custom CSS/JS, logo, favicon, AdSense, and Google Analytics
-- **File Management** - Auto-delete after X days or X downloads
+- **File Management** - Files expire after X days or X downloads, also when someone uses the direct link. Downloads can be resumed
 - **Pages System** - Create and manage custom pages
 - **Report Abuse** - Visitors can report files to the site owner by email, with spam protection
 - **Maintenance Mode** - Close the site for visitors while you work on it
@@ -86,7 +86,7 @@ uploady/
 
 - PHP 8.2 or higher
 - MySQL 5.7 or higher
-- Apache with `mod_rewrite` and `mod_headers`, or [Nginx with extra rules](#nginx)
+- Apache with `mod_rewrite` and `mod_headers`, and `AllowOverride All`, or [Nginx with extra rules](#nginx)
 - Required PHP extensions: `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `iconv`, `json`, `mbstring`
 - Optional: the `openssl` PHP extension for encrypted SMTP
 - Optional: ClamAV for virus scanning
@@ -123,18 +123,18 @@ chmod 664 config/config.php config/environment.php
 
 ### Nginx
 
-Nginx does not read the `.htaccess` files of Uploady. Without these rules, an uploaded SVG file can run scripts on your website:
+Nginx does not read the `.htaccess` files of Uploady. Without these rules, direct links ignore the expiry date and the download limit of a file, and an uploaded SVG file can run scripts on your website:
 
 ```nginx
-# Uploaded files must not run scripts on your website
-location ^~ /uploads/ {
+# Your logo and custom code
+location ^~ /uploads/settings/ {
     add_header X-Content-Type-Options "nosniff" always;
-    add_header Content-Security-Policy "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox" always;
+    add_header Content-Security-Policy "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox" always;
+}
 
-    # Browsers can't open PDF files with a sandbox policy
-    location ~* \.pdf$ {
-        add_header X-Content-Type-Options "nosniff" always;
-    }
+# Uploady checks and sends the uploaded files
+location ^~ /uploads/ {
+    rewrite ^ /file.php last;
 }
 
 # Logs can contain email addresses and server details
@@ -147,7 +147,7 @@ location /api/ {
 }
 ```
 
-Put them before the `location` of your PHP files. If you changed the upload folder, use its name instead of `uploads`.
+Put them before the `location` of your PHP files. If you changed the upload folder, use its name instead of `uploads`, here and in the `.htaccess` file for Apache.
 
 ### Docker Deployment
 

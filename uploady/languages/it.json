@@ -74,6 +74,8 @@
     "resend_activation_success": "Se questo indirizzo appartiene a un account non ancora attivato, abbiamo inviato un nuovo link di attivazione. Controlli anche la cartella dello spam.",
     "too_many_requests": "Troppe richieste. Riprovare tra un'ora.",
     "already_reported": "Questo file è già stato segnalato. L'amministratore del sito è stato informato.",
+    "file_not_available": "Questo file non è disponibile",
+    "file_not_available_msg": "È stato eliminato, è scaduto o ha raggiunto il limite di download.",
     "user_already_exist": "User già presente",
     "activation_email_subject": "Attivazione account",
     "reset_password_title": "Reimposta Password",
