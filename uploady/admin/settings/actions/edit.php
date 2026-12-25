@@ -7,6 +7,19 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $settings_folder = APP_PATH . UPLOAD_FOLDER . '/settings';
     $upload = new \Farisc0de\PhpFileUploading\Upload(new \Farisc0de\PhpFileUploading\Utility());
 
+    // Only switches are recorded with their value, because other settings can be secret
+    $log_changes = function () use ($db, $st, $settings, $data) {
+        $new_settings = $settings->getSettings();
+        $hidden = array_filter(array_keys($new_settings), fn($key) => !str_ends_with($key, '_status') && !in_array($key, [
+            'public_upload', 'disable_signup', 'virus_scanner', 'maintenance_mode', 'log_days'
+        ], true));
+        $changes = Uploady\ActivityLog::compare($st, $new_settings, $hidden);
+
+        if ($changes) {
+            (new Uploady\ActivityLog($db))->add('settings_updated', $data, '', $changes);
+        }
+    };
+
     if ($auth->checkToken($_POST['csrf'], $_SESSION['csrf']) == false) {
         $status = "csrf";
     } else {
@@ -18,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 ]
             );
             $status = "settings_updated";
+            $log_changes();
             $utils->redirect("view.php?msg=" . $utils->sanitize($status));
         }
 
@@ -28,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 ]
             );
             $status = "settings_updated";
+            $log_changes();
             $utils->redirect("view.php?msg=" . $utils->sanitize($status));
         }
 
@@ -136,11 +151,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $sanitizable = $utils->esc($sanitizable) ?: [];
 
         if (isset($_POST['owner_email']) && !filter_var($_POST['owner_email'], FILTER_VALIDATE_EMAIL)) {
+            $log_changes();
             $utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=invalid_email'));
         }
 
         foreach ($sanitizable + $verbatim as $value) {
             if (mb_strlen((string) $value) > 225) {
+                $log_changes();
                 $utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=too_long'));
             }
         }
@@ -152,6 +169,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         if (!empty($verbatim)) {
             $settings->updateSettings($verbatim);
         }
+
+        $log_changes();
 
         $status = "settings_updated";
     }

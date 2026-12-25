@@ -34,6 +34,7 @@ Free and open source under the MIT license.
 - **File Management** - Files expire after X days or X downloads, also when someone uses the direct link. Downloads can be resumed
 - **Pages System** - Create and manage custom pages
 - **Report Abuse** - Visitors can report files, with spam protection. Admins get an email and can block or delete the file, or dismiss the report
+- **Activity Log** - See who logged in, changed settings, or blocked and deleted files, and from which IP address
 - **Maintenance Mode** - Close the site for visitors while you work on it
 - **Social Sharing** - Share uploaded files on social media
 - **API Access** - RESTful API with API key authentication

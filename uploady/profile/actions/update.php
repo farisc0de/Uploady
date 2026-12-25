@@ -25,6 +25,12 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 $msg_code = $account_error;
             } elseif ($user->update($id, $user_array)) {
                 $_SESSION['username'] = $user_array['username'];
+                $changes = Uploady\ActivityLog::compare((array) $data, $user_array, ['password']);
+
+                if ($changes) {
+                    (new Uploady\ActivityLog($db))->add('account_updated', $data, '', $changes);
+                }
+
                 $msg_code = "profile_updated";
             } else {
                 $msg_code = "error";

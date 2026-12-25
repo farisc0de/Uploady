@@ -23,6 +23,7 @@ $navigation = [
     ['nav_system', [
         ['admin/settings/view.php', 'gear', 'settings'],
         ['admin/custom/view.php', 'code-slash', 'custom_code'],
+        ['admin/activity/view.php', 'clock-history', 'activity'],
     ]],
 ];
 

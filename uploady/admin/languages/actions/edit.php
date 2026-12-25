@@ -37,6 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $saved = $localization->updateLanguage($group, $texts, $code);
     }
 
+    if ($saved) {
+        (new Uploady\ActivityLog($db))->add('language_updated', $data, $code);
+    }
+
     $utils->redirect($utils->siteUrl(
         '/admin/languages/edit.php?lang=' . urlencode($code) . $selected_group . '&msg=' . ($saved ? 'language_updated' : 'error')
     ));

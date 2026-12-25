@@ -19,6 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
 
         $role->deleteRole($r->id);
+        (new Uploady\ActivityLog($db))->add('role_deleted', $data, $r->title);
     }
 
     $utils->redirect($utils->siteUrl('/admin/roles/view.php?msg=role_deleted'));

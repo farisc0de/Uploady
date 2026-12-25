@@ -12,6 +12,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $utils->sanitize($_POST['role_name']),
             $utils->sanitize($_POST['size_limit'])
         ) ? 'role_created' : 'error';
+
+        if ($msg === 'role_created') {
+            (new Uploady\ActivityLog($db))->add('role_created', $data, $utils->sanitize($_POST['role_name']), [['size_limit', $utils->sanitize($_POST['size_limit'])]]);
+        }
     }
 
     $utils->redirect($utils->siteUrl("/admin/roles/view.php?msg={$msg}"));

@@ -46,6 +46,20 @@ final class TwoFactorTest extends TestCase
         return sprintf('%06d', $number % 1_000_000);
     }
 
+    public function testLoginIsRecordedAfterTheCode(): void
+    {
+        $actions = fn() => array_column($this->app->query('SELECT action FROM activity_log ORDER BY id'), 'action');
+        $this->guest()->get('login.php');
+        $this->app->query('DELETE FROM activity_log');
+
+        $bob = $this->halfLoggedIn('bob');
+        self::assertSame([], $actions(), 'The login is not complete');
+
+        $bob->post('auth.php', ['otp_code' => '000']);
+        $bob->post('auth.php', ['otp_code' => $this->code()]);
+        self::assertSame(['login_code_failed', 'login_success'], $actions());
+    }
+
     #[DataProvider('protectedPages')]
     public function testPagesNeedTheCode(string $page): void
     {

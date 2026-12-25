@@ -1112,3 +1112,16 @@ a.cell-title:hover {
     order: 1 !important;
   }
 }
+
+/* ---- Activity log ---- */
+
+.log-subject {
+  margin-inline-start: 0.25rem;
+}
+
+.log-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  color: var(--bs-secondary-color);
+}

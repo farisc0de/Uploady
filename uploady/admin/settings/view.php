@@ -78,6 +78,10 @@ include_once '../components/layout-header.php';
                     <div class="alert alert-danger" role="alert"><?= $text['notice_scanner'] ?></div>
                 <?php endif; ?>
                 <?= Form::switch('maintenance_mode', $text['maintenance_mode'], $st['maintenance_mode'] ?? 0, $text['maintenance_mode_help']) ?>
+                <?= Form::select('log_days', $text['log_days'], array_combine(Uploady\ActivityLog::DAYS, array_map(
+                    fn($days) => $days ? str_replace('{days}', $days, $text['days']) : $text['forever'],
+                    Uploady\ActivityLog::DAYS
+                )), $st['log_days'] ?? 365, [], $text['log_days_help']) ?>
             </div>
         </section>
 

@@ -200,6 +200,38 @@ class Reports
     }
 
     /**
+     * Get a report
+     *
+     * @param int $id
+     *  The id of the report
+     * @return object|null
+     */
+    public function get(int $id): ?object
+    {
+        $this->db->prepare("SELECT * FROM reports WHERE id = :id");
+        $this->db->bind(":id", $id, \PDO::PARAM_INT);
+        $this->db->execute();
+
+        return $this->db->single() ?: null;
+    }
+
+    /**
+     * Get the latest open report of a file
+     *
+     * @param string $file_id
+     *  The id of the file
+     * @return object|null
+     */
+    public function getOpenByFile($file_id): ?object
+    {
+        $this->db->prepare("SELECT * FROM reports WHERE file_id = :file_id AND closed_at IS NULL ORDER BY id DESC LIMIT 1");
+        $this->db->bind(":file_id", $file_id, \PDO::PARAM_STR);
+        $this->db->execute();
+
+        return $this->db->single() ?: null;
+    }
+
+    /**
      * Open a dismissed report again
      *
      * @param int $id

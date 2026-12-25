@@ -9,6 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $handler = new Uploady\Handler\UploadHandler($db);
     $blocked_files = new Uploady\BlockedFiles($db, $utils);
+    $log = new Uploady\ActivityLog($db);
 
     // A button of a row only changes this row, even if other ones are selected
     $unblock = is_string($_POST['unblock'] ?? null);
@@ -21,8 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
         if ($file && $unblock) {
             $blocked_files->unblock($file);
+            $log->addForFile('file_unblocked', $data, $file);
         } elseif ($file) {
             $blocked_files->block($file);
+            $log->addForFile('file_blocked', $data, $file);
         }
     }
 

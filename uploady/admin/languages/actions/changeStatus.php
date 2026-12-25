@@ -17,8 +17,14 @@ if (!$loclizer->getLanguageByCode($lang) || ($lang == 'en' && $_GET['status'] !=
 
 if ($_GET['status'] == "active") {
     $msg = $loclizer->activateLanguage($lang) ? "language_enabled" : "error";
+
+    if ($msg === "language_enabled") {
+        (new Uploady\ActivityLog($db))->add('language_enabled', $data, $lang);
+    }
+
     $utils->redirect($utils->siteUrl("/admin/languages/view.php?msg={$msg}"));
 } else {
     $loclizer->deactivateLanguage($lang);
+    (new Uploady\ActivityLog($db))->add('language_disabled', $data, $lang);
     $utils->redirect($utils->siteUrl("/admin/languages/view.php?msg=language_disabled"));
 }

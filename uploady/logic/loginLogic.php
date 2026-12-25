@@ -3,6 +3,7 @@
 $user = new Uploady\User($db, $utils);
 $auth = new Uploady\Auth($db, $utils, $user);
 $recaptcha = new Uploady\Recaptcha($settings, 'login_form');
+$log = new Uploady\ActivityLog($db);
 /** Check if user is already log in */
 
 if (isset($_SESSION['loggedin'])) {
@@ -46,13 +47,16 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 $utils->redirect($utils->siteUrl("/auth.php"));
             } else {
                 $_SESSION['OTP'] = true;
+                $log->add('login_success', $account);
                 $utils->redirect($utils->siteUrl("/index.php"));
             }
         }
     } elseif ($loginstatus == 401) {
         $error = $lang["general"]["incorrect_creds"];
+        $log->addFailedLogin('login_failed', $user->getByUsername($username));
     } elseif ($loginstatus == 403) {
         $error = $lang["general"]['account_locked'];
+        $log->addFailedLogin('login_locked', $user->getByUsername($username));
     } elseif ($loginstatus == 405) {
         $error = $lang["general"]['account_not_activated'];
         $can_resend_activation = true;

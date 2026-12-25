@@ -15,6 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         if (!$page->delete($slug)) {
             $utils->redirect(SITE_URL . "/admin/pages/view.php?msg=forbidden");
         }
+
+        (new Uploady\ActivityLog($db))->add('page_deleted', $data, $slug);
     }
 
     $utils->redirect(SITE_URL . "/admin/pages/view.php?msg=page_deleted");

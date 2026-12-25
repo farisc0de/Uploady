@@ -20,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $id = $page->add($slug);
     $page->setInMenu($id, !empty($_POST['in_menu']));
+    (new Uploady\ActivityLog($db))->add('page_created', $data, $slug);
 
     // The content can also be added later
     if (is_string($_POST['title'] ?? null) && trim($_POST['title']) !== '' && ctype_digit($_POST['lang_id'] ?? '')) {

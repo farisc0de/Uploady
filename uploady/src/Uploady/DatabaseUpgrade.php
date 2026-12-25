@@ -16,7 +16,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 5;
+    private const VERSION = 6;
 
     /**
      * Database upgrade class constructor
@@ -93,6 +93,25 @@ class DatabaseUpgrade
                     INDEX (file_id),
                     INDEX (closed_at)
                 ) DEFAULT CHARSET=utf8mb4");
+            }
+
+            if ($version < 6) {
+                $this->db->exec("CREATE TABLE IF NOT EXISTS activity_log (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    action VARCHAR(50) NOT NULL,
+                    user_id INT NULL,
+                    username VARCHAR(255) NOT NULL,
+                    subject VARCHAR(255) NOT NULL,
+                    changes TEXT NULL,
+                    ip_address VARCHAR(100) NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    INDEX (user_id),
+                    INDEX (action),
+                    INDEX (created_at)
+                ) DEFAULT CHARSET=utf8mb4");
+
+                $this->db->exec("DELETE FROM settings WHERE setting_key = 'log_days'");
+                $this->db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('log_days', '365')");
             }
 
             if ($version < self::VERSION) {

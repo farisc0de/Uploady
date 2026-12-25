@@ -10,8 +10,10 @@ $is_own = $user_data->id == $data->id;
 $page_title = $utils->html($user_data->username);
 $page_text = '<span class="tag ' . $color . '">' . $lang['admin']["status_{$status}"] . '</span>';
 $page_parent = ['/admin/users/view.php', $lang['admin']['users']];
-$page_actions = '<a class="btn btn-default" href="' . $utils->siteUrl("/admin/files/view.php?user={$user_data->id}") . '">'
-    . '<i class="bi bi-folder2 me-2" aria-hidden="true"></i>' . $lang['admin']['show_files'] . '</a>';
+$page_actions = '<div class="d-flex flex-wrap gap-2"><a class="btn btn-default" href="' . $utils->siteUrl("/admin/files/view.php?user={$user_data->id}") . '">'
+    . '<i class="bi bi-folder2 me-2" aria-hidden="true"></i>' . $lang['admin']['show_files'] . '</a>'
+    . '<a class="btn btn-default" href="' . $utils->siteUrl("/admin/activity/view.php?user={$user_data->id}") . '">'
+    . '<i class="bi bi-clock-history me-2" aria-hidden="true"></i>' . $lang['admin']['show_activity'] . '</a></div>';
 
 include_once '../components/layout-header.php';
 include_once APP_PATH . 'components/table-tools.php';
