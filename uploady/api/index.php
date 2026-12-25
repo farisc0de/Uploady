@@ -38,7 +38,8 @@ $api = new Uploady\API(
     $dataCollection,
     $browser,
     $handler,
-    Uploady\VirusScanner::fromSettings($st)
+    Uploady\VirusScanner::fromSettings($st),
+    new Uploady\BlockedFiles($db, $utils)
 );
 
 $auth_needed_routes = ["upload"];

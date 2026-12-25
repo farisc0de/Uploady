@@ -33,7 +33,7 @@ $page_url = fn($changes) => '?' . $utils->html(http_build_query(
 $message_code = is_string($_GET['msg'] ?? null) ? $_GET['msg'] : '';
 $section = basename(dirname($current_script));
 $message = $lang['admin']["msg_{$message_code}_{$section}"] ?? $lang['admin']["msg_{$message_code}"] ?? null;
-$is_success = preg_match('/_(created|published|updated|deleted|added|enabled|disabled)$/', $message_code) === 1;
+$is_success = preg_match('/_(created|published|blocked|unblocked|updated|deleted|added|enabled|disabled)$/', $message_code) === 1;
 ?>
 <!DOCTYPE html>
 <html dir="<?= $direction ?>" lang="<?= $localization->getLanguage() ?>" data-bs-theme="<?= $theme ?>">

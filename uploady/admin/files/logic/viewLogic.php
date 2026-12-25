@@ -10,6 +10,7 @@ $filters = [
     'search' => $text('search'),
     'type' => $text('type'),
     'user_id' => $owner->user_id ?? '',
+    'status' => $text('status'),
     'sort' => $text('sort') ?: 'uploaded',
     // The latest files are first if nothing is selected
     'order' => ($text('order') ?: ($text('sort') === '' ? 'desc' : 'asc')) === 'desc' ? 'desc' : 'asc',
@@ -18,4 +19,4 @@ $filters = [
 $total = $upload->countFiltered($filters);
 $page_number = min(max(1, (int) $text('page')), max(1, (int) ceil($total / $per_page)));
 $files = $upload->getFiltered($filters, $per_page, ($page_number - 1) * $per_page);
-$has_filters = $filters['search'] !== '' || $filters['type'] !== '' || $owner;
+$has_filters = $filters['search'] !== '' || $filters['type'] !== '' || $filters['status'] !== '' || $owner;

@@ -45,6 +45,17 @@ if (!$path) {
 }
 
 $can_manage = $access->canManage($file, $user);
+
+// Blocking a file also stops downloads that have already started
+if ($access->isBlocked($file) && !$can_manage) {
+    $not_found();
+}
+
+if ($access->isLocked($file) && !$can_manage) {
+    // This page asks for the password
+    $utils->redirect($utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id)));
+}
+
 $is_limited = $access->maxDownloads($file) > 0 && !$can_manage;
 $response = new Uploady\FileResponse($path, $data->filename);
 $range = $response->range();

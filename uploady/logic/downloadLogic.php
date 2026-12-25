@@ -6,15 +6,40 @@ $access = new Uploady\FileAccess($db, $handler, $utils);
 $file = is_string($_GET['file_id'] ?? null) ? $handler->getFile($_GET['file_id']) : null;
 $can_manage = $file && $access->canManage($file, $user);
 
+// The owner should know why the file is gone
+$is_own_blocked = $file && $access->isBlocked($file) && !$can_manage && $file->user_id === $_SESSION['user_id'];
+
 // The owner can still open the page if the download limit is reached
 if ($file && !$access->isAvailable($file) && !($can_manage && $handler->fileExist($file->file_id))) {
     $file = null;
 }
 
 $page = 'download_file';
-$title = $lang["general"]['file_not_available'];
+$title = $lang["general"][$is_own_blocked ? 'file_blocked' : 'file_not_available'];
+$is_locked = $file && !$can_manage && $access->isLocked($file);
 
-if ($file) {
+if ($is_locked) {
+    // Nothing about the file is shown before the password is entered
+    $title = $lang["general"]['file_locked'];
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
+            $error = $lang["general"]['csrf_error'];
+        } else {
+            $is_open = $access->unlock(
+                $file,
+                is_string($_POST['password'] ?? null) ? $_POST['password'] : '',
+                (new Uploady\DataCollection())->collectIP()
+            );
+
+            if ($is_open) {
+                $utils->redirect($utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id)));
+            }
+
+            $error = $lang["general"][$is_open === null ? 'too_many_passwords' : 'wrong_password'];
+        }
+    }
+} elseif ($file) {
     $file_data = json_decode($file->file_data);
     $title = $file_data->filename;
     $downloads = (int) $file->downloads;

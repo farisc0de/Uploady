@@ -366,32 +366,6 @@ class UploadHandler
     }
 
     /**
-     * Function to know if a file is password protected
-     *
-     * @param string $file_id
-     *  The file id
-     *
-     * @return bool
-     *  Return true if the file is password protected
-     */
-    public function isFilePasswordProtected($file_id)
-    {
-        $this->db->prepare("SELECT file_settings FROM files WHERE file_id = :file_id");
-
-        $this->db->bind(":file_id", $file_id, \PDO::PARAM_STR);
-
-        if ($this->db->execute()) {
-            $data = json_decode($this->db->single()->file_settings, true);
-
-            if (isset($data['password'])) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
      * Returns an array with the pre-defined countries names and codes
      *
      * @return array
@@ -694,7 +668,7 @@ class UploadHandler
      * Count the files that match the filters
      *
      * @param array $filters
-     *  search, type and user_id
+     *  search, type, user_id and status
      * @return int
      *  Return the number of files
      */
@@ -711,7 +685,7 @@ class UploadHandler
      * @param string $select
      *  The start of the query
      * @param array $filters
-     *  search, type and user_id
+     *  search, type, user_id and status
      * @param string $end
      *  The end of the query
      * @return void
@@ -722,13 +696,21 @@ class UploadHandler
         $values = [];
 
         if ($filters['search'] !== '') {
-            $conditions[] = self::FILENAME . ' LIKE :search';
+            // Reports have the id of a file
+            $conditions[] = '(' . self::FILENAME . ' LIKE :search OR files.file_id = :id)';
+            $values[':id'] = $filters['search'];
             $values[':search'] = '%' . addcslashes($filters['search'], '%_\\') . '%';
         }
 
         if (isset(self::TYPES[$filters['type']])) {
             $conditions[] = self::FILENAME . ' REGEXP :type';
             $values[':type'] = '[.](' . implode('|', self::TYPES[$filters['type']]) . ')$';
+        }
+
+        if (($filters['status'] ?? '') === 'blocked') {
+            $conditions[] = 'files.is_banned = 1';
+        } elseif (($filters['status'] ?? '') === 'protected') {
+            $conditions[] = "files.file_settings LIKE '%\"password\":%'";
         }
 
         if ($filters['user_id'] !== '') {

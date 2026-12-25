@@ -26,6 +26,7 @@ class API
      * @param \Wolfcast\BrowserDetection $browser
      * @param \Uploady\Handler\UploadHandler $handler
      * @param \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner
+     * @param \Uploady\BlockedFiles $blockedFiles
      */
     public function __construct(
         private Upload $gateway,
@@ -35,7 +36,8 @@ class API
         private \Uploady\DataCollection $dataCollection,
         private \Wolfcast\BrowserDetection $browser,
         private \Uploady\Handler\UploadHandler $handler,
-        private \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner
+        private \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner,
+        private \Uploady\BlockedFiles $blockedFiles
     ) {}
 
     /**
@@ -69,9 +71,16 @@ class API
 
         $file = $this->handler->getFile($id);
 
-        if (!$file) {
+        if (!$file || !empty($file->is_banned)) {
             $this->respondNotFound($id ?? "");
             exit();
+        }
+
+        // The download page shows nothing about it either
+        if (isset(json_decode($file->file_settings, true)['password'])) {
+            http_response_code(403);
+            echo json_encode(["error" => $lang["general"]['file_locked']]);
+            return;
         }
 
         // This route does not need a key, so it only shows what is also on the
@@ -137,6 +146,11 @@ class API
         if (!in_array(mime_content_type($_FILES['file']['tmp_name']), FileTypes::mimeTypes($_FILES['file']['name']), true)) {
             $this->respondBadRequest($lang["general"]['file_mime_type_is_not_allowed']);
             exit();
+        }
+
+        if ($this->blockedFiles->isBlocked($_FILES['file']['tmp_name'])) {
+            $this->respondBadRequest($lang["general"]['file_blocked']);
+            return;
         }
 
         try {

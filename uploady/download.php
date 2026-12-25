@@ -1,17 +1,40 @@
 <?php
 include_once 'session.php';
 include_once APP_PATH . 'logic/downloadLogic.php';
+
+use Uploady\Form;
+
 include_once 'components/header.php';
 ?>
 
 <?php if (!$file) : ?>
     <div class="notice panel">
-        <span class="notice-icon" aria-hidden="true"><i class="bi bi-file-earmark-x"></i></span>
-        <h1><?= $lang['general']['file_not_available'] ?></h1>
-        <p><?= $lang['general']['file_not_available_msg'] ?></p>
+        <span class="notice-icon" aria-hidden="true"><i class="bi bi-<?= $is_own_blocked ? 'slash-circle' : 'file-earmark-x' ?>"></i></span>
+        <h1><?= $title ?></h1>
+        <p><?= $lang['general'][$is_own_blocked ? 'file_blocked_text' : 'file_not_available_msg'] ?></p>
         <a class="btn btn-primary" href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang['general']['back_to_home'] ?></a>
     </div>
+<?php elseif ($is_locked) : ?>
+    <div class="notice panel">
+        <span class="notice-icon" aria-hidden="true"><i class="bi bi-lock"></i></span>
+        <h1><?= $title ?></h1>
+        <p><?= $lang['general']['file_locked_text'] ?></p>
+
+        <?php if (isset($error)) : ?>
+            <?= $utils->alert($error, 'danger', 'x-circle') ?>
+        <?php endif; ?>
+
+        <form class="notice-form" method="post">
+            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+            <?= Form::password('password', $lang['general']['password'], $password_texts, ['required' => true, 'autocomplete' => 'off', 'autofocus' => true]) ?>
+            <button class="btn btn-primary btn-lg w-100" type="submit"><?= $lang['general']['unlock'] ?></button>
+        </form>
+    </div>
 <?php else : ?>
+    <?php if ($access->isBlocked($file)) : ?>
+        <?= $utils->alert($lang['general']['file_blocked'], 'warning', 'slash-circle') ?>
+    <?php endif; ?>
+
     <article class="download panel">
         <div class="download-body">
             <div class="download-view <?= $preview ? "file-preview file-preview-{$preview}" : '' ?>">
@@ -34,7 +57,12 @@ include_once 'components/header.php';
 
             <div class="download-info">
                 <h1><?= $utils->html($file_data->filename) ?></h1>
-                <p class="text-secondary number mb-0"><span dir="ltr"><?= $utils->html($file_data->filesize) ?></span></p>
+                <p class="text-secondary number mb-0">
+                    <span dir="ltr"><?= $utils->html($file_data->filesize) ?></span>
+                    <?php if ($access->hasPassword($file)) : ?>
+                        <span class="tag ms-2"><i class="bi bi-lock" aria-hidden="true"></i><?= $lang['general']['has_password'] ?></span>
+                    <?php endif; ?>
+                </p>
 
                 <div class="d-grid gap-2">
                     <a class="btn btn-primary btn-lg" href="<?= $utils->fileUrl($file->file_id, true) ?>">

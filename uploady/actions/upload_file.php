@@ -37,6 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             throw new \RuntimeException($lang["general"]['file_is_empty']);
         }
 
+        if ((new Uploady\BlockedFiles($db, $utils))->isBlocked($_FILES['file']['tmp_name'])) {
+            throw new \RuntimeException($lang["general"]['file_blocked']);
+        }
+
         $userId = UploadManager::createUserId();
         $fileId = UploadManager::createFileId();
 

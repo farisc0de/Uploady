@@ -211,7 +211,22 @@
     "profile": "Profile",
     "profile_text": "You can log in with your username or your email address.",
     "not_your_file": "You can't change this file",
-    "not_your_file_text": "It does not exist, or someone else uploaded it."
+    "not_your_file_text": "It does not exist, or someone else uploaded it.",
+    "file_password_text": "Visitors have to enter it before they can see or download the file. Send it separately from the link.",
+    "password_length": "The password must have 6 to 72 characters",
+    "set_password": "Set password",
+    "change_password": "Change password",
+    "remove_password": "Remove password",
+    "password_saved": "The file now has a password.",
+    "password_removed": "The password was removed.",
+    "has_password": "Has a password",
+    "file_locked": "This file has a password",
+    "file_locked_text": "Ask the person who sent you the link for the password.",
+    "unlock": "Open file",
+    "wrong_password": "The password is wrong.",
+    "too_many_passwords": "Too many wrong passwords. Please try again later.",
+    "file_blocked": "An administrator blocked this file",
+    "file_blocked_text": "It can no longer be opened, shared or uploaded again."
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -449,6 +464,15 @@
     "yes": "Yes",
     "no": "No",
     "page_language_help": "You can add other languages later",
-    "msg_page_published": "The page was created."
+    "msg_page_published": "The page was created.",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blocked": "Blocked",
+    "blocked_on": "Blocked on",
+    "blocked_content": "Blocked files",
+    "blocked_content_text": "Nobody can upload these files again, even with another name or after they were deleted.",
+    "no_blocked": "No files are blocked.",
+    "msg_file_blocked": "The file was blocked. Copies of it are blocked too.",
+    "msg_file_unblocked": "The file was unblocked."
   }
 }

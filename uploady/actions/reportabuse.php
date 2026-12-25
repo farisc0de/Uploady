@@ -62,7 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             'report_abuse',
             [
                 'reporter' => htmlspecialchars($reporterEmail, ENT_QUOTES, 'UTF-8'),
-                'reported_url' => $fileId,
+                'reported_url' => htmlspecialchars($fileId, ENT_QUOTES, 'UTF-8'),
+                'admin_url' => $utils->siteUrl('/admin/files/view.php?search=' . urlencode($fileId)),
                 'reason' => htmlspecialchars($reason, ENT_QUOTES, 'UTF-8'),
                 'type' => $type
             ]

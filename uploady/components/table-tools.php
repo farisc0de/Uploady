@@ -35,8 +35,8 @@ $check_all = '<th class="cell-check" scope="col">
 </th>';
 
 // The menu of a row. $links: [address, icon, text], $delete_value: value of its checkbox,
-// $button: HTML of a button next to the menu
-$row_menu = function ($title, $links, $delete_value = null, $button = '') use ($utils, $lang) {
+// $button: HTML of a button next to the menu, $item: HTML of another menu item
+$row_menu = function ($title, $links, $delete_value = null, $button = '', $item = '') use ($utils, $lang) {
     $items = '';
 
     foreach ($links as [$url, $icon, $text]) {
@@ -47,6 +47,8 @@ $row_menu = function ($title, $links, $delete_value = null, $button = '') use ($
             $text
         );
     }
+
+    $items .= $item;
 
     if ($delete_value !== null) {
         $items .= sprintf(
@@ -76,9 +78,10 @@ $row_menu = function ($title, $links, $delete_value = null, $button = '') use ($
     );
 };
 
-// Shown above the table when rows are selected
+// Shown above the table when rows are selected. $selection_buttons: HTML of more buttons
 $selection_bar = '<div class="panel-bar justify-content-between" data-selection hidden>
-    <span><strong class="number" data-count>0</strong> ' . $lang['admin']['selected'] . '</span>
+    <span class="me-auto"><strong class="number" data-count>0</strong> ' . $lang['admin']['selected'] . '</span>
+    ' . ($selection_buttons ?? '') . '
     <button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-dialog">
         <i class="bi bi-trash me-2" aria-hidden="true"></i>' . $lang['general']['delete'] . '
     </button>
@@ -104,4 +107,10 @@ $empty = fn($icon, $text) => '<div class="empty"><i class="bi bi-' . $icon . '" 
 
 // Numbers with units and dates have the same order in right-to-left languages
 $ltr = fn($value) => (string) $value === '' ? '' : '<span dir="ltr">' . $utils->html($value) . '</span>';
+// Shows if a file is blocked or has a password
+$file_tags = fn($file) => ($file->is_banned ? '<span class="tag tag-danger ms-1">' . $lang['admin']['blocked'] . '</span>' : '')
+    . (isset(json_decode($file->file_settings, true)['password'])
+        ? '<i class="bi bi-lock ms-2 text-secondary" title="' . $lang['general']['has_password'] . '" aria-hidden="true"></i><span class="visually-hidden">' . $lang['general']['has_password'] . '</span>'
+        : '');
+
 $date = fn($value) => $value ? $ltr(date('Y-m-d H:i', strtotime($value))) : '';

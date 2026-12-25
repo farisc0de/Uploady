@@ -4,6 +4,12 @@ include_once 'logic/viewLogic.php';
 
 $page_title = $lang['admin']['files'];
 $page_text = $lang['admin']['files_text'];
+$page_actions = '<a class="btn btn-default" href="' . $utils->siteUrl('/admin/files/blocked.php') . '">'
+    . '<i class="bi bi-slash-circle me-2" aria-hidden="true"></i>' . $lang['admin']['blocked_content'] . '</a>';
+
+$block_url = $utils->siteUrl('/admin/files/actions/block.php');
+$selection_buttons = '<button class="btn btn-default" type="submit" name="block" value="" formaction="' . $block_url . '">'
+    . '<i class="bi bi-slash-circle me-2" aria-hidden="true"></i>' . $lang['admin']['block'] . '</button>';
 
 include_once '../components/layout-header.php';
 include_once APP_PATH . 'components/table-tools.php';
@@ -30,6 +36,15 @@ include_once APP_PATH . 'components/table-tools.php';
                 <?php foreach (['image', 'video', 'audio', 'document', 'archive'] as $option) : ?>
                     <option value="<?= $option ?>" <?= $filters['type'] === $option ? 'selected' : '' ?>><?= $lang['admin']["type_{$option}"] ?></option>
                 <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div>
+            <label class="visually-hidden" for="status"><?= $lang['admin']['status'] ?></label>
+            <select class="form-select" id="status" name="status" data-auto-submit>
+                <option value=""><?= $lang['admin']['all_statuses'] ?></option>
+                <option value="blocked" <?= $filters['status'] === 'blocked' ? 'selected' : '' ?>><?= $lang['admin']['blocked'] ?></option>
+                <option value="protected" <?= $filters['status'] === 'protected' ? 'selected' : '' ?>><?= $lang['general']['has_password'] ?></option>
             </select>
         </div>
 
@@ -73,7 +88,7 @@ include_once APP_PATH . 'components/table-tools.php';
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $upload->getIcon($file_name) ?>"></i></span>
                                     <div class="text-break">
-                                        <a class="cell-title" href="<?= $file_page ?>" target="_blank"><?= $utils->html($file_name) ?></a>
+                                        <a class="cell-title" href="<?= $file_page ?>" target="_blank"><?= $utils->html($file_name) ?></a><?= $file_tags($file) ?>
                                         <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?></div>
                                     </div>
                                 </div>
@@ -90,7 +105,14 @@ include_once APP_PATH . 'components/table-tools.php';
                             <?= $row_menu($file_name, [
                                 [$file_page, 'box-arrow-up-right', $lang['admin']['open_page']],
                                 [$utils->fileUrl($file->file_id, true), 'download', $lang['general']['download']],
-                            ], $file->file_id) ?>
+                            ], $file->file_id, '', sprintf(
+                                '<li><button class="dropdown-item" type="submit" name="%s" value="%s" formaction="%s"><i class="bi bi-%s" aria-hidden="true"></i>%s</button></li>',
+                                $file->is_banned ? 'unblock' : 'block',
+                                $utils->html($file->file_id),
+                                $block_url,
+                                $file->is_banned ? 'check-circle' : 'slash-circle',
+                                $lang['admin'][$file->is_banned ? 'unblock' : 'block']
+                            )) ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

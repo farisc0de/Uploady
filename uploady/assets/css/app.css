@@ -307,6 +307,11 @@ a.tag:hover {
   background: var(--app-warning-soft);
 }
 
+.tag-danger {
+  color: var(--bs-danger-text-emphasis);
+  background: var(--bs-danger-bg-subtle);
+}
+
 .tag-brand {
   color: var(--bs-link-color);
   background: var(--brand-soft);
@@ -342,6 +347,10 @@ a.tag:hover {
   display: block;
   margin-bottom: 0.75rem;
   font-size: 2rem;
+}
+
+code {
+  color: var(--bs-secondary-color);
 }
 
 /* ---- Panels and tables ---- */

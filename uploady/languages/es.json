@@ -211,7 +211,22 @@
     "profile": "Perfil",
     "profile_text": "Puedes iniciar sesión con tu nombre de usuario o tu correo electrónico.",
     "not_your_file": "No puedes cambiar este archivo",
-    "not_your_file_text": "No existe o lo ha subido otra persona."
+    "not_your_file_text": "No existe o lo ha subido otra persona.",
+    "file_password_text": "Los visitantes deben introducirla antes de poder ver o descargar el archivo. Envíala por separado del enlace.",
+    "password_length": "La contraseña debe tener entre 6 y 72 caracteres",
+    "set_password": "Establecer contraseña",
+    "change_password": "Cambiar contraseña",
+    "remove_password": "Quitar contraseña",
+    "password_saved": "El archivo ahora tiene una contraseña.",
+    "password_removed": "La contraseña ha sido eliminada.",
+    "has_password": "Con contraseña",
+    "file_locked": "Este archivo tiene una contraseña",
+    "file_locked_text": "Pide la contraseña a la persona que te envió el enlace.",
+    "unlock": "Abrir archivo",
+    "wrong_password": "La contraseña es incorrecta.",
+    "too_many_passwords": "Demasiadas contraseñas incorrectas. Inténtalo más tarde.",
+    "file_blocked": "Un administrador ha bloqueado este archivo",
+    "file_blocked_text": "Ya no se puede abrir, compartir ni volver a subir."
   },
   "features": {
     "expiry": "Archivos que se eliminan solos",
@@ -449,6 +464,15 @@
     "yes": "Sí",
     "no": "No",
     "page_language_help": "Puedes añadir otros idiomas más tarde",
-    "msg_page_published": "La página ha sido creada."
+    "msg_page_published": "La página ha sido creada.",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "blocked": "Bloqueado",
+    "blocked_on": "Bloqueado el",
+    "blocked_content": "Archivos bloqueados",
+    "blocked_content_text": "Nadie puede volver a subir estos archivos, ni con otro nombre ni después de eliminarlos.",
+    "no_blocked": "No hay archivos bloqueados.",
+    "msg_file_blocked": "El archivo ha sido bloqueado, también sus copias.",
+    "msg_file_unblocked": "El archivo ha sido desbloqueado."
   }
 }

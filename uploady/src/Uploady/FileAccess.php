@@ -19,6 +19,16 @@ class FileAccess
     private const RESUME_TIME = 24 * 3600;
 
     /**
+     * Wrong passwords that a visitor can enter in 15 minutes
+     */
+    private const VISITOR_ATTEMPTS = 10;
+
+    /**
+     * Wrong passwords for a file in an hour. Attackers can use many addresses
+     */
+    private const FILE_ATTEMPTS = 100;
+
+    /**
      * File access class constructor
      *
      * @param \Uploady\Database $db
@@ -75,7 +85,8 @@ class FileAccess
      * @param object $file
      *  The row of the file
      * @return bool
-     *  Return false if the file is expired or if its download limit is reached
+     *  Return false if the file is blocked or expired, or if its download limit is
+     *  reached
      */
     public function isAvailable($file): bool
     {
@@ -95,7 +106,7 @@ class FileAccess
 
         $max = $this->maxDownloads($file);
 
-        return $max === 0 || $file->downloads < $max;
+        return !$this->isBlocked($file) && ($max === 0 || $file->downloads < $max);
     }
 
     /**
@@ -193,6 +204,8 @@ class FileAccess
     /**
      * Check if the visitor uploaded the file or is an admin
      *
+     * A blocked file can only be opened by admins.
+     *
      * @param object $file
      *  The row of the file
      * @param \Uploady\User $user
@@ -202,12 +215,100 @@ class FileAccess
     public function canManage($file, $user): bool
     {
         if (!isset($_SESSION['loggedin'])) {
-            return ($_SESSION['user_id'] ?? null) === $file->user_id;
+            return !$this->isBlocked($file) && ($_SESSION['user_id'] ?? null) === $file->user_id;
         }
 
         // The account is not known before the 2FA code is entered
         $account = empty($_SESSION['OTP']) ? null : $user->getSessionAccount();
 
-        return $account && ($account->user_id === $file->user_id || $account->role == 3);
+        return $account && ($account->role == 3 || (!$this->isBlocked($file) && $account->user_id === $file->user_id));
+    }
+
+    /**
+     * Check if an admin blocked the file
+     *
+     * @param object $file
+     *  The row of the file
+     * @return bool
+     */
+    public function isBlocked($file): bool
+    {
+        return !empty($file->is_banned);
+    }
+
+    /**
+     * Get the hash of the password of a file
+     *
+     * @param object $file
+     *  The row of the file
+     * @return string|null
+     *  Return null if the file has no password
+     */
+    private function getPassword($file): ?string
+    {
+        return json_decode($file->file_settings, true)['password'] ?? null;
+    }
+
+    /**
+     * Check if a file has a password
+     *
+     * @param object $file
+     *  The row of the file
+     * @return bool
+     */
+    public function hasPassword($file): bool
+    {
+        return $this->getPassword($file) !== null;
+    }
+
+    /**
+     * Check if this visitor has to enter the password of a file
+     *
+     * @param object $file
+     *  The row of the file
+     * @return bool
+     */
+    public function isLocked($file): bool
+    {
+        $password = $this->getPassword($file);
+
+        // A new password locks the file again for everyone
+        return $password !== null
+            && !hash_equals(hash("sha256", $password), $_SESSION['unlocked'][$file->file_id] ?? '');
+    }
+
+    /**
+     * Open a file with its password
+     *
+     * @param object $file
+     *  The row of the file
+     * @param string $password
+     *  The password that was entered
+     * @param string $visitor
+     *  The IP address of the visitor
+     * @return bool|null
+     *  Return null if there were too many wrong passwords
+     */
+    public function unlock($file, $password, $visitor): ?bool
+    {
+        $limiter = new RateLimiter($this->db);
+
+        if (
+            $limiter->isReached('password_visitor', "{$visitor}|{$file->file_id}", self::VISITOR_ATTEMPTS) ||
+            $limiter->isReached('password_file', $file->file_id, self::FILE_ATTEMPTS)
+        ) {
+            return null;
+        }
+
+        if (!password_verify($password, (string) $this->getPassword($file))) {
+            $limiter->allow('password_visitor', "{$visitor}|{$file->file_id}", self::VISITOR_ATTEMPTS, 900);
+            $limiter->allow('password_file', $file->file_id, self::FILE_ATTEMPTS);
+
+            return false;
+        }
+
+        $_SESSION['unlocked'][$file->file_id] = hash("sha256", $this->getPassword($file));
+
+        return true;
     }
 }

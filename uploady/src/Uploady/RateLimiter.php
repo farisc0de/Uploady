@@ -77,6 +77,33 @@ class RateLimiter
     }
 
     /**
+     * Check if there were too many attempts without counting a new one
+     *
+     * @param string $action
+     *  The name of the limit
+     * @param string $key
+     *  Who or what is limited
+     * @param int $max
+     *  The number of allowed attempts
+     * @return bool
+     *  Return true if no attempt is left
+     */
+    public function isReached($action, $key, $max): bool
+    {
+        try {
+            $this->db->prepare("SELECT hits FROM rate_limits WHERE id = :id AND expires_at > :now");
+            $this->db->bind(":id", hash("sha256", "{$action}|{$key}"), \PDO::PARAM_STR);
+            $this->db->bind(":now", time(), \PDO::PARAM_INT);
+            $this->db->execute();
+
+            return ($this->db->single()->hits ?? 0) >= $max;
+        } catch (\PDOException) {
+            // The table does not exist before the first attempt
+            return false;
+        }
+    }
+
+    /**
      * Count an attempt
      *
      * This is a single query, so parallel requests are all counted.

@@ -80,7 +80,7 @@ include_once APP_PATH . 'components/table-tools.php';
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $upload->getIcon($file_name) ?>"></i></span>
                                     <div class="text-break">
-                                        <a class="cell-title" href="<?= $file_page ?>"><?= $utils->html($file_name) ?></a>
+                                        <a class="cell-title" href="<?= $file_page ?>"><?= $utils->html($file_name) ?></a><?= $file_tags($file) ?>
                                         <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?></div>
                                     </div>
                                 </div>

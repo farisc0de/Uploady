@@ -6,16 +6,18 @@ $handler = new UploadHandler($db);
 
 $file = $handler->getFile($_GET['file_id'] ?? '');
 
-if (!$file || $file->user_id !== $_SESSION['user_id']) {
+if (!$file || $file->user_id !== $_SESSION['user_id'] || $file->is_banned) {
+    $is_own_blocked = $file && $file->user_id === $_SESSION['user_id'];
+
     http_response_code(403);
-    $title = $lang["general"]['not_your_file'];
+    $title = $lang["general"][$is_own_blocked ? 'file_blocked' : 'not_your_file'];
 
     include_once APP_PATH . 'components/header.php';
     ?>
     <div class="notice panel">
         <span class="notice-icon" aria-hidden="true"><i class="bi bi-lock"></i></span>
         <h1><?= $title ?></h1>
-        <p><?= $lang["general"]['not_your_file_text'] ?></p>
+        <p><?= $lang["general"][$is_own_blocked ? 'file_blocked_text' : 'not_your_file_text'] ?></p>
         <a class="btn btn-primary" href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang["general"]['back_to_home'] ?></a>
     </div>
     <?php

@@ -16,7 +16,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 3;
+    private const VERSION = 4;
 
     /**
      * Database upgrade class constructor
@@ -64,6 +64,18 @@ class DatabaseUpgrade
                 $this->db->exec("ALTER TABLE pages ADD in_menu TINYINT(1) NOT NULL DEFAULT 0");
                 // Terms, privacy and about were always in the footer
                 $this->db->exec("UPDATE pages SET in_menu = 1 WHERE deletable = 0");
+            }
+
+            if ($version < 4) {
+                if (!$this->hasColumn('files', 'is_banned')) {
+                    $this->db->exec("ALTER TABLE files ADD is_banned TINYINT(1) NOT NULL DEFAULT 0");
+                }
+
+                $this->db->exec("CREATE TABLE IF NOT EXISTS blocked_files (
+                    hash CHAR(64) PRIMARY KEY,
+                    filename VARCHAR(255) NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                ) DEFAULT CHARSET=utf8mb4");
             }
 
             if ($version < self::VERSION) {

@@ -6,6 +6,7 @@ use Uploady\Form;
 
 $is_image = in_array($file_data['filetype'] ?? '', $image_mime);
 $page_scripts = $is_image ? ['vendor/camansjs/dist/caman.full.min.js', 'js/editor.js'] : [];
+$has_password = (new Uploady\FileAccess($db, $handler, $utils))->hasPassword($file);
 $file_page = $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id));
 
 $band = [
@@ -19,8 +20,10 @@ include_once 'components/header.php';
 ?>
 
 <div class="sections">
-    <?php if (isset($_GET['success'])) : ?>
-        <?= $utils->alert($lang['general']['file_settings_saved'], 'success', 'check-circle') ?>
+    <?php if (in_array($_GET['msg'] ?? '', ['file_settings_saved', 'password_saved', 'password_removed'], true)) : ?>
+        <?= $utils->alert($lang['general'][$_GET['msg']], 'success', 'check-circle') ?>
+    <?php elseif (($_GET['msg'] ?? '') === 'password_length') : ?>
+        <?= $utils->alert($lang['general']['password_length'], 'danger', 'x-circle') ?>
     <?php endif; ?>
 
     <section class="section">
@@ -53,6 +56,27 @@ include_once 'components/header.php';
             </div>
             <div class="panel-foot">
                 <button class="btn btn-primary" type="submit"><?= $lang['admin']['save'] ?></button>
+            </div>
+        </form>
+    </section>
+
+    <section class="section">
+        <div class="section-text">
+            <h2><?= $lang['general']['password'] ?></h2>
+            <p><?= $lang['general']['file_password_text'] ?></p>
+        </div>
+        <form class="panel" method="post" action="<?= $utils->siteUrl('/actions/update_file.php?action=password') ?>">
+            <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+            <input type="hidden" name="file_id" value="<?= $utils->html($file->file_id) ?>">
+
+            <div class="panel-body">
+                <?= Form::password('password', $lang['general'][$has_password ? 'new_password' : 'password'], $password_texts, ['required' => true, 'minlength' => 6, 'maxlength' => 72, 'autocomplete' => 'new-password'], $has_password ? '<span class="tag tag-success"><i class="bi bi-lock" aria-hidden="true"></i>' . $lang['general']['has_password'] . '</span>' : '', $lang['general']['password_length']) ?>
+            </div>
+            <div class="panel-foot">
+                <button class="btn btn-primary order-last" type="submit"><?= $lang['general'][$has_password ? 'change_password' : 'set_password'] ?></button>
+                <?php if ($has_password) : ?>
+                    <button class="btn btn-default" type="submit" name="remove" value="1" formnovalidate><?= $lang['general']['remove_password'] ?></button>
+                <?php endif; ?>
             </div>
         </form>
     </section>

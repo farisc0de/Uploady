@@ -29,6 +29,8 @@ Free and open source under the MIT license.
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
 - **Customization** - Custom CSS/JS, logo, favicon, AdSense, and Google Analytics
+- **File Passwords** - Visitors have to enter a password before they can see or download a file
+- **Blocked Files** - Admins can block a file, so nobody can open it or upload it again
 - **File Management** - Files expire after X days or X downloads, also when someone uses the direct link. Downloads can be resumed
 - **Pages System** - Create and manage custom pages
 - **Report Abuse** - Visitors can report files to the site owner by email, with spam protection
@@ -123,7 +125,7 @@ chmod 664 config/config.php config/environment.php
 
 ### Nginx
 
-Nginx does not read the `.htaccess` files of Uploady. Without these rules, direct links ignore the expiry date and the download limit of a file, and an uploaded SVG file can run scripts on your website:
+Nginx does not read the `.htaccess` files of Uploady. Without these rules, direct links ignore the password, the expiry date and the download limit of a file and also open blocked files, and an uploaded SVG file can run scripts on your website:
 
 ```nginx
 # Your logo and custom code
@@ -349,7 +351,8 @@ This does not need an API key. The response has the status `200` and the same fi
 | --- | --- |
 | `400` | The API key or the file is missing, or the file is not allowed, too large or infected |
 | `401` | The API key is not valid or the account is not active |
-| `404` | The file does not exist |
+| `403` | The file has a password |
+| `404` | The file does not exist, or an admin blocked it |
 | `405` | The method is not allowed |
 | `503` | The file could not be scanned for viruses |
 

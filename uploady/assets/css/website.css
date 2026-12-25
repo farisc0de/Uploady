@@ -787,6 +787,18 @@
   color: var(--bs-secondary-color);
 }
 
+.notice-form {
+  max-width: 20rem;
+  margin-inline: auto;
+  text-align: start;
+}
+
+.notice .alert {
+  max-width: 20rem;
+  margin-inline: auto;
+  text-align: start;
+}
+
 /* Every section has its explanation next to it */
 .sections {
   display: grid;
@@ -1186,4 +1198,10 @@
   .upload[data-state="done"] .upload-actions .btn-primary {
     flex: 1;
   }
+}
+
+.site-main > .alert:has(+ .download) {
+  width: 100%;
+  max-width: 62rem;
+  margin: 0 auto 1rem;
 }
