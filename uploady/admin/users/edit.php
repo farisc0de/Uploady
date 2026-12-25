@@ -1,81 +1,60 @@
 <?php
 include_once '../session.php';
 include_once 'logic/editLogic.php';
+
+use Uploady\Form;
+
+$is_own = $user_data->id == $data->id;
+[$status, $color] = $user->getStatus($user_data);
+
+$page_title = $utils->html($user_data->username);
+$page_text = '<span class="tag ' . $color . '">' . $lang['admin']["status_{$status}"] . '</span>';
+$page_parent = ['/admin/users/view.php', $lang['admin']['users']];
+$page_actions = '<a class="btn btn-default" href="' . $utils->siteUrl("/admin/files/view.php?user={$user_data->id}") . '">'
+    . '<i class="bi bi-folder2 me-2" aria-hidden="true"></i>' . $lang['admin']['show_files'] . '</a>';
+
+include_once '../components/layout-header.php';
+include_once '../components/table-tools.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>Edit user - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-</head>
+<form class="panel form-panel" method="post" action="<?= $utils->siteUrl('/admin/users/actions/update.php') ?>">
+    <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+    <input type="hidden" name="id" value="<?= $user_data->id ?>">
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-user mr-1"></i>
-                            Edit User
-                        </div>
-                        <div class="card-body">
-                            <form method="POST" action="<?= $utils->siteUrl('/admin/users/actions/update.php'); ?>">
+    <div class="panel-body">
+        <?= Form::input('username', $lang['admin']['username'], $user_data->username, ['required' => true, 'maxlength' => 25, 'pattern' => '[^@]+', 'autocomplete' => 'off'], $lang['admin']['username_help']) ?>
+        <?= Form::input('email', $lang['admin']['email'], $user_data->email, ['type' => 'email', 'required' => true, 'autocomplete' => 'off']) ?>
+        <?= Form::input('password', $lang['admin']['new_password'], '', ['type' => 'password', 'autocomplete' => 'new-password'], $lang['admin']['new_password_help']) ?>
 
-                                <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-                                <?= $utils->input('id', $user_data->id); ?>
-                                <div class="form-group">
-                                    <label for="username">Username</label>
-                                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter Username" value="<?= $user_data->username; ?>">
-                                </div>
-                                <div class="form-group">
-                                    <label for="email">Email Address</label>
-                                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter Email" value="<?= $user_data->email; ?>">
-                                </div>
-                                <div class="form-group">
-                                    <label for="password">Password</label>
-                                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password">
-                                    <small>Keep it empty if you don't want to change the password.</small>
-                                </div>
-                                <?php if ($_SESSION['username'] != $user_data->username) : ?>
-                                    <div class="form-group">
-                                        <label for="role">Role</label>
-                                        <select class="form-control" id="role" name="role">
-                                            <?php foreach ($roles as $role) : ?>
-                                                <option value="<?= $role->id; ?>" <?= $user_data->role == $role->id ? 'selected' : ''; ?>><?= $role->title; ?></option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-                                <?php endif; ?>
-                                <?php if ($_SESSION['username'] != $user_data->username) : ?>
-                                    <div class="form-group">
-                                        <input type="hidden" name="is_active" value="0" />
-                                        <div class="custom-control custom-switch custom-control-right">
-                                            <input class="custom-control-input" id="is_active" name="is_active" value="1" type="checkbox" <?= $user_data->is_active ? 'checked' : ''; ?>>
-                                            <label class="custom-control-label" for="is_active">Active</label>
-                                        </div>
-                                    </div>
-                                <?php endif; ?>
-                                <button type="submit" class="btn btn-primary">
-                                    Edit Account
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
-        </div>
+        <?php if ($is_own) : ?>
+            <p class="text-secondary mb-0"><?= $lang['admin']['own_account_note'] ?></p>
+        <?php else : ?>
+            <?= Form::select('role', $lang['admin']['role'], array_column($roles, 'title', 'id'), $user_data->role) ?>
+            <?= Form::switch('is_active', $lang['admin']['is_active'], $user_data->is_active, $lang['admin']['is_active_help']) ?>
+        <?php endif; ?>
     </div>
-    <?php include_once '../components/js.php'; ?>
-</body>
 
-</html>
+    <div class="panel-foot">
+        <a class="btn btn-default" href="view.php"><?= $lang['admin']['cancel'] ?></a>
+        <button class="btn btn-primary" type="submit"><?= $lang['admin']['save'] ?></button>
+    </div>
+</form>
+
+<?php if (!$is_own) : ?>
+    <form class="panel form-panel mt-4" method="post" action="<?= $utils->siteUrl('/admin/users/actions/delete.php') ?>">
+        <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+        <input type="hidden" name="userid[]" value="<?= $user_data->id ?>">
+
+        <div class="panel-bar justify-content-between">
+            <div>
+                <h2 class="h6 mb-1"><?= $lang['admin']['delete_user'] ?></h2>
+                <span class="text-secondary"><?= $lang['admin']['delete_user_text'] ?></span>
+            </div>
+            <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-dialog"><?= $lang['admin']['delete_user'] ?></button>
+        </div>
+
+        <?= $delete_dialog($lang['admin']['delete_this_user'], $lang['admin']['delete_user_text']) ?>
+    </form>
+<?php endif; ?>
+
+<?php include_once '../components/layout-footer.php'; ?>

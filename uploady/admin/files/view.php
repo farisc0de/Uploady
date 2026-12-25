@@ -1,128 +1,106 @@
 <?php
 include_once '../session.php';
 include_once 'logic/viewLogic.php';
+
+$page_title = $lang['admin']['files'];
+$page_text = $lang['admin']['files_text'];
+
+include_once '../components/layout-header.php';
+include_once '../components/table-tools.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>View files - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
+<div class="panel" data-table>
+    <form class="panel-bar" method="get" role="search">
+        <input type="hidden" name="sort" value="<?= $utils->html($filters['sort']) ?>">
+        <input type="hidden" name="order" value="<?= $filters['order'] ?>">
+        <?php if ($owner) : ?>
+            <input type="hidden" name="user" value="<?= $owner->id ?>">
+        <?php endif; ?>
 
-    <?php $utils->style(
-        'https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css'
-    ); ?>
-</head>
-
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-folder mr-1"></i>
-                            View Files
-                        </div>
-                        <form method="POST" action="<?= $utils->siteUrl('/admin/files/actions/delete.php') ?>">
-
-                            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-
-                            <div class="card-body">
-                                <?php if (isset($_GET['msg'])) : ?>
-                                    <?php $utils->loadAlerts($_GET['msg'], "file");  ?>
-                                <?php endif; ?>
-                                <div class="table-responsive border pl-2 pb-2 pt-2 pr-2 pb-2 rounded">
-                                    <table class="table nowrap table-bordered" width="100%" id="dataTable" cellspacing="0">
-                                        <thead>
-                                            <tr>
-                                                <th>
-                                                    <div class="custom-control custom-checkbox">
-                                                        <input type="checkbox" class="custom-control-input" id="select-all" name="select-all">
-                                                        <label class="custom-control-label" for="select-all"><span class="sr-only">Select all</span></label>
-                                                    </div>
-                                                </th>
-                                                <th>Filename</th>
-                                                <th>Uploaded by</th>
-                                                <th>Uploaded at</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($files_info as $file) : ?>
-                                                <tr>
-                                                    <td>
-                                                        <div class="custom-control custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" id="<?= $file['file_id']; ?>" name="fileid[]" value="<?= $file['file_id']; ?>" />
-                                                            <label class="custom-control-label" for="<?= $file['file_id']; ?>"><span class="sr-only">Select <?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></span></label>
-                                                        </div>
-                                                    </td>
-                                                    <td><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                                    <td>
-                                                        <?= $user->getByUserId($file['user_id']); ?>
-                                                    </td>
-                                                    <td><?= $file['uploaddate']; ?></td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div class="card-footer">
-                                <button type="submit" class="btn btn-primary">
-                                    Delete File
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
+        <div class="search flex-grow-1">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="search"><?= $lang['admin']['search_files'] ?></label>
+            <input class="form-control" type="search" id="search" name="search" placeholder="<?= $lang['admin']['search_files'] ?>" value="<?= $utils->html($filters['search']) ?>">
         </div>
-    </div>
-    <?php include_once '../components/js.php'; ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js'
-    ); ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js'
-    ); ?>
-    <script>
-        // Call the dataTables jQuery plugin
-        $(document).ready(function() {
-            $("#dataTable").DataTable({
-                ordering: true,
 
-                select: {
-                    style: "multi",
-                },
-                order: [
-                    [1, null]
-                ],
-                columnDefs: [{
-                    targets: 0,
-                    orderable: false,
-                }, ],
-            });
-        });
-        $("#select-all").click(function(event) {
-            if (this.checked) {
-                $(":checkbox").each(function() {
-                    this.checked = true;
-                });
-            } else {
-                $(":checkbox").each(function() {
-                    this.checked = false;
-                });
-            }
-        });
-    </script>
-</body>
+        <div>
+            <label class="visually-hidden" for="type"><?= $lang['general']['file_type'] ?></label>
+            <select class="form-select" id="type" name="type" data-auto-submit>
+                <option value=""><?= $lang['admin']['all_types'] ?></option>
+                <?php foreach (['image', 'video', 'audio', 'document', 'archive'] as $option) : ?>
+                    <option value="<?= $option ?>" <?= $filters['type'] === $option ? 'selected' : '' ?>><?= $lang['admin']["type_{$option}"] ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
 
-</html>
+        <?php if ($owner) : ?>
+            <span class="tag tag-brand"><i class="bi bi-person" aria-hidden="true"></i><?= $utils->html($owner->username) ?></span>
+        <?php endif; ?>
+
+        <?php if ($has_filters) : ?>
+            <a class="btn btn-default" href="view.php"><?= $lang['admin']['clear_filters'] ?></a>
+        <?php endif; ?>
+    </form>
+
+    <?php if (!$files) : ?>
+        <?= $empty('folder2-open', $lang['admin'][$has_filters ? 'no_files' : 'no_files_yet']) ?>
+    <?php else : ?>
+        <form method="post" action="<?= $utils->siteUrl('/admin/files/actions/delete.php') ?>">
+            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+            <?= $selection_bar ?>
+
+            <table class="table table-hover data-table">
+                <thead>
+                    <tr>
+                        <?= $check_all ?>
+                        <?= $heading('name', $lang['admin']['file']) ?>
+                        <?= $heading('owner', $lang['admin']['owner']) ?>
+                        <?= $heading('downloads', $lang['general']['download_count']) ?>
+                        <?= $heading('uploaded', $lang['admin']['uploaded']) ?>
+                        <th class="cell-actions" scope="col"><span class="visually-hidden"><?= $lang['general']['actions'] ?></span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($files as $file) : ?>
+                        <?php
+                        $file_data = json_decode($file->file_data);
+                        $file_name = $file_data->filename ?? $file->file_id;
+                        $file_page = $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id));
+                        ?>
+                        <tr>
+                            <?= $row_check('fileid', $file->file_id, $file_name) ?>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $upload->getIcon($file_name) ?>"></i></span>
+                                    <div class="text-break">
+                                        <a class="cell-title" href="<?= $file_page ?>" target="_blank"><?= $utils->html($file_name) ?></a>
+                                        <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="cell-detail" data-label="<?= $lang['admin']['owner'] ?>">
+                                <?php if ($file->owner_id) : ?>
+                                    <a class="link-body-emphasis" href="<?= $utils->siteUrl("/admin/users/edit.php?id={$file->owner_id}") ?>"><?= $utils->html($file->owner) ?></a>
+                                <?php else : ?>
+                                    <span class="text-secondary"><?= $lang['admin']['guest'] ?></span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="cell-detail number" data-label="<?= $lang['general']['download_count'] ?>"><?= (int) $file->downloads ?></td>
+                            <td class="cell-detail number text-nowrap" data-label="<?= $lang['admin']['uploaded'] ?>"><?= $date($file->uploaded_at) ?></td>
+                            <?= $row_menu($file_name, [
+                                [$file_page, 'box-arrow-up-right', $lang['admin']['open_page']],
+                                [$utils->fileUrl($file->file_id, true), 'download', $lang['general']['download']],
+                            ], $file->file_id) ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+
+            <?= $delete_dialog($lang['admin']['delete_files'], $lang['admin']['delete_files_text']) ?>
+        </form>
+
+        <?php include '../components/pagination.php'; ?>
+    <?php endif; ?>
+</div>
+
+<?php include_once '../components/layout-footer.php'; ?>

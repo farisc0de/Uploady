@@ -74,6 +74,7 @@ class User
             'role' => 'role_title',
             'status' => 'users.is_active',
             'files' => 'file_count',
+            'newest' => 'users.id',
         ];
 
         $order = ($columns[$filters['sort']] ?? $columns['username']) . ($filters['order'] === 'desc' ? ' DESC' : ' ASC');
@@ -86,6 +87,23 @@ class User
         );
 
         return $this->db->resultset();
+    }
+
+    /**
+     * Get the status of an account
+     *
+     * @param object $account
+     *  The row of the user
+     * @return array
+     *  Return active, pending or deactivated, and the CSS class of its color
+     */
+    public function getStatus($account): array
+    {
+        return match (true) {
+            (bool) $account->is_active => ['active', 'tag-success'],
+            (bool) $account->activation_hash => ['pending', 'tag-warning'],
+            default => ['deactivated', ''],
+        };
     }
 
     /**
@@ -183,15 +201,10 @@ class User
      */
     public function countAll()
     {
-        $query = $this->utils->escape("SELECT * FROM users;");
+        $this->db->prepare("SELECT COUNT(*) AS total FROM users");
+        $this->db->execute();
 
-        $this->db->prepare($query);
-
-        if ($this->db->execute()) {
-            return $this->db->rowCount();
-        }
-
-        return 0;
+        return (int) $this->db->single()->total;
     }
 
     /**

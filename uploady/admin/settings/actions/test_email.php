@@ -5,7 +5,7 @@ header("Content-type: application/json; charset=UTF-8");
 
 if ($_SERVER['REQUEST_METHOD'] != "POST" || !$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
     http_response_code(403);
-    echo json_encode(["sent" => false, "message" => "CSRF token is invalid."]);
+    echo json_encode(["sent" => false, "message" => $lang['admin']['msg_csrf']]);
     exit;
 }
 
@@ -20,6 +20,6 @@ $sent = $mailer->sendMessage(
 echo json_encode([
     "sent" => $sent,
     "message" => $sent
-        ? "The test email was sent to {$st['owner_email']}. Check the inbox and the spam folder."
-        : "The test email was not sent. {$mailer->getError()}"
+        ? "{$lang['admin']['test_email_sent']} ({$st['owner_email']})"
+        : "{$lang['admin']['test_email_failed']} {$mailer->getError()}"
 ], JSON_INVALID_UTF8_SUBSTITUTE);

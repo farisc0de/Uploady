@@ -1,96 +1,66 @@
-<?php include_once '../session.php'; ?>
-<?php include_once 'logic/editLogic.php'; ?>
-<!DOCTYPE html>
-<html lang="en">
+<?php
+include_once '../session.php';
+include_once 'logic/editLogic.php';
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>Edit Language - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-</head>
+use Uploady\Form;
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-table mr-1"></i>
-                            Edit Language
-                        </div>
-                        <div class="card-body">
-                            <form method="POST" action="actions/edit.php">
+$page_title = $utils->html($edited_language->language);
+$page_text = $lang['admin']['edit_language_text'];
+$page_parent = ['/admin/languages/view.php', $lang['admin']['languages']];
+$action = $utils->siteUrl('/admin/languages/actions/edit.php');
 
-                                <input type="hidden" name="lang" value="<?= $utils->sanitize($_GET["lang"]); ?>">
+include_once '../components/layout-header.php';
+?>
 
-                                <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+<form class="panel panel-bar mb-4" method="post" action="<?= $action ?>">
+    <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+    <input type="hidden" name="lang" value="<?= $edited_language->language_code ?>">
+    <label for="direction"><?= $lang['admin']['direction'] ?></label>
+    <div>
+        <select class="form-select" id="direction" name="direction">
+            <?php foreach (['ltr', 'rtl'] as $option) : ?>
+                <option value="<?= $option ?>" <?= $edited_language->language_direction === $option ? 'selected' : '' ?>><?= $lang['admin']["direction_{$option}"] ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <button class="btn btn-default" type="submit" name="update_direction"><?= $lang['admin']['save'] ?></button>
+</form>
 
-                                <div class="m-3">
-                                    <label for="direction">Language Direction</label>
+<ul class="nav nav-underline tabs">
+    <?php foreach (array_keys($english) as $option) : ?>
+        <li class="nav-item">
+            <a class="nav-link <?= $option === $group ? 'active' : '' ?>" <?= $option === $group ? 'aria-current="page"' : '' ?> href="<?= $page_url(['group' => $option]) ?>"><?= $lang['admin']["group_{$option}"] ?? $option ?></a>
+        </li>
+    <?php endforeach; ?>
+</ul>
 
-                                    <select class="form-control" id="direction" name="direction">
-                                        <option value="ltr" <?= $loclizer->getLanguageByCode($_GET['lang'])->language_direction == 'ltr' ? 'selected' : '' ?>>Left to Right</option>
-                                        <option value="rtl" <?= $loclizer->getLanguageByCode($_GET['lang'])->language_direction == 'rtl' ? 'selected' : '' ?>>Right to Left</option>
-                                    </select>
-                                </div>
+<form class="panel" method="post" action="<?= $action ?>">
+    <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+    <input type="hidden" name="lang" value="<?= $edited_language->language_code ?>">
 
-                                <div class="m-3">
-                                    <button class="btn btn-primary" name="update_direction" type="submit">Update Direction</button>
-                                </div>
-
-                                <h3>General</h3>
-
-                                <?php foreach ($language['general'] as $key => $value) : ?>
-                                    <label for="general_<?= $key ?>"><?= $key; ?></label>
-                                    <input class="form-control" type="text" id="general_<?= $key ?>" name="general_<?= $key ?>" value="<?= $value ?>">
-                                <?php endforeach; ?>
-
-                                <div class="m-3">
-                                    <button class="btn btn-primary" name="update_general" type="submit">Update General</button>
-                                </div>
-
-                                <h3>Navbar</h3>
-
-                                <?php foreach ($language['navbar'] as $key => $value) : ?>
-
-                                    <label for="navbar_<?= $key ?>"><?= $key; ?></label>
-                                    <input class="form-control" type="text" id="navbar_<?= $key ?>" name="navbar_<?= $key ?>" value="<?= $value ?>">
-
-                                <?php endforeach; ?>
-
-                                <div class="m-3">
-                                    <button class="btn btn-primary" name="update_navbar" type="submit">Update Navbar</button>
-                                </div>
-
-                                <h3>Theme</h3>
-
-                                <?php foreach ($language['theme'] as $key => $value) : ?>
-
-                                    <label for="theme_<?= $key ?>"><?= $key; ?></label>
-                                    <input class="form-control" type="text" id="theme_<?= $key ?>" name="theme_<?= $key ?>" value="<?= $value ?>">
-
-                                <?php endforeach; ?>
-
-                                <div class="m-3">
-                                    <button class="btn btn-primary" name="update_theme" type="submit">Update Theme</button>
-                                </div>
-                            </form>
-
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
+    <div class="panel-bar">
+        <div class="search flex-grow-1">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="text-filter"><?= $lang['admin']['search_texts'] ?></label>
+            <input class="form-control" type="search" id="text-filter" placeholder="<?= $lang['admin']['search_texts'] ?>" data-filter="#texts">
         </div>
     </div>
-    <?php include_once '../components/js.php'; ?>
-</body>
 
-</html>
+    <div class="panel-body" id="texts" dir="<?= $edited_language->language_direction ?>">
+        <?php foreach ($texts[$group] ?? [] as $key => $value) : ?>
+            <?php
+            // The original text explains what has to be translated
+            $original = $code === 'en' ? $key : $utils->html($english[$group][$key] ?? $key);
+            echo mb_strlen($value) > 90
+                ? Form::textarea("{$group}_{$key}", $original, $value, ['rows' => 2])
+                : Form::input("{$group}_{$key}", $original, $value);
+            ?>
+        <?php endforeach; ?>
+    </div>
+
+    <div class="save-bar">
+        <button class="btn btn-primary" type="submit" name="update_<?= $group ?>"><?= $lang['admin']['save'] ?></button>
+    </div>
+</form>
+
+<?php include_once '../components/layout-footer.php'; ?>

@@ -14,6 +14,22 @@ namespace Uploady\Handler;
 class UploadHandler
 {
     /**
+     * The file extensions of the types in the admin panel
+     */
+    private const TYPES = [
+        'image' => ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff', 'ico', 'psd', 'tga', 'avif'],
+        'video' => ['mp4', 'm4v', 'mov', 'avi', 'mkv', 'webm', 'wmv', 'flv', 'mpg', 'mpeg', '3gp'],
+        'audio' => ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'wma'],
+        'document' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'txt', 'rtf', 'csv', 'md'],
+        'archive' => ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz'],
+    ];
+
+    /**
+     * The name of an upload. Old rows can have data that is not valid
+     */
+    private const FILENAME = "CONVERT(IF(JSON_VALID(files.file_data), JSON_UNQUOTE(JSON_EXTRACT(files.file_data, '$.filename')), '') USING utf8mb4) COLLATE utf8mb4_unicode_ci";
+
+    /**
      * Database Object
      *
      * @var \Uploady\Database
@@ -312,17 +328,10 @@ class UploadHandler
      */
     public function getDownloadsTotal()
     {
-        $this->db->prepare("SELECT downloads FROM files");
-
+        $this->db->prepare("SELECT SUM(downloads) AS total FROM files");
         $this->db->execute();
 
-        $total = 0;
-
-        foreach ($this->db->resultset() as $download) {
-            $total += $download->downloads;
-        }
-
-        return $total;
+        return (int) $this->db->single()->total;
     }
 
     /**
@@ -350,13 +359,10 @@ class UploadHandler
      */
     public function countFiles()
     {
-        $this->db->prepare("SELECT * FROM files;");
+        $this->db->prepare("SELECT COUNT(*) AS total FROM files");
+        $this->db->execute();
 
-        if ($this->db->execute()) {
-            return $this->db->rowCount();
-        }
-
-        return 0;
+        return (int) $this->db->single()->total;
     }
 
     /**
@@ -645,5 +651,203 @@ class UploadHandler
             "ZW" => "Zimbabwe",
             "X" => "Unknown"
         ];
+    }
+
+    /**
+     * Get one page of the files that match the filters
+     *
+     * @param array $filters
+     *  search, type, user_id, sort and order
+     * @param int $limit
+     *  The number of files
+     * @param int $offset
+     *  The number of files to skip
+     * @return array
+     *  Return the rows with the id and the name of the owner
+     */
+    public function getFiltered(array $filters, int $limit, int $offset): array
+    {
+        $columns = [
+            'name' => self::FILENAME,
+            'owner' => 'users.username',
+            'downloads' => 'COALESCE(files.downloads, 0)',
+            'uploaded' => 'files.uploaded_at',
+        ];
+
+        $direction = $filters['order'] === 'desc' ? 'DESC' : 'ASC';
+        $column = $columns[$filters['sort']] ?? $columns['uploaded'];
+
+        $order = "ORDER BY {$column} {$direction}, files.id {$direction}";
+
+        // The rows have QR codes and are large, so they are only read for this page
+        $this->runFiltered(
+            "SELECT files.*, users.id AS owner_id, users.username AS owner FROM (SELECT files.id",
+            $filters,
+            "{$order} LIMIT {$limit} OFFSET {$offset}) AS page JOIN files ON files.id = page.id
+             LEFT JOIN users ON users.user_id = files.user_id {$order}"
+        );
+
+        return $this->db->resultset();
+    }
+
+    /**
+     * Count the files that match the filters
+     *
+     * @param array $filters
+     *  search, type and user_id
+     * @return int
+     *  Return the number of files
+     */
+    public function countFiltered(array $filters): int
+    {
+        $this->runFiltered("SELECT COUNT(*) AS total", $filters);
+
+        return (int) $this->db->single()->total;
+    }
+
+    /**
+     * Run a query for the files that match the filters
+     *
+     * @param string $select
+     *  The start of the query
+     * @param array $filters
+     *  search, type and user_id
+     * @param string $end
+     *  The end of the query
+     * @return void
+     */
+    private function runFiltered(string $select, array $filters, string $end = ''): void
+    {
+        $conditions = ['1 = 1'];
+        $values = [];
+
+        if ($filters['search'] !== '') {
+            $conditions[] = self::FILENAME . ' LIKE :search';
+            $values[':search'] = '%' . addcslashes($filters['search'], '%_\\') . '%';
+        }
+
+        if (isset(self::TYPES[$filters['type']])) {
+            $conditions[] = self::FILENAME . ' REGEXP :type';
+            $values[':type'] = '[.](' . implode('|', self::TYPES[$filters['type']]) . ')$';
+        }
+
+        if ($filters['user_id'] !== '') {
+            $conditions[] = 'files.user_id = :user_id';
+            $values[':user_id'] = $filters['user_id'];
+        }
+
+        $this->db->prepare(
+            "{$select} FROM files LEFT JOIN users ON users.user_id = files.user_id WHERE " . implode(' AND ', $conditions) . " {$end}"
+        );
+
+        foreach ($values as $key => $value) {
+            $this->db->bind($key, $value, \PDO::PARAM_STR);
+        }
+
+        $this->db->execute();
+    }
+
+    /**
+     * Get the icon of a file
+     *
+     * @param string $filename
+     *  The name of the file
+     * @return string
+     *  Return the name of a Bootstrap icon
+     */
+    public function getIcon($filename): string
+    {
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        foreach (self::TYPES as $type => $extensions) {
+            if (in_array($extension, $extensions, true)) {
+                return [
+                    'image' => 'file-earmark-image',
+                    'video' => 'file-earmark-play',
+                    'audio' => 'file-earmark-music',
+                    'document' => 'file-earmark-text',
+                    'archive' => 'file-earmark-zip',
+                ][$type];
+            }
+        }
+
+        return 'file-earmark';
+    }
+
+    /**
+     * Count the files of the last days
+     *
+     * @param int $days
+     *  The number of days
+     * @return int
+     *  Return the number of files
+     */
+    public function countSince(int $days): int
+    {
+        $this->db->prepare("SELECT COUNT(*) AS total FROM files WHERE uploaded_at >= :start");
+        $this->db->bind(":start", date('Y-m-d H:i:s', time() - $days * 24 * 3600), \PDO::PARAM_STR);
+        $this->db->execute();
+
+        return (int) $this->db->single()->total;
+    }
+
+    /**
+     * Count the files of every day
+     *
+     * @param int $days
+     *  The number of days, with today
+     * @return array
+     *  Return the number of files with the dates as keys
+     */
+    public function countPerDay(int $days): array
+    {
+        $dates = [];
+
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $dates[date('Y-m-d', strtotime("-{$i} days"))] = 0;
+        }
+
+        $this->db->prepare(
+            "SELECT DATE(uploaded_at) AS day, COUNT(*) AS total FROM files WHERE uploaded_at >= :start GROUP BY DATE(uploaded_at)"
+        );
+        $this->db->bind(":start", array_key_first($dates), \PDO::PARAM_STR);
+        $this->db->execute();
+
+        foreach ($this->db->resultset() as $row) {
+            if (isset($dates[$row->day])) {
+                $dates[$row->day] = (int) $row->total;
+            }
+        }
+
+        return $dates;
+    }
+
+    /**
+     * Count the files of every country
+     *
+     * @param int $days
+     *  The number of days
+     * @return array
+     *  Return the number of files with the country codes as keys, the highest first
+     */
+    public function countPerCountry(int $days): array
+    {
+        $this->db->prepare(
+            "SELECT IF(JSON_VALID(user_data), JSON_UNQUOTE(JSON_EXTRACT(user_data, '$.country')), '') AS country, COUNT(*) AS total
+             FROM files WHERE uploaded_at >= :start GROUP BY country ORDER BY total DESC"
+        );
+        $this->db->bind(":start", date('Y-m-d H:i:s', time() - $days * 24 * 3600), \PDO::PARAM_STR);
+        $this->db->execute();
+
+        $countries = [];
+
+        // The country of local addresses is not known
+        foreach ($this->db->resultset() as $row) {
+            if (isset($this->getCountries()[$row->country])) {
+                $countries[$row->country] = (int) $row->total;
+            }
+        }
+
+        return $countries;
     }
 }

@@ -2,26 +2,35 @@
 
 $upload = new \Uploady\Handler\UploadHandler($db);
 
-$mailer = new Uploady\Mailer($db);
-
-$user = new Uploady\User($db, $utils);
-
-$page = new Uploady\Page($db, $utils);
-
-$count_user = $user->countAll();
-
+$count_users = $user->countAll();
 $count_files = $upload->countFiles();
-
 $count_downloads = $upload->getDownloadsTotal();
+$count_new_files = $upload->countSince(7);
 
-$count_pages = $page->countAll();
+$uploads_per_day = $upload->countPerDay(30);
+$most_uploads = max(1, ...array_values($uploads_per_day));
 
-$files_info = [];
+$countries = array_slice($upload->countPerCountry(30), 0, 6, true);
+$country_names = $upload->getCountries();
 
-$latest = $upload->getLatestFiles();
+$latest_files = $upload->getFiltered(
+    ['search' => '', 'type' => '', 'user_id' => '', 'sort' => 'uploaded', 'order' => 'desc'],
+    6,
+    0
+);
+$latest_users = $user->getFiltered(
+    ['search' => '', 'role' => 0, 'status' => '', 'sort' => 'newest', 'order' => 'desc'],
+    6,
+    0
+);
 
-foreach ($latest as $file) {
-    array_push($files_info, json_decode($file->file_data, true));
+// Problems that an admin should know about: [text, address of the page that solves it]
+$notices = [];
+
+if ($st['maintenance_mode'] == 1) {
+    $notices[] = [$lang['admin']['notice_maintenance'], '/admin/settings/view.php#access'];
 }
 
-$users = $user->getAll();
+if ($st['virus_scanner'] == 1 && !(new Uploady\VirusScanner())->isAvailable()) {
+    $notices[] = [$lang['admin']['notice_scanner'], '/admin/settings/view.php#access'];
+}

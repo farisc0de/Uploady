@@ -8,20 +8,7 @@ $page_actions = '<a class="btn btn-primary" href="' . $utils->siteUrl('/admin/us
     . '<i class="bi bi-plus-lg me-2" aria-hidden="true"></i>' . $lang['admin']['new_user'] . '</a>';
 
 include_once '../components/layout-header.php';
-
-// A heading that sorts the table
-$heading = function ($column, $text) use ($filters, $page_url) {
-    $is_sorted = $filters['sort'] === $column;
-    $order = $is_sorted && $filters['order'] === 'asc' ? 'desc' : 'asc';
-
-    return sprintf(
-        '<th scope="col" %s><a href="%s">%s%s</a></th>',
-        $is_sorted ? 'aria-sort="' . ($filters['order'] === 'asc' ? 'ascending' : 'descending') . '"' : '',
-        $page_url(['sort' => $column, 'order' => $order, 'page' => 1]),
-        $text,
-        $is_sorted ? ' <i class="bi bi-arrow-' . ($filters['order'] === 'asc' ? 'up' : 'down') . '" aria-hidden="true"></i>' : ''
-    );
-};
+include_once '../components/table-tools.php';
 ?>
 
 <div class="panel" data-table>
@@ -61,28 +48,16 @@ $heading = function ($column, $text) use ($filters, $page_url) {
     </form>
 
     <?php if (!$users) : ?>
-        <div class="empty">
-            <i class="bi bi-people" aria-hidden="true"></i>
-            <?= $lang['admin']['no_users'] ?>
-        </div>
+        <?= $empty('people', $lang['admin']['no_users']) ?>
     <?php else : ?>
         <form method="post" action="<?= $utils->siteUrl('/admin/users/actions/delete.php') ?>">
             <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-
-            <div class="panel-bar justify-content-between" data-selection hidden>
-                <span><strong class="number" data-count>0</strong> <?= $lang['admin']['selected'] ?></span>
-                <button class="btn btn-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-users">
-                    <i class="bi bi-trash me-2" aria-hidden="true"></i><?= $lang['general']['delete'] ?>
-                </button>
-            </div>
+            <?= $selection_bar ?>
 
             <table class="table table-hover data-table">
                 <thead>
                     <tr>
-                        <th class="cell-check" scope="col">
-                            <input class="form-check-input check-all" type="checkbox" id="check-all">
-                            <label class="visually-hidden" for="check-all"><?= $lang['general']['select_all'] ?></label>
-                        </th>
+                        <?= $check_all ?>
                         <?= $heading('username', $lang['admin']['user']) ?>
                         <?= $heading('role', $lang['admin']['role']) ?>
                         <?= $heading('status', $lang['admin']['status']) ?>
@@ -94,24 +69,18 @@ $heading = function ($column, $text) use ($filters, $page_url) {
                 <tbody>
                     <?php foreach ($users as $u) : ?>
                         <?php
-                        $name = $utils->html($u->username);
                         $is_own = $u->id == $data->id;
-                        [$status, $color] = match (true) {
-                            (bool) $u->is_active => ['active', 'success'],
-                            (bool) $u->activation_hash => ['pending', 'warning'],
-                            default => ['deactivated', ''],
-                        };
+                        $edit_url = $utils->siteUrl("/admin/users/edit.php?id={$u->id}");
+                        $files_url = $utils->siteUrl("/admin/files/view.php?user={$u->id}");
+                        [$status, $color] = $user->getStatus($u);
                         ?>
                         <tr>
-                            <td class="cell-check">
-                                <input class="form-check-input row-check" type="checkbox" id="user_<?= $u->id ?>" name="userid[]" value="<?= $u->id ?>" <?= $is_own ? 'disabled' : '' ?>>
-                                <label class="visually-hidden" for="user_<?= $u->id ?>"><?= $name ?></label>
-                            </td>
+                            <?= $row_check('userid', $u->id, $u->username, $is_own) ?>
                             <td>
                                 <div class="d-flex align-items-center gap-3">
                                     <span class="avatar" aria-hidden="true"><?= $utils->html(mb_substr(html_entity_decode($u->username, ENT_QUOTES), 0, 1)) ?></span>
                                     <div class="text-break">
-                                        <a class="fw-semibold link-body-emphasis text-decoration-none" href="<?= $utils->siteUrl("/admin/users/edit.php?id={$u->id}") ?>"><?= $name ?></a>
+                                        <a class="cell-title" href="<?= $edit_url ?>"><?= $utils->html($u->username) ?></a>
                                         <?php if ($is_own) : ?>
                                             <span class="tag tag-brand ms-1"><?= $lang['admin']['you'] ?></span>
                                         <?php endif; ?>
@@ -121,7 +90,7 @@ $heading = function ($column, $text) use ($filters, $page_url) {
                             </td>
                             <td class="cell-detail" data-label="<?= $lang['admin']['role'] ?>"><?= $utils->html($u->role_title) ?></td>
                             <td class="cell-detail" data-label="<?= $lang['admin']['status'] ?>">
-                                <span class="tag <?= $color ? "tag-{$color}" : '' ?>"><?= $lang['admin']["status_{$status}"] ?></span>
+                                <span class="tag <?= $color ?>"><?= $lang['admin']["status_{$status}"] ?></span>
                             </td>
                             <td class="cell-detail" data-label="<?= $lang['admin']['two_factor'] ?>">
                                 <?php if ($u->otp_status) : ?>
@@ -130,40 +99,23 @@ $heading = function ($column, $text) use ($filters, $page_url) {
                                     <span class="text-secondary"><?= $lang['admin']['off'] ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td class="cell-detail number" data-label="<?= $lang['admin']['files'] ?>"><?= $u->file_count ?></td>
-                            <td class="cell-actions">
-                                <div class="dropdown">
-                                    <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="bi bi-three-dots" aria-hidden="true"></i>
-                                        <span class="visually-hidden"><?= $lang['general']['actions'] ?>: <?= $name ?></span>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end">
-                                        <li><a class="dropdown-item" href="<?= $utils->siteUrl("/admin/users/edit.php?id={$u->id}") ?>"><i class="bi bi-pencil" aria-hidden="true"></i><?= $lang['general']['edit'] ?></a></li>
-                                        <?php if (!$is_own) : ?>
-                                            <li><button class="dropdown-item text-danger" type="button" data-only="<?= $u->id ?>" data-bs-toggle="modal" data-bs-target="#delete-users"><i class="bi bi-trash" aria-hidden="true"></i><?= $lang['general']['delete'] ?></button></li>
-                                        <?php endif; ?>
-                                    </ul>
-                                </div>
+                            <td class="cell-detail number" data-label="<?= $lang['admin']['files'] ?>">
+                                <?php if ($u->file_count) : ?>
+                                    <a href="<?= $files_url ?>"><?= $u->file_count ?></a>
+                                <?php else : ?>
+                                    <span class="text-secondary">0</span>
+                                <?php endif; ?>
                             </td>
+                            <?= $row_menu($u->username, [
+                                [$edit_url, 'pencil', $lang['general']['edit']],
+                                [$files_url, 'folder2', $lang['admin']['show_files']],
+                            ], $is_own ? null : $u->id) ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
 
-            <div class="modal fade" id="delete-users" tabindex="-1" aria-labelledby="delete-users-title" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-body p-4">
-                            <h2 class="h5" id="delete-users-title"><?= $lang['admin']['delete_users'] ?></h2>
-                            <p class="mb-0 text-secondary"><?= $lang['admin']['delete_users_text'] ?></p>
-                        </div>
-                        <div class="modal-footer">
-                            <button class="btn btn-default" type="button" data-bs-dismiss="modal"><?= $lang['admin']['cancel'] ?></button>
-                            <button class="btn btn-danger" type="submit"><?= $lang['general']['delete'] ?></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <?= $delete_dialog($lang['admin']['delete_users'], $lang['admin']['delete_users_text']) ?>
         </form>
 
         <?php include '../components/pagination.php'; ?>

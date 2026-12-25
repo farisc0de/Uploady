@@ -2,7 +2,8 @@
 
 // The top of every page in the admin panel.
 // $page_title: the heading, $page_text: a short explanation, $page_actions: HTML
-// of the buttons next to the heading
+// of the buttons next to the heading, $page_parent: [address, title] of the page above,
+// $page_styles and $page_scripts: more files from the assets folder
 
 $navigation = [
     [null, [
@@ -29,8 +30,10 @@ $page_url = fn($changes) => '?' . $utils->html(http_build_query(
     $changes + array_diff_key($_GET, ['msg' => 1, 'theme' => 1, 'ui_lang' => 1])
 ));
 
-$message = is_string($_GET['msg'] ?? null) ? $_GET['msg'] : '';
-$is_success = preg_match('/_(created|updated|deleted|added|enabled|disabled)$/', $message) === 1;
+$message_code = is_string($_GET['msg'] ?? null) ? $_GET['msg'] : '';
+$section = basename(dirname($current_script));
+$message = $lang['admin']["msg_{$message_code}_{$section}"] ?? $lang['admin']["msg_{$message_code}"] ?? null;
+$is_success = preg_match('/_(created|updated|deleted|added|enabled|disabled)$/', $message_code) === 1;
 ?>
 <!DOCTYPE html>
 <html dir="<?= $direction ?>" lang="<?= $localization->getLanguage() ?>" data-bs-theme="<?= $theme ?>">
@@ -45,6 +48,7 @@ $is_success = preg_match('/_(created|updated|deleted|added|enabled|disabled)$/',
     $utils->style('vendor/bootstrap/bootstrap' . ($direction === 'rtl' ? '.rtl' : '') . '.min.css');
     $utils->style('vendor/bootstrap-icons/bootstrap-icons.min.css');
     $utils->style('css/app.css');
+    array_map([$utils, 'style'], $page_styles ?? []);
     ?>
 </head>
 
@@ -63,13 +67,13 @@ $is_success = preg_match('/_(created|updated|deleted|added|enabled|disabled)$/',
             </a>
 
             <nav class="app-nav">
-                <?php foreach ($navigation as [$group, $links]) : ?>
-                    <?php if ($group) : ?>
-                        <div class="app-nav-title"><?= $lang['admin'][$group] ?></div>
+                <?php foreach ($navigation as [$nav_group, $nav_links]) : ?>
+                    <?php if ($nav_group) : ?>
+                        <div class="app-nav-title"><?= $lang['admin'][$nav_group] ?></div>
                     <?php endif; ?>
-                    <?php foreach ($links as [$script, $icon, $text]) : ?>
-                        <a href="<?= $utils->siteUrl("/{$script}") ?>" <?= dirname($script) === dirname($current_script) ? 'aria-current="page"' : '' ?>>
-                            <i class="bi bi-<?= $icon ?>" aria-hidden="true"></i><?= $lang['admin'][$text] ?>
+                    <?php foreach ($nav_links as [$nav_script, $nav_icon, $nav_text]) : ?>
+                        <a href="<?= $utils->siteUrl("/{$nav_script}") ?>" <?= dirname($nav_script) === dirname($current_script) ? 'aria-current="page"' : '' ?>>
+                            <i class="bi bi-<?= $nav_icon ?>" aria-hidden="true"></i><?= $lang['admin'][$nav_text] ?>
                         </a>
                     <?php endforeach; ?>
                 <?php endforeach; ?>
@@ -85,6 +89,9 @@ $is_success = preg_match('/_(created|updated|deleted|added|enabled|disabled)$/',
                 <nav class="me-auto" aria-label="<?= $lang['admin']['breadcrumb'] ?>">
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item d-none d-sm-block"><a href="<?= $utils->siteUrl('/admin/index.php') ?>"><?= $lang['navbar']['admin'] ?></a></li>
+                        <?php if (isset($page_parent)) : ?>
+                            <li class="breadcrumb-item d-none d-sm-block"><a href="<?= $utils->siteUrl($page_parent[0]) ?>"><?= $page_parent[1] ?></a></li>
+                        <?php endif; ?>
                         <li class="breadcrumb-item active" aria-current="page"><?= $page_title ?></li>
                     </ol>
                 </nav>
@@ -100,10 +107,10 @@ $is_success = preg_match('/_(created|updated|deleted|added|enabled|disabled)$/',
                         <span class="visually-hidden"><?= $lang['navbar']['change_language'] ?></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
-                        <?php foreach ($localization->getActiveLanguages() as $option) : ?>
+                        <?php foreach ($localization->getActiveLanguages() as $nav_language) : ?>
                             <li>
-                                <a class="dropdown-item <?= $option->language_code === $localization->getLanguage() ? 'active' : '' ?>" lang="<?= $option->language_code ?>" href="<?= $page_url(['ui_lang' => $option->language_code]) ?>">
-                                    <?= $option->language ?>
+                                <a class="dropdown-item <?= $nav_language->language_code === $localization->getLanguage() ? 'active' : '' ?>" lang="<?= $nav_language->language_code ?>" href="<?= $page_url(['ui_lang' => $nav_language->language_code]) ?>">
+                                    <?= $nav_language->language ?>
                                 </a>
                             </li>
                         <?php endforeach; ?>
@@ -139,10 +146,10 @@ $is_success = preg_match('/_(created|updated|deleted|added|enabled|disabled)$/',
                     <?= $page_actions ?? '' ?>
                 </div>
 
-                <?php if (isset($lang['admin']["msg_{$message}"])) : ?>
+                <?php if ($message) : ?>
                     <div class="alert alert-<?= $is_success ? 'success' : 'danger' ?> alert-dismissible d-flex align-items-center gap-2" role="<?= $is_success ? 'status' : 'alert' ?>">
                         <i class="bi bi-<?= $is_success ? 'check-circle' : 'exclamation-triangle' ?>" aria-hidden="true"></i>
-                        <?= $lang['admin']["msg_{$message}"] ?>
+                        <?= $message ?>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= $lang['admin']['close'] ?>"></button>
                     </div>
                 <?php endif; ?>

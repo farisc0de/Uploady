@@ -24,7 +24,7 @@ final class AdminUsersTest extends TestCase
     {
         $page = $this->admin()->get("admin/users/view.php?{$query}");
         self::assertSame(200, $page->status);
-        preg_match_all('#class="fw-semibold[^>]*>([^<]*)</a>#', $page->body, $names);
+        preg_match_all('#class="cell-title"[^>]*>([^<]*)</a>#', $page->body, $names);
 
         return $names[1];
     }

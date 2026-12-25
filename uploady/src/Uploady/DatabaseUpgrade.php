@@ -16,7 +16,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 1;
+    private const VERSION = 2;
 
     /**
      * Database upgrade class constructor
@@ -53,6 +53,11 @@ class DatabaseUpgrade
             if ($version < 1) {
                 $this->addIndex('files', 'file_id');
                 $this->addIndex('files', 'user_id');
+            }
+
+            if ($version < 2) {
+                $this->addIndex('files', 'uploaded_at');
+                $this->addIndex('files', 'downloads');
             }
 
             if ($version < self::VERSION) {

@@ -128,7 +128,7 @@ class Page
      */
     public function delete($slug)
     {
-        $this->db->prepare("SELECT deletable FROM pages WHERE slug = :slug");
+        $this->db->prepare("SELECT id, deletable FROM pages WHERE slug = :slug");
 
         $this->db->bind(":slug", $slug, \PDO::PARAM_STR);
 
@@ -139,6 +139,10 @@ class Page
         if (!$page || !$page->deletable) {
             return false;
         }
+
+        $this->db->prepare("DELETE FROM pages_translation WHERE page_id = :id");
+        $this->db->bind(":id", $page->id, \PDO::PARAM_INT);
+        $this->db->execute();
 
         $this->db->prepare("DELETE FROM pages WHERE slug = :slug");
 

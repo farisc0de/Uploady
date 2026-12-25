@@ -1,163 +1,122 @@
 <?php
 include_once 'session.php';
 include_once 'logic/homeLogic.php';
+
+$page_title = $lang['admin']['dashboard'];
+
+include_once 'components/layout-header.php';
+include_once 'components/table-tools.php';
+
+$statistics = [
+    [$lang['admin']['files'], $count_files, 'folder2', '/admin/files/view.php'],
+    [$lang['admin']['new_files_week'], $count_new_files, 'cloud-arrow-up', '/admin/files/view.php'],
+    [$lang['general']['download_count'], $count_downloads, 'download', '/admin/files/view.php?sort=downloads&amp;order=desc'],
+    [$lang['admin']['users'], $count_users, 'people', '/admin/users/view.php'],
+];
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <?php include_once 'components/meta.php'; ?>
-    <title>Dashboard - <?= $st['website_name'] ?></title>
-
-    <?php $utils->style(
-        'https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css'
-    ); ?>
-    <?php $utils->style("https://cdnjs.cloudflare.com/ajax/libs/jvectormap/2.0.5/jquery-jvectormap.min.css"); ?>
-    <?php include_once 'components/css.php'; ?>
-</head>
-
-<body class="sb-nav-fixed">
-    <?php include_once 'components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once 'components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <?php include_once 'components/charts.php'; ?>
-
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-folder mr-1"></i>
-                            Latest Files
-                        </div>
-                        <div class="card-body">
-
-                            <div class="table-responsive border pl-2 pb-2 pt-2 pr-2 pb-2 rounded">
-                                <table class="table nowrap table-bordered" width="100%" id="filesTable" cellspacing="0">
-                                    <thead>
-                                        <tr>
-                                            <th>Filename</th>
-                                            <th>Uploaded by</th>
-                                            <th>Uploaded at</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($files_info as $file) : ?>
-                                            <tr>
-                                                <td><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                                <td>
-                                                    <?= $user->getByUserId($file['user_id']); ?>
-                                                </td>
-                                                <td><?= $file['uploaddate']; ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="card-footer">
-
-                        </div>
-
-                    </div>
-
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-user mr-1"></i>
-                            Latest Users
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive border pl-2 pb-2 pt-2 pr-2 pb-2 rounded">
-                                <table class="table nowrap table-bordered" width="100%" id="usersTable" cellspacing="0">
-                                    <thead>
-                                        <tr>
-                                            <th>Username</th>
-                                            <th>Email Address</th>
-                                            <th>Active</th>
-                                            <th>Settings</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($users as $u) : ?>
-                                            <tr>
-                                                <td><?= $u->username; ?></td>
-                                                <td><?= $u->email; ?></td>
-                                                <td><?= $u->is_active ? 'Yes' : 'No'; ?></td>
-                                                <td>
-                                                    <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/users/edit.php?username=' . $u->username); ?>">
-                                                        Edit User
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="card-footer">
-
-                        </div>
-
-                    </div>
-
-                </div>
-            </main>
-            <?php include_once 'components/footer.php'; ?>
-        </div>
+<?php foreach ($notices as [$text, $url]) : ?>
+    <div class="alert alert-warning d-flex align-items-center gap-2" role="status">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <span class="me-auto"><?= $text ?></span>
+        <a class="alert-link text-nowrap" href="<?= $utils->siteUrl($url) ?>"><?= $lang['admin']['open_settings'] ?></a>
     </div>
-    <?php include_once 'components/js.php'; ?>
-    <?php $utils->script(
-        'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js'
-    ); ?>
-    <?php $utils->script('chart-bar-demo.js', 'admin/assets/demo'); ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js'
-    ); ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js'
-    ); ?>
-    <?php $utils->script('datatables-demo.js', 'admin/assets/demo'); ?>
-    <?php $utils->script("core.js", "admin/assets/js/jvectormap/") ?>
-    <?php $utils->script("world.js", "admin/assets/js/jvectormap/") ?>
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            $.getJSON("logic/mapChart.php", {}, function(data) {
-                var dataC = eval(data);
-                var downloads = [];
-                $.each(dataC.countries, function() {
-                    downloads[this.id] = this.value;
-                });
+<?php endforeach; ?>
 
+<div class="stats">
+    <?php foreach ($statistics as [$text, $count, $icon, $url]) : ?>
+        <a class="panel stat" href="<?= $utils->siteUrl($url) ?>">
+            <span class="stat-label"><i class="bi bi-<?= $icon ?>" aria-hidden="true"></i><?= $text ?></span>
+            <span class="stat-value number"><?= number_format($count) ?></span>
+        </a>
+    <?php endforeach; ?>
+</div>
 
-                $('#world-map').vectorMap({
-                    map: 'world_mill',
-                    backgroundColor: "#ffffff",
-                    series: {
-                        regions: [{
-                            values: downloads,
-                            scale: ["#e6e6e6", "#007bff"],
-                            normalizeFunction: 'polynomial'
-                        }],
-                        regionStyle: {
-                            hover: {
-                                fill: "#0056b3",
-                                cursor: "pointer",
-                            },
-                        },
-                    },
-                    onRegionTipShow: function(e, el, code) {
-                        if (typeof downloads[code] != "undefined") {
-                            el.html(el.html() + ' (Downloads - ' + downloads[code] + ')');
-                        }
-                    }
-                });
-            });
-        });
-    </script>
-</body>
+<div class="split split-wide">
+    <section class="panel">
+        <div class="panel-bar justify-content-between">
+            <h2 class="h6 mb-0"><?= $lang['admin']['uploads_30_days'] ?></h2>
+            <span class="text-secondary number"><?= number_format(array_sum($uploads_per_day)) ?></span>
+        </div>
+        <div class="panel-body">
+            <div class="chart" role="img" aria-label="<?= $lang['admin']['uploads_30_days'] ?>: <?= array_sum($uploads_per_day) ?>">
+                <?php foreach ($uploads_per_day as $day => $count) : ?>
+                    <div class="chart-bar" title="<?= $day ?>: <?= $count ?>">
+                        <span style="height: <?= round($count / $most_uploads * 100, 1) ?>%"></span>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <div class="chart-axis number">
+                <span><?= array_key_first($uploads_per_day) ?></span>
+                <span><?= array_key_last($uploads_per_day) ?></span>
+            </div>
+        </div>
+    </section>
 
-</html>
+    <section class="panel">
+        <div class="panel-bar">
+            <h2 class="h6 mb-0"><?= $lang['admin']['top_countries'] ?></h2>
+        </div>
+        <?php if (!$countries) : ?>
+            <?= $empty('geo-alt', $lang['admin']['no_countries']) ?>
+        <?php else : ?>
+            <ul class="meter-list">
+                <?php foreach ($countries as $code => $count) : ?>
+                    <li>
+                        <span><?= $utils->html($country_names[$code] ?? $code) ?></span>
+                        <span class="number text-secondary"><?= number_format($count) ?></span>
+                        <span class="meter"><span style="width: <?= round($count / max($countries) * 100, 1) ?>%"></span></span>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+</div>
+
+<div class="split">
+    <section class="panel">
+        <div class="panel-bar justify-content-between">
+            <h2 class="h6 mb-0"><?= $lang['admin']['latest_files'] ?></h2>
+            <a href="<?= $utils->siteUrl('/admin/files/view.php') ?>"><?= $lang['admin']['show_all'] ?></a>
+        </div>
+        <?php if (!$latest_files) : ?>
+            <?= $empty('folder2-open', $lang['admin']['no_files_yet']) ?>
+        <?php else : ?>
+            <ul class="item-list">
+                <?php foreach ($latest_files as $file) : ?>
+                    <?php $file_name = json_decode($file->file_data)->filename ?? $file->file_id; ?>
+                    <li>
+                        <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $upload->getIcon($file_name) ?>"></i></span>
+                        <div class="item-text">
+                            <a class="cell-title" href="<?= $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id)) ?>" target="_blank"><?= $utils->html($file_name) ?></a>
+                            <div class="text-secondary"><?= $utils->html($file->owner ?? $lang['admin']['guest']) ?></div>
+                        </div>
+                        <time class="text-secondary number text-nowrap"><?= $date($file->uploaded_at) ?></time>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+
+    <section class="panel">
+        <div class="panel-bar justify-content-between">
+            <h2 class="h6 mb-0"><?= $lang['admin']['latest_users'] ?></h2>
+            <a href="<?= $utils->siteUrl('/admin/users/view.php') ?>"><?= $lang['admin']['show_all'] ?></a>
+        </div>
+        <ul class="item-list">
+            <?php foreach ($latest_users as $u) : ?>
+                <?php [$status, $color] = $user->getStatus($u); ?>
+                <li>
+                    <span class="avatar" aria-hidden="true"><?= $utils->html(mb_substr(html_entity_decode($u->username, ENT_QUOTES), 0, 1)) ?></span>
+                    <div class="item-text">
+                        <a class="cell-title" href="<?= $utils->siteUrl("/admin/users/edit.php?id={$u->id}") ?>"><?= $utils->html($u->username) ?></a>
+                        <div class="text-secondary"><?= $utils->html($u->email) ?></div>
+                    </div>
+                    <span class="tag <?= $color ?>"><?= $lang['admin']["status_{$status}"] ?></span>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
+</div>
+
+<?php include_once 'components/layout-footer.php'; ?>

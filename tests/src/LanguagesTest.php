@@ -78,7 +78,7 @@ final class LanguagesTest extends TestCase
             $texts = $this->load($file)['admin'];
 
             self::assertSame(array_keys($english), array_keys(array_filter($texts)), basename($file));
-            self::assertSame(3, substr_count($texts['results'], '%d'), basename($file));
+            self::assertSame(1, preg_match('/\{from\}.+\{to\}.+\{total\}/', $texts['results']), basename($file));
         }
     }
 

@@ -609,83 +609,12 @@ class Utils
     }
 
     /**
-     * Load alerts when needed
+     * Check if a module is installed
      *
-     * @param string $msg
-     *  The message you want to show
      * @param string $module
-     *  The module name you want to show
-     * @return void
+     *  The name of its folder
+     * @return bool
      */
-    public function loadAlerts($msg, $module = "user")
-    {
-        $status = "success";
-        $icon = "check-circle";
-
-        switch ($msg) {
-            case "{$module}_created":
-                $msg = "{$module} has been created";
-                break;
-            case "{$module}_updated":
-                $msg = "{$module} has been updated";
-                break;
-            case "{$module}_deleted":
-                $msg = "{$module} has been deleted";
-                break;
-            case "{$module}_enabled":
-                $msg = "{$module} has been enabled";
-                break;
-            case "{$module}_disabled":
-                $msg = "{$module} has been disabled";
-                break;
-            case "{$module}_added":
-                $msg = "{$module} has been added";
-                break;
-            case "already_exists":
-                $msg = "This {$module} already exists";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "invalid_username":
-                $msg = "The username must have 1 to 25 characters and can't contain @";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "invalid_email":
-                $msg = "The email address is not valid";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "invalid_size":
-                $msg = "The size limit must look like 150 MB";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "too_long":
-                $msg = "Settings can't be longer than 225 characters";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "csrf":
-                $msg = "CSRF token is invalid.";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "forbidden":
-                $msg = "Sorry, but you can't delete this {$module}!";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "error":
-                $msg = "An unexpected error has occurred";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-        }
-
-        echo $this->alert($msg, $status, $icon);
-    }
-
     public function module_exist($module)
     {
         return file_exists(APP_PATH . "modules/$module/main.php");

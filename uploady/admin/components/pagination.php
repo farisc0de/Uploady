@@ -15,7 +15,7 @@ $previous_number = 0;
 ?>
 <div class="panel-bar justify-content-between">
     <span class="text-secondary small number">
-        <?= sprintf($lang['admin']['results'], $first_result, min($total, $first_result + $per_page - 1), $total) ?>
+        <?= strtr($lang['admin']['results'], ['{from}' => $first_result, '{to}' => min($total, $first_result + $per_page - 1), '{total}' => $total]) ?>
     </span>
 
     <?php if ($last_page > 1) : ?>

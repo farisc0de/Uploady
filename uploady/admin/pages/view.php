@@ -1,137 +1,66 @@
 <?php
 include_once '../session.php';
 include_once 'logic/viewLogic.php';
+
+$page_title = $lang['admin']['pages'];
+$page_text = $lang['admin']['pages_text'];
+$page_actions = '<a class="btn btn-primary" href="' . $utils->siteUrl('/admin/pages/add.php') . '">'
+    . '<i class="bi bi-plus-lg me-2" aria-hidden="true"></i>' . $lang['admin']['new_page'] . '</a>';
+
+include_once '../components/layout-header.php';
+include_once '../components/table-tools.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>View pages - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-    <?php $utils->style(
-        'https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css'
-    ); ?>
-</head>
+<div class="panel" data-table>
+    <form method="post" action="<?= $utils->siteUrl('/admin/pages/actions/delete.php') ?>">
+        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+        <?= $selection_bar ?>
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <?php if (isset($msg)) : ?>
-
-                        <?php $utils->loadAlerts($msg, "page");  ?>
-
-                    <?php endif; ?>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-users mr-1"></i>
-                            Manage Pages
-                        </div>
-                        <form method="POST" action="<?= $utils->siteUrl('/admin/pages/actions/delete.php') ?>">
-                            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-                            <div class="card-body">
-                                <div class="table-responsive border pl-2 pb-2 pt-2 pr-2 pb-2 rounded">
-                                    <table class="table nowrap table-bordered" width="100%" id="dataTable" cellspacing="0">
-                                        <thead>
-                                            <tr>
-                                                <th>
-                                                    <div class="custom-control custom-checkbox">
-                                                        <input type="checkbox" class="custom-control-input" id="select-all" name="select-all">
-                                                        <label class="custom-control-label" for="select-all"><span class="sr-only">Select all</span></label>
-                                                    </div>
-                                                </th>
-                                                <th>Page Slug</th>
-                                                <th>Is Deletable</th>
-                                                <th>Created at</th>
-                                                <th>Settings</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($pages as $p) : ?>
-                                                <tr>
-                                                    <td>
-                                                        <div class="custom-control custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" id="page_<?= $p->id ?>" name="slug[]" value="<?= $p->slug; ?>" />
-                                                            <label class="custom-control-label" for="page_<?= $p->id; ?>"><span class="sr-only">Select <?= htmlspecialchars($p->slug, ENT_QUOTES, 'UTF-8', false); ?></span></label>
-                                                        </div>
-                                                    </td>
-                                                    <td><?= $p->slug; ?>
-                                                    </td>
-                                                    <td><?= $p->deletable ? "true" : "false"; ?></td>
-                                                    <td><?= $p->created_at ?></td>
-                                                    <td>
-                                                        <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/pages/edit.php?pageid=' . $p->id); ?>">
-                                                            Edit Page
-                                                        </a>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
+        <table class="table table-hover data-table">
+            <thead>
+                <tr>
+                    <?= $check_all ?>
+                    <th scope="col"><?= $lang['admin']['page'] ?></th>
+                    <th scope="col"><?= $lang['admin']['languages'] ?></th>
+                    <th scope="col"><?= $lang['admin']['created'] ?></th>
+                    <th class="cell-actions" scope="col"><span class="visually-hidden"><?= $lang['general']['actions'] ?></span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($pages as $p) : ?>
+                    <?php $public_url = $utils->siteUrl('/page.php?s=' . urlencode(html_entity_decode($p->slug, ENT_QUOTES))); ?>
+                    <tr>
+                        <?= $row_check('slug', $p->slug, $p->slug, !$p->deletable) ?>
+                        <td>
+                            <a class="cell-title" href="<?= $public_url ?>" target="_blank"><?= $utils->html($p->slug) ?></a>
+                            <?php if (!$p->deletable) : ?>
+                                <span class="tag ms-1"><?= $lang['admin']['built_in'] ?></span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="cell-detail" data-label="<?= $lang['admin']['languages'] ?>">
+                            <div class="d-flex flex-wrap gap-1">
+                                <?php foreach ($active_languages as $language) : ?>
+                                    <?php $id = $translated[$p->id][$language->id] ?? null; ?>
+                                    <?php if ($id) : ?>
+                                        <a class="tag tag-success" href="<?= $utils->siteUrl("/admin/translations/edit.php?id={$id}") ?>" title="<?= $lang['general']['edit'] ?>: <?= $language->language ?>"><?= $language->language_code ?></a>
+                                    <?php else : ?>
+                                        <a class="tag" href="<?= $utils->siteUrl("/admin/translations/new.php?page={$p->id}&amp;language={$language->id}") ?>" title="<?= $lang['admin']['new_translation'] ?>: <?= $language->language ?>"><i class="bi bi-plus" aria-hidden="true"></i><?= $language->language_code ?></a>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
                             </div>
-                            <div class="card-footer">
-                                <button type="submit" class="btn btn-primary">
-                                    Delete Page
-                                </button>
-                                <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/pages/add.php'); ?>">
-                                    Create Page
-                                </a>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
-        </div>
-    </div>
-    <?php include_once '../components/js.php'; ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js'
-    ); ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js'
-    ); ?>
-    <script>
-        // Call the dataTables jQuery plugin
-        $(document).ready(function() {
-            $("#dataTable").DataTable({
-                ordering: true,
+                        </td>
+                        <td class="cell-detail number text-nowrap" data-label="<?= $lang['admin']['created'] ?>"><?= $date($p->created_at) ?></td>
+                        <?= $row_menu($p->slug, [
+                            [$public_url, 'box-arrow-up-right', $lang['admin']['open_page']],
+                            [$utils->siteUrl("/admin/pages/edit.php?pageid={$p->id}"), 'pencil', $lang['admin']['change_address']],
+                        ], $p->deletable ? $p->slug : null) ?>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
 
-                select: {
-                    style: "multi",
-                },
-                order: [
-                    [1, null]
-                ],
-                columnDefs: [{
-                    targets: 0,
-                    orderable: false,
-                }, ],
-            });
-        });
-        $("#select-all").click(function(event) {
-            if (this.checked) {
-                $(":checkbox").each(function() {
-                    if ($(this).prop('disabled') == false) {
-                        this.checked = true;
-                    }
-                });
-            } else {
-                $(":checkbox").each(function() {
-                    this.checked = false;
-                });
-            }
-        });
-    </script>
-</body>
+        <?= $delete_dialog($lang['admin']['delete_pages'], $lang['admin']['cannot_undo']) ?>
+    </form>
+</div>
 
-</html>
+<?php include_once '../components/layout-footer.php'; ?>

@@ -52,6 +52,36 @@ class Role
     }
 
     /**
+     * Get all roles with the number of their users
+     *
+     * @return array
+     *  Return the rows with user_count
+     */
+    public function getAllWithUsers(): array
+    {
+        $this->db->prepare(
+            "SELECT roles.*, (SELECT COUNT(*) FROM users WHERE users.role = roles.id) AS user_count FROM roles ORDER BY roles.id"
+        );
+        $this->db->execute();
+
+        return $this->db->resultset();
+    }
+
+    /**
+     * Check if a role can be deleted
+     *
+     * @param object $role
+     *  A row of getAllWithUsers
+     * @return bool
+     *  Return false if it has users or if it is User, Guest or Admin, because the
+     *  code uses their ids
+     */
+    public function canDelete($role): bool
+    {
+        return $role->id > 3 && $role->user_count == 0;
+    }
+
+    /**
      * Get a role
      *
      * @param string $role

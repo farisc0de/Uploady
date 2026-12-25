@@ -1,138 +1,51 @@
-<?php include_once '../session.php'; ?>
-<?php include_once './logic/view.php'; ?>
-<!DOCTYPE html>
-<html lang="en">
+<?php
+include_once '../session.php';
+include_once 'logic/view.php';
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>View Translations - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-    <?php $utils->style(
-        'https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css'
-    ); ?>
-</head>
+$page_title = $lang['admin']['page_translations'];
+$page_text = $lang['admin']['page_translations_text'];
+$page_actions = '<a class="btn btn-primary" href="' . $utils->siteUrl('/admin/translations/new.php') . '">'
+    . '<i class="bi bi-plus-lg me-2" aria-hidden="true"></i>' . $lang['admin']['new_translation'] . '</a>';
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
+include_once '../components/layout-header.php';
+include_once '../components/table-tools.php';
+?>
 
-                    <?php if (isset($msg)) : ?>
+<div class="panel" data-table>
+    <?php if (!$page_translations) : ?>
+        <?= $empty('translate', $lang['admin']['no_translations']) ?>
+    <?php else : ?>
+        <form method="post" action="<?= $utils->siteUrl('/admin/translations/actions/delete.php') ?>">
+            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+            <?= $selection_bar ?>
 
-                        <?php $utils->loadAlerts($msg, "translation");  ?>
+            <table class="table table-hover data-table">
+                <thead>
+                    <tr>
+                        <?= $check_all ?>
+                        <th scope="col"><?= $lang['admin']['page_name'] ?></th>
+                        <th scope="col"><?= $lang['admin']['page'] ?></th>
+                        <th scope="col"><?= $lang['admin']['language'] ?></th>
+                        <th class="cell-actions" scope="col"><span class="visually-hidden"><?= $lang['general']['actions'] ?></span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($page_translations as $translation) : ?>
+                        <?php $edit_url = $utils->siteUrl("/admin/translations/edit.php?id={$translation->id}"); ?>
+                        <tr>
+                            <?= $row_check('translations', $translation->id, $translation->title) ?>
+                            <td><a class="cell-title" href="<?= $edit_url ?>"><?= $utils->html($translation->title) ?></a></td>
+                            <td class="cell-detail" data-label="<?= $lang['admin']['page'] ?>"><?= $utils->html($slugs[$translation->page_id] ?? '') ?></td>
+                            <td class="cell-detail" data-label="<?= $lang['admin']['language'] ?>"><?= $utils->html($language_names[$translation->language_id] ?? '') ?></td>
+                            <?= $row_menu($translation->title, [[$edit_url, 'pencil', $lang['general']['edit']]], $translation->id) ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
 
-                    <?php endif; ?>
+            <?= $delete_dialog($lang['admin']['delete_translations'], $lang['admin']['cannot_undo']) ?>
+        </form>
+    <?php endif; ?>
+</div>
 
-                    <form method="POST" action="actions/delete.php">
-
-                        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-
-                        <div class="card mb-4">
-                            <div class="card-header">
-                                <i class="fas fa-table mr-1"></i>
-                                View Translations
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive border pl-2 pb-2 pt-2 pr-2 pb-2 rounded">
-                                    <table class="table nowrap table-bordered" width="100%" id="dataTable" cellspacing="0">
-                                        <thead>
-                                            <tr>
-                                                <th>
-                                                    <div class="custom-control custom-checkbox">
-                                                        <input type="checkbox" class="custom-control-input" id="select-all" name="select-all">
-                                                        <label class="custom-control-label" for="select-all"><span class="sr-only">Select all</span></label>
-                                                    </div>
-                                                </th>
-                                                <th>Page Title</th>
-                                                <th>Language</th>
-                                                <th>Settings</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($page_translations as $translation) : ?>
-                                                <tr>
-                                                    <td>
-                                                        <div class="custom-control custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" id="role_<?= $translation->id ?>" name="translations[]" value="<?= $translation->id; ?>" />
-                                                            <label class="custom-control-label" for="role_<?= $translation->id; ?>"><span class="sr-only">Select <?= htmlspecialchars($translation->title, ENT_QUOTES, 'UTF-8', false); ?></span></label>
-                                                        </div>
-                                                    </td>
-                                                    <td><?= $translation->title; ?>
-                                                    </td>
-                                                    <td><?= $languages[$translation->language_id - 1]->language; ?></td>
-                                                    <td>
-                                                        <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/translations/edit.php?id=' . $translation->id); ?>">
-                                                            Edit Translation
-                                                        </a>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div class="card-footer">
-                                <button type="submit" class="btn btn-primary">
-                                    Delete Translations
-                                </button>
-                                <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/translations/new.php'); ?>">
-                                    Create Translation
-                                </a>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
-        </div>
-    </div>
-    <?php include_once '../components/js.php'; ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js'
-    ); ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js'
-    ); ?>
-    <script>
-        // Call the dataTables jQuery plugin
-        $(document).ready(function() {
-            $("#dataTable").DataTable({
-                ordering: true,
-
-                select: {
-                    style: "multi",
-                },
-                order: [
-                    [1, null]
-                ],
-                columnDefs: [{
-                    targets: 0,
-                    orderable: false,
-                }, ],
-            });
-        });
-
-        $("#select-all").click(function(event) {
-            if (this.checked) {
-                $(":checkbox").each(function() {
-                    if ($(this).prop('disabled') == false) {
-                        this.checked = true;
-                    }
-                });
-            } else {
-                $(":checkbox").each(function() {
-                    this.checked = false;
-                });
-            }
-        });
-    </script>
-</body>
-
-</html>
+<?php include_once '../components/layout-footer.php'; ?>
