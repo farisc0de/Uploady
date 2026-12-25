@@ -74,6 +74,55 @@ class Page
     }
 
     /**
+     * Get the pages for the footer and the page menu
+     *
+     * @param string $language
+     *  The language code
+     * @return array
+     *  Return the titles with the slugs as keys. Pages without content are left out
+     */
+    public function getMenu($language): array
+    {
+        $query = "SELECT pages.slug, COALESCE(own.title, english.title) AS title FROM pages
+            LEFT JOIN pages_translation own ON own.page_id = pages.id
+                AND own.language_id = (SELECT MIN(id) FROM languages WHERE language_code = :language)
+            LEFT JOIN pages_translation english ON english.page_id = pages.id
+                AND english.language_id = (SELECT MIN(id) FROM languages WHERE language_code = 'en')
+            WHERE %s AND COALESCE(own.title, english.title) IS NOT NULL ORDER BY pages.id";
+
+        try {
+            $this->db->prepare(sprintf($query, "pages.in_menu = 1"));
+            $this->db->bind(":language", $language, \PDO::PARAM_STR);
+            $this->db->execute();
+        } catch (\PDOException) {
+            // The column is missing if the database could not be upgraded
+            $this->db->prepare(sprintf($query, "pages.deletable = 0"));
+            $this->db->bind(":language", $language, \PDO::PARAM_STR);
+            $this->db->execute();
+        }
+
+        return array_column($this->db->resultset(), 'title', 'slug');
+    }
+
+    /**
+     * Show a page in the footer and the page menu, or hide it
+     *
+     * @param int $id
+     *  The page id
+     * @param bool $in_menu
+     *  The new state
+     * @return bool
+     */
+    public function setInMenu($id, $in_menu): bool
+    {
+        $this->db->prepare("UPDATE pages SET in_menu = :in_menu WHERE id = :id");
+        $this->db->bind(":in_menu", $in_menu ? 1 : 0, \PDO::PARAM_INT);
+        $this->db->bind(":id", $id, \PDO::PARAM_INT);
+
+        return $this->db->execute();
+    }
+
+    /**
      * Update a page in the database
      *
      * @param string $slug
@@ -107,7 +156,8 @@ class Page
     /**
      * Add a new page to the database
      *
-     * @return bool
+     * @return int
+     *  Return the id of the page
      */
     public function add($slug)
     {
@@ -115,8 +165,13 @@ class Page
 
         $this->db->bind(":slug", $slug, \PDO::PARAM_STR);
         $this->db->bind(":is_deletable", true, \PDO::PARAM_BOOL);
+        $this->db->execute();
 
-        return $this->db->execute();
+        $this->db->prepare("SELECT MAX(id) AS id FROM pages WHERE slug = :slug");
+        $this->db->bind(":slug", $slug, \PDO::PARAM_STR);
+        $this->db->execute();
+
+        return (int) $this->db->single()->id;
     }
 
     /**
@@ -194,7 +249,7 @@ class Page
      */
     public function getSlug($id)
     {
-        $this->db->prepare("SELECT slug FROM pages WHERE id = :id");
+        $this->db->prepare("SELECT * FROM pages WHERE id = :id");
 
         $this->db->bind(":id", $id, \PDO::PARAM_INT);
 

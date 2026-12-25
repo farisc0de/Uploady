@@ -16,60 +16,75 @@ $title = $lang['general']['account_settings'];
     'attack' => [$lang['general']['attack_error'], 'danger'],
 ][is_string($_GET['msg'] ?? null) ? $_GET['msg'] : ''] ?? [null, null];
 
+$band = ['title' => $title];
+
 include_once APP_PATH . 'components/header.php';
 ?>
 
-<div class="account">
-    <h1><?= $title ?></h1>
-
+<div class="sections">
     <?php if ($message) : ?>
         <?= $utils->alert($message, $color, $color === 'success' ? 'check-circle' : 'x-circle') ?>
     <?php endif; ?>
 
-    <form class="panel" method="post" action="<?= $utils->siteUrl('/profile/actions/update.php') ?>">
-        <?= $utils->input('id', $data->id); ?>
-        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-
-        <div class="panel-body">
-            <?= Form::input('username', $lang['general']['username'], $data->username, ['required' => true, 'maxlength' => 25, 'pattern' => '[^@]+', 'autocomplete' => 'username'], $lang['admin']['username_help']) ?>
-            <?= Form::input('email', $lang['general']['email'], $data->email, ['type' => 'email', 'required' => true, 'autocomplete' => 'email']) ?>
-            <?= Form::password('password', $lang['general']['new_password'], $password_texts, ['autocomplete' => 'new-password'], '', $lang['general']['keep_empty_msg']) ?>
+    <section class="section">
+        <div class="section-text">
+            <h2><?= $lang['general']['profile'] ?></h2>
+            <p><?= $lang['general']['profile_text'] ?></p>
         </div>
+        <form class="panel" method="post" action="<?= $utils->siteUrl('/profile/actions/update.php') ?>">
+            <?= $utils->input('id', $data->id); ?>
+            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
-        <div class="panel-foot">
-            <button class="btn btn-primary" type="submit"><?= $lang['admin']['save'] ?></button>
-        </div>
-    </form>
+            <div class="panel-body">
+                <?= Form::input('username', $lang['general']['username'], $data->username, ['required' => true, 'maxlength' => 25, 'pattern' => '[^@]+', 'autocomplete' => 'username'], $lang['admin']['username_help']) ?>
+                <?= Form::input('email', $lang['general']['email'], $data->email, ['type' => 'email', 'required' => true, 'autocomplete' => 'email']) ?>
+                <?= Form::password('password', $lang['general']['new_password'], $password_texts, ['autocomplete' => 'new-password'], '', $lang['general']['keep_empty_msg']) ?>
+            </div>
 
-    <section class="panel panel-bar justify-content-between">
-        <div>
-            <h2 class="h6 mb-1">
-                <?= $lang['general']['two_factor_authentication'] ?>
-                <span class="tag ms-1 <?= $data->otp_status ? 'tag-success' : '' ?>"><?= $lang['admin'][$data->otp_status ? 'on' : 'off'] ?></span>
-            </h2>
-            <span class="text-secondary"><?= $lang['general']['2fa_info'] ?></span>
-        </div>
-        <a class="btn btn-default" href="<?= $utils->siteUrl('/profile/auth.php') ?>"><?= $lang['general'][$data->otp_status ? 'disable_two_factor_btn' : 'enable_two_factor_btn'] ?></a>
+            <div class="panel-foot">
+                <button class="btn btn-primary" type="submit"><?= $lang['admin']['save'] ?></button>
+            </div>
+        </form>
     </section>
 
-    <section class="panel panel-body">
-        <h2 class="h6 mb-1"><label for="api_key"><?= $lang['general']['api_key'] ?></label></h2>
-        <p class="text-secondary"><?= $lang['general']['api_key_help'] ?></p>
-        <div class="input-row">
-            <input class="form-control" type="text" id="api_key" value="<?= $utils->html($data->api_key) ?>" readonly dir="ltr">
-            <button class="btn btn-default" type="button" data-copy-from="api_key" data-copied="<?= $lang['general']['copied'] ?>">
-                <i class="bi bi-copy me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy'] ?></span>
-            </button>
+    <section class="section">
+        <div class="section-text">
+            <h2><?= $lang['general']['two_factor_authentication'] ?></h2>
+            <p><?= $lang['general']['2fa_info'] ?></p>
+        </div>
+        <div class="panel panel-bar justify-content-between">
+            <span>
+                <i class="bi bi-shield-<?= $data->otp_status ? 'check' : 'exclamation' ?> me-2" aria-hidden="true"></i><?= $lang['admin']['status'] ?>
+                <span class="tag ms-1 <?= $data->otp_status ? 'tag-success' : 'tag-warning' ?>"><?= $lang['admin'][$data->otp_status ? 'on' : 'off'] ?></span>
+            </span>
+            <a class="btn btn-default" href="<?= $utils->siteUrl('/profile/auth.php') ?>"><?= $lang['general'][$data->otp_status ? 'disable_two_factor_btn' : 'enable_two_factor_btn'] ?></a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-text">
+            <h2><label for="api_key"><?= $lang['general']['api_key'] ?></label></h2>
+            <p><?= $lang['general']['api_key_help'] ?></p>
+        </div>
+        <div class="panel panel-body">
+            <div class="input-row">
+                <input class="form-control" type="text" id="api_key" value="<?= $utils->html($data->api_key) ?>" readonly dir="ltr">
+                <button class="btn btn-default" type="button" data-copy-from="api_key" data-copied="<?= $lang['general']['copied'] ?>">
+                    <i class="bi bi-copy me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy'] ?></span>
+                </button>
+            </div>
         </div>
     </section>
 
     <?php if ($data->role != 3) : ?>
-        <section class="panel panel-bar justify-content-between">
-            <div>
-                <h2 class="h6 mb-1"><?= $lang['general']['delete_account'] ?></h2>
-                <span class="text-secondary"><?= $lang['general']['delete_account_warning'] ?></span>
+        <section class="section">
+            <div class="section-text">
+                <h2><?= $lang['general']['delete_account'] ?></h2>
+                <p><?= $lang['general']['delete_account_warning'] ?></p>
             </div>
-            <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-account"><?= $lang['general']['delete_account'] ?></button>
+            <div class="panel panel-body">
+                <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-account"><?= $lang['general']['delete_account'] ?></button>
+            </div>
         </section>
 
         <div class="modal fade" id="delete-account" tabindex="-1" aria-labelledby="delete-account-title" aria-hidden="true">

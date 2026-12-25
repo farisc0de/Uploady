@@ -5,7 +5,7 @@ include_once 'components/header.php';
 ?>
 
 <div class="notice panel">
-    <i class="bi bi-trash" aria-hidden="true"></i>
+    <span class="notice-icon" aria-hidden="true"><i class="bi bi-trash"></i></span>
     <h1><?= $msg ?></h1>
 
     <?php if (isset($confirm)) : ?>

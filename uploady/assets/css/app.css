@@ -468,6 +468,24 @@ a.tag:hover {
     grid-row: 1;
   }
 
+  /* There is only space for the icon next to a long name */
+  .data-table .cell-actions [data-copy] {
+    padding-inline: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .data-table .cell-actions [data-copy] .bi {
+    margin: 0 !important;
+  }
+
+  .data-table .cell-actions [data-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   /* Tables without checkboxes have one column less */
   .data-table > tbody > tr:not(:has(.cell-check)) {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -578,7 +596,7 @@ a.tag:hover {
   align-items: center;
   gap: 0.375rem;
   height: 3.75rem;
-  padding-inline: 1.5rem;
+  padding-inline: 2rem;
   background: var(--app-surface);
   border-bottom: 1px solid var(--bs-border-color);
 }
@@ -597,9 +615,8 @@ a.tag:hover {
 .app-content {
   flex: 1;
   width: 100%;
-  max-width: 84rem;
-  margin-inline: auto;
-  padding: 1.75rem 1.5rem 3rem;
+  max-width: 110rem;
+  padding: 1.75rem 2rem 3rem;
 }
 
 .app-header {
@@ -621,7 +638,7 @@ a.tag:hover {
 }
 
 .app-footer {
-  padding: 1rem 1.5rem;
+  padding: 1rem 2rem;
   font-size: 0.8125rem;
   color: var(--bs-secondary-color);
 }
@@ -698,7 +715,7 @@ a.tag:hover {
 }
 
 .form-panel {
-  max-width: 44rem;
+  max-width: 52rem;
 }
 
 .field:not(:last-child),
@@ -712,7 +729,8 @@ a.tag:hover {
   gap: 1.25rem;
 }
 
-.field-row > .field {
+.field-row > .field,
+.field-row.panel-body {
   margin-bottom: 0;
 }
 
@@ -774,7 +792,7 @@ a.tag:hover {
 
 .settings {
   display: grid;
-  grid-template-columns: 13rem minmax(0, 46rem);
+  grid-template-columns: 13rem minmax(0, 60rem);
   align-items: start;
   gap: 1.5rem;
 }

@@ -38,12 +38,12 @@ if ($file) {
         $qr_provider->getQRCodeImage($utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id)), 200)
     );
 
+    $extension = strtoupper(pathinfo($file_data->filename, PATHINFO_EXTENSION));
+
     $details = array_filter([
-        $lang["general"]['file_type'] => $type,
-        $lang["general"]['upload_date'] => date('Y-m-d', strtotime($file->uploaded_at)),
+        $lang["admin"]['uploaded'] => date('Y-m-d', strtotime($file->uploaded_at)),
         $lang["general"]['download_count'] => $downloads . ($access->maxDownloads($file) ? " / {$access->maxDownloads($file)}" : ''),
         $lang["general"]['expires'] => $access->expiryDate($file),
-        'SHA-256' => $file_data->hash ?? '',
     ], fn($value) => $value !== '' && $value !== null);
 } else {
     http_response_code(404);

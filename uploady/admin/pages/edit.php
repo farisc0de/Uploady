@@ -4,7 +4,7 @@ include_once 'logic/editLogic.php';
 
 use Uploady\Form;
 
-$page_title = $lang['admin']['change_address'];
+$page_title = $lang['admin']['page_settings'];
 $page_parent = ['/admin/pages/view.php', $lang['admin']['pages']];
 
 include_once '../components/layout-header.php';
@@ -16,6 +16,7 @@ include_once '../components/layout-header.php';
 
     <div class="panel-body">
         <?= Form::input('slug', $lang['admin']['page_address'], $slug, ['required' => true], $lang['admin']['page_address_help']) ?>
+        <?= Form::switch('in_menu', $lang['admin']['in_menu'], $page_data->in_menu ?? 0, $lang['admin']['in_menu_help']) ?>
     </div>
 
     <div class="panel-foot">

@@ -34,7 +34,6 @@
     "trust_device": "Trust Device for 30 days",
     "login_button": "Login",
     "delete_file_title": "Delete File",
-    "upload_date": "Upload Date",
     "download_button": "Download",
     "token_expired_title": "Token Expired",
     "token_expired_head": "Token Expired",
@@ -128,10 +127,9 @@
     "password_fair": "Fair",
     "password_good": "Good",
     "password_strong": "Strong",
-    "share_file": "Share File",
+    "share_file": "Link",
     "copy_link": "Copy link",
     "scan_to_download": "Scan to download",
-    "file_details": "File Details",
     "api_key": "API Key",
     "username": "Username",
     "email": "Email Address",
@@ -191,7 +189,6 @@
     "copy": "Copy",
     "copy_all_links": "Copy all links",
     "recent_uploads": "Recent uploads",
-    "your_file": "This is your file",
     "expires": "Expires",
     "never": "Never",
     "zero_means_never": "0 keeps the file until you delete it",
@@ -205,7 +202,16 @@
     "filter_sharpen": "Sharpness",
     "filter_stackblur": "Blur",
     "filter_hue": "Hue",
-    "filter_sepia": "Sepia"
+    "filter_sepia": "Sepia",
+    "on_this_page": "On this page",
+    "share_own_file": "Do you want to share a file too?",
+    "share_file_text": "Everyone who has this link can download the file.",
+    "expiry_title": "Automatic deletion",
+    "expiry_text": "The file is deleted as soon as one of the limits is reached.",
+    "profile": "Profile",
+    "profile_text": "You can log in with your username or your email address.",
+    "not_your_file": "You can't change this file",
+    "not_your_file_text": "It does not exist, or someone else uploaded it."
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -222,14 +228,11 @@
     "my_files": "My Files",
     "settings": "Settings",
     "dashboard": "Dashboard",
-    "about": "About Us",
-    "tos": "Terms of Service",
     "logout": "Logout",
     "account": "Account",
     "admin": "Administration",
     "change_language": "Change Language",
-    "upload": "Upload",
-    "privacy": "Privacy Policy"
+    "upload": "Upload"
   },
   "theme": {
     "light": "Light",
@@ -350,9 +353,8 @@
     "created": "Created",
     "new_page": "New page",
     "create_page": "Create page",
-    "change_address": "Change address",
     "page_address": "Address of the page",
-    "page_address_help": "A short name for the link, for example faq. Add the content in the next step, under Page translations.",
+    "page_address_help": "The last part of the link, for example faq",
     "delete_pages": "Delete the selected pages and their translations?",
     "page_translations_text": "The title and the content of your pages in each language.",
     "new_translation": "New translation",
@@ -439,6 +441,14 @@
     "msg_settings_updated": "The settings were saved.",
     "msg_invalid_size": "The size must look like 150 MB.",
     "msg_too_long": "Settings can't be longer than 225 characters.",
-    "type_other": "Other"
+    "type_other": "Other",
+    "page_settings": "Page settings",
+    "in_menu": "Show in the footer and the page menu",
+    "in_menu_help": "Hidden pages can still be opened with their link",
+    "in_menu_short": "In menu",
+    "yes": "Yes",
+    "no": "No",
+    "page_language_help": "You can add other languages later",
+    "msg_page_published": "The page was created."
   }
 }

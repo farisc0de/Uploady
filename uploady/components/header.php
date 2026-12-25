@@ -2,7 +2,9 @@
 
 // The top of every public page.
 // $title: the title of the page, $page: its name in the navigation,
-// $page_scripts: more files from the assets folder
+// $page_scripts: more files from the assets folder,
+// $band: the heading at the top [title, text, back => [address, text], actions => HTML,
+// is_dark], $full_width: the page creates its own containers
 
 // The address of this page with other parameters
 $page_url = fn($changes) => '?' . $utils->html(http_build_query(
@@ -20,10 +22,14 @@ $page_title = $utils->html(html_entity_decode($title, ENT_QUOTES));
 $sent = fn($key) => is_string($_POST[$key] ?? null) ? htmlspecialchars($_POST[$key], ENT_QUOTES, 'UTF-8') : '';
 $password_texts = [$lang['general']['show_password'], $lang['general']['hide_password']];
 
+// Only pages with content are shown
+$menu_pages = (new Uploady\Page($db, $localization))->getMenu($language);
+$page_link = fn($slug) => $utils->siteUrl('/page.php?s=' . urlencode(html_entity_decode($slug, ENT_QUOTES)));
+
 $site_links = array_filter([
-    'index' => ['/index.php', $lang['navbar']['upload'], 'cloud-arrow-up'],
-    'myFiles' => $is_logged_in ? ['/profile/my_files.php', $lang['navbar']['my_files'], 'folder2'] : null,
-    'about' => ['/page.php?s=about', $lang['navbar']['about'], 'info-circle'],
+    'index' => [$utils->siteUrl('/index.php'), $lang['navbar']['upload']],
+    'myFiles' => $is_logged_in ? [$utils->siteUrl('/profile/my_files.php'), $lang['navbar']['my_files']] : null,
+    'about' => isset($menu_pages['about']) ? [$page_link('about'), $utils->html($menu_pages['about'])] : null,
 ]);
 ?>
 <!DOCTYPE html>
@@ -64,7 +70,7 @@ $site_links = array_filter([
 
             <nav class="site-nav" aria-label="<?= $lang['admin']['navigation'] ?>">
                 <?php foreach ($site_links as $link_page => [$link_url, $link_text]) : ?>
-                    <a href="<?= $utils->siteUrl($link_url) ?>" <?= $page === $link_page ? 'aria-current="page"' : '' ?>><?= $link_text ?></a>
+                    <a href="<?= $link_url ?>" <?= $page === $link_page ? 'aria-current="page"' : '' ?>><?= $link_text ?></a>
                 <?php endforeach; ?>
             </nav>
 
@@ -124,4 +130,24 @@ $site_links = array_filter([
         </div>
     </header>
 
-    <main class="site-main site-width" id="content">
+    <main id="content">
+        <?php if (isset($band)) : ?>
+            <div class="band <?= empty($band['is_dark']) ? '' : 'band-dark' ?>">
+                <div class="site-width">
+                    <div class="band-text">
+                        <?php if (isset($band['back'])) : ?>
+                            <a class="back-link" href="<?= $utils->siteUrl($band['back'][0]) ?>"><?= $band['back'][1] ?></a>
+                        <?php endif; ?>
+                        <h1><?= $utils->html($band['title']) ?></h1>
+                        <?php if (!empty($band['text'])) : ?>
+                            <p><?= $band['text'] ?></p>
+                        <?php endif; ?>
+                    </div>
+                    <?= $band['actions'] ?? '' ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <?php if (empty($full_width)) : ?>
+            <div class="site-main site-width">
+        <?php endif; ?>

@@ -1,16 +1,16 @@
 <?php
 include_once '../session.php';
 include_once 'logic/myFilesLogic.php';
+
+$band = [
+    'title' => $lang['general']['my_files_title'],
+    'actions' => '<a class="btn btn-primary" href="' . $utils->siteUrl('/index.php') . '"><i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i>'
+        . $lang['general']['upload_form_card_title'] . '</a>',
+];
+
 include_once APP_PATH . 'components/header.php';
 include_once APP_PATH . 'components/table-tools.php';
 ?>
-
-<div class="app-header">
-    <h1><?= $lang['general']['my_files_title'] ?></h1>
-    <a class="btn btn-primary" href="<?= $utils->siteUrl('/index.php') ?>">
-        <i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i><?= $lang['general']['upload_form_card_title'] ?>
-    </a>
-</div>
 
 <?php if (($_GET['msg'] ?? '') === 'file_deleted') : ?>
     <?= $utils->alert($lang['general']['delete_files_success'], 'success', 'check-circle') ?>

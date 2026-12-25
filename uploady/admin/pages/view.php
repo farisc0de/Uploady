@@ -22,6 +22,7 @@ include_once APP_PATH . 'components/table-tools.php';
                     <?= $check_all ?>
                     <th scope="col"><?= $lang['admin']['page'] ?></th>
                     <th scope="col"><?= $lang['admin']['languages'] ?></th>
+                    <th scope="col"><?= $lang['admin']['in_menu_short'] ?></th>
                     <th scope="col"><?= $lang['admin']['created'] ?></th>
                     <th class="cell-actions" scope="col"><span class="visually-hidden"><?= $lang['general']['actions'] ?></span></th>
                 </tr>
@@ -49,10 +50,11 @@ include_once APP_PATH . 'components/table-tools.php';
                                 <?php endforeach; ?>
                             </div>
                         </td>
+                        <td class="cell-detail" data-label="<?= $lang['admin']['in_menu_short'] ?>"><?= empty($p->in_menu) ? '<span class="text-secondary">' . $lang['admin']['no'] . '</span>' : $lang['admin']['yes'] ?></td>
                         <td class="cell-detail number text-nowrap" data-label="<?= $lang['admin']['created'] ?>"><?= $date($p->created_at) ?></td>
                         <?= $row_menu($p->slug, [
                             [$public_url, 'box-arrow-up-right', $lang['admin']['open_page']],
-                            [$utils->siteUrl("/admin/pages/edit.php?pageid={$p->id}"), 'pencil', $lang['admin']['change_address']],
+                            [$utils->siteUrl("/admin/pages/edit.php?pageid={$p->id}"), 'gear', $lang['admin']['page_settings']],
                         ], $p->deletable ? $p->slug : null) ?>
                     </tr>
                 <?php endforeach; ?>

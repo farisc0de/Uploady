@@ -33,7 +33,6 @@
     "trust_device": "Autorizza dispositivo per 30 giorni",
     "login_button": "Accedi",
     "delete_file_title": "Cancella File",
-    "upload_date": "Data Caricamento",
     "download_button": "Scarica",
     "token_expired_title": "Token Scaduto",
     "token_expired_head": "Token Scaduto",
@@ -155,9 +154,8 @@
     "password_fair": "Discreta",
     "password_good": "Buona",
     "password_strong": "Forte",
-    "share_file": "Condividi file",
+    "share_file": "Link",
     "scan_to_download": "Scansiona per scaricare",
-    "file_details": "Dettagli del file",
     "api_key": "Chiave API",
     "username": "Nome utente",
     "email": "Indirizzo email",
@@ -191,7 +189,6 @@
     "copy_link": "Copia link",
     "copy_all_links": "Copia tutti i link",
     "recent_uploads": "Caricamenti recenti",
-    "your_file": "Questo file è suo",
     "expires": "Scade",
     "never": "Mai",
     "zero_means_never": "0 conserva il file finché non lo elimina",
@@ -205,7 +202,16 @@
     "filter_sharpen": "Nitidezza",
     "filter_stackblur": "Sfocatura",
     "filter_hue": "Tonalità",
-    "filter_sepia": "Seppia"
+    "filter_sepia": "Seppia",
+    "on_this_page": "In questa pagina",
+    "share_own_file": "Vuole condividere anche lei un file?",
+    "share_file_text": "Chiunque abbia questo link può scaricare il file.",
+    "expiry_title": "Eliminazione automatica",
+    "expiry_text": "Il file viene eliminato non appena si raggiunge uno dei limiti.",
+    "profile": "Profilo",
+    "profile_text": "Può accedere con il nome utente o con l'indirizzo email.",
+    "not_your_file": "Non può modificare questo file",
+    "not_your_file_text": "Non esiste oppure lo ha caricato qualcun altro."
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -222,14 +228,11 @@
     "my_files": "Miei File",
     "settings": "Impostazioni",
     "dashboard": "Pannello",
-    "about": "Chi siamo",
-    "tos": "Termini del Servizio",
     "logout": "Esci",
     "account": "Account",
     "admin": "Amministrazione",
     "change_language": "Cambia lingua",
-    "upload": "Carica",
-    "privacy": "Informativa sulla privacy"
+    "upload": "Carica"
   },
   "theme": {
     "light": "Giorno",
@@ -350,9 +353,8 @@
     "created": "Creata",
     "new_page": "Nuova pagina",
     "create_page": "Crea pagina",
-    "change_address": "Cambia indirizzo",
     "page_address": "Indirizzo della pagina",
-    "page_address_help": "Un nome breve per il link, ad esempio faq. Aggiunga il contenuto in seguito, in Traduzioni delle pagine.",
+    "page_address_help": "L'ultima parte del link, ad esempio faq",
     "delete_pages": "Eliminare le pagine selezionate e le loro traduzioni?",
     "page_translations_text": "Il titolo e il contenuto delle sue pagine in ogni lingua.",
     "new_translation": "Nuova traduzione",
@@ -439,6 +441,14 @@
     "msg_settings_updated": "Le impostazioni sono state salvate.",
     "msg_invalid_size": "La dimensione deve avere un formato come 150 MB.",
     "msg_too_long": "I valori non possono superare i 225 caratteri.",
-    "type_other": "Altri"
+    "type_other": "Altri",
+    "page_settings": "Impostazioni della pagina",
+    "in_menu": "Mostra nel piè di pagina e nel menu delle pagine",
+    "in_menu_help": "Le pagine nascoste si possono aprire con il loro link",
+    "in_menu_short": "Nel menu",
+    "yes": "Sì",
+    "no": "No",
+    "page_language_help": "Può aggiungere altre lingue in seguito",
+    "msg_page_published": "La pagina è stata creata."
   }
 }

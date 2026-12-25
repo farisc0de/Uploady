@@ -19,10 +19,89 @@ final class WebsiteTest extends TestCase
         return array_map(fn($name) => html_entity_decode($name, ENT_QUOTES), $names[1]);
     }
 
+    protected function tearDown(): void
+    {
+        $this->app->query('DELETE FROM pages_translation');
+        $this->app->query('DELETE FROM pages WHERE deletable = 1');
+
+        parent::tearDown();
+    }
+
+    private function translate(string $slug, string $title = 'About us', string $language = 'en'): void
+    {
+        $this->app->query("INSERT INTO pages_translation (page_id, language_id, title, content)
+            SELECT p.id, l.id, ?, '<p>Text</p>' FROM pages p, languages l WHERE p.slug = ? AND l.language_code = ?", [$title, $slug, $language]);
+    }
+
+    public function testMenuOnlyShowsPagesWithContent(): void
+    {
+        self::assertStringNotContainsString('page.php', $this->guest()->get('login.php')->body);
+        self::assertStringNotContainsString('id="tos"', $this->guest()->get('signup.php')->body, 'There are no terms to agree to');
+        self::assertSame(404, $this->guest()->get('page.php?s=terms')->status);
+
+        $this->translate('terms', 'Terms & "rules"');
+        $this->translate('about');
+        $this->translate('about', 'Arabic title', 'ar');
+
+        $body = $this->guest()->get('signup.php')->body;
+        self::assertStringContainsString('page.php?s=about', $body);
+        self::assertStringContainsString('Terms &amp; &quot;rules&quot;', $body);
+        self::assertStringContainsString('id="tos"', $body);
+        self::assertStringNotContainsString('page.php?s=privacy', $body);
+
+        // English is used if a translation is missing
+        $arabic = $this->guest()->get('page.php?s=terms&lang=ar');
+        self::assertSame(200, $arabic->status);
+        self::assertStringContainsString('Arabic title', $arabic->body);
+        self::assertStringContainsString('<h1>Terms &amp; &quot;rules&quot;</h1>', $arabic->body);
+    }
+
+    public function testNewPageIsCreatedWithItsContent(): void
+    {
+        $admin = $this->admin();
+        $english = $this->app->value("SELECT id FROM languages WHERE language_code = 'en'");
+        $page = ['slug' => 'faq', 'title' => 'Questions', 'content' => '<h2>Why?</h2>', 'lang_id' => $english, 'in_menu' => 1];
+
+        self::assertStringContainsString('msg=page_published', $admin->submit('admin/pages/actions/add.php', $page, 'admin/pages/add.php')->location);
+        self::assertStringContainsString('<h2>Why?</h2>', $this->guest()->get('page.php?s=faq')->body);
+        self::assertStringContainsString('page.php?s=faq', $this->guest()->get('login.php')->body);
+
+        $id = $this->app->value("SELECT id FROM pages WHERE slug = 'faq'");
+        $admin->submit('admin/pages/actions/update.php', ['pageid' => $id, 'slug' => 'faq', 'in_menu' => 0], "admin/pages/edit.php?pageid={$id}");
+        self::assertStringNotContainsString('page.php?s=faq', $this->guest()->get('login.php')->body);
+        self::assertSame(200, $this->guest()->get('page.php?s=faq')->status, 'Hidden pages still have a link');
+    }
+
+    public function testPagesOfAnOldVersionStayInTheFooter(): void
+    {
+        $this->app->query("INSERT INTO pages (slug, deletable) VALUES ('secret', 1)");
+        $this->translate('about');
+        $this->translate('secret', 'Secret');
+        $this->app->query("UPDATE settings SET setting_value = '2' WHERE setting_key = 'db_version'");
+        $this->app->query('ALTER TABLE pages DROP COLUMN in_menu');
+
+        $body = $this->guest()->get('login.php')->body;
+
+        self::assertStringContainsString('page.php?s=about', $body);
+        self::assertStringNotContainsString('page.php?s=secret', $body, 'Pages without a link must not appear after an update');
+        self::assertCount(1, $this->app->query("SHOW COLUMNS FROM pages LIKE 'in_menu'"));
+    }
+
+    public function testFileOfSomeoneElseHasAProperErrorPage(): void
+    {
+        $id = $this->loggedInUser('bob')->upload()->json('file_id');
+        $response = $this->loggedInUser('eve')->get("edit.php?file_id={$id}");
+
+        self::assertSame(403, $response->status);
+        self::assertStringContainsString('css/website.css"', $response->body);
+        self::assertStringNotContainsString('id="days"', $response->body);
+    }
+
     #[DataProvider('pages')]
     public function testPageUsesTheNewDesign(string $page, bool $as_guest): void
     {
         $this->setting('public_upload', '1');
+        $this->translate('about');
         $bob = $this->loggedInUser('bob');
         $id = $bob->upload()->json('file_id');
         $response = ($as_guest ? $this->guest() : $bob)->get(str_replace('{file}', $id, $page));
@@ -113,9 +192,9 @@ final class WebsiteTest extends TestCase
         $bob = $this->loggedInUser('bob');
         $page = 'download.php?file_id=' . $bob->upload()->json('file_id');
 
-        self::assertStringContainsString('This is your file', $bob->get($page)->body);
-        self::assertStringNotContainsString('This is your file', $this->guest()->get($page)->body);
-        self::assertStringNotContainsString('This is your file', $this->loggedInUser('eve')->get($page)->body);
+        self::assertStringContainsString('/edit.php?file_id=', $bob->get($page)->body);
+        self::assertStringNotContainsString('/edit.php?file_id=', $this->guest()->get($page)->body);
+        self::assertStringNotContainsString('/edit.php?file_id=', $this->loggedInUser('eve')->get($page)->body);
     }
 
     public function testNameOfAFileIsEscaped(): void

@@ -26,5 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $page->update($_POST['pageid'], $slug);
 
+    if (isset($_POST['in_menu'])) {
+        $page->setInMenu($_POST['pageid'], $_POST['in_menu'] == 1);
+    }
+
     $utils->redirect(SITE_URL . "/admin/pages/view.php?msg=page_updated");
 }

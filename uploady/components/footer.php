@@ -1,3 +1,6 @@
+        <?php if (empty($full_width)) : ?>
+            </div>
+        <?php endif; ?>
     </main>
 
     <footer class="site-footer">
@@ -5,9 +8,9 @@
             <span>&copy; <?= date('Y') ?> <?= $site_name ?></span>
 
             <nav aria-label="<?= $lang['general']['quick_links'] ?>">
-                <a href="<?= $utils->siteUrl('/page.php?s=terms') ?>"><?= $lang['navbar']['tos'] ?></a>
-                <a href="<?= $utils->siteUrl('/page.php?s=privacy') ?>"><?= $lang['navbar']['privacy'] ?></a>
-                <a href="<?= $utils->siteUrl('/page.php?s=about') ?>"><?= $lang['navbar']['about'] ?></a>
+                <?php foreach ($menu_pages as $menu_slug => $menu_title) : ?>
+                    <a href="<?= $page_link($menu_slug) ?>"><?= $utils->html($menu_title) ?></a>
+                <?php endforeach; ?>
                 <a href="<?= $utils->siteUrl('/supported.php') ?>"><?= $lang['general']['supported_formats'] ?></a>
             </nav>
 

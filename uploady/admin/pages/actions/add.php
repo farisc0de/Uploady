@@ -18,7 +18,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $utils->redirect($utils->siteUrl("/admin/pages/view.php?msg=" . ($slug == "" ? "error" : "already_exists")));
     }
 
-    $page->add($slug);
+    $id = $page->add($slug);
+    $page->setInMenu($id, !empty($_POST['in_menu']));
 
-    $utils->redirect(SITE_URL . "/admin/pages/view.php?msg=page_created");
+    // The content can also be added later
+    if (is_string($_POST['title'] ?? null) && trim($_POST['title']) !== '' && ctype_digit($_POST['lang_id'] ?? '')) {
+        (new Uploady\PageTranslation($db))->addTranslation(['page_id' => $id] + $_POST);
+        $utils->redirect($utils->siteUrl("/admin/pages/view.php?msg=page_published"));
+    }
+
+    $utils->redirect($utils->siteUrl("/admin/pages/view.php?msg=page_created"));
 }

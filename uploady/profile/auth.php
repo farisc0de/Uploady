@@ -13,15 +13,16 @@ $title = $lang['general']['two_factor_authentication'];
     'error' => [$lang['general']['two_factor_auth_failed'], 'danger'],
 ][is_string($_GET['msg'] ?? null) ? $_GET['msg'] : ''] ?? [null, null];
 
+$band = [
+    'title' => $title,
+    'text' => $lang['general']['2fa_info'],
+    'back' => ['/profile/account.php', $lang['general']['back_to_account']],
+];
+
 include_once APP_PATH . 'components/header.php';
 ?>
 
-<div class="account">
-    <div>
-        <a class="back-link" href="<?= $utils->siteUrl('/profile/account.php') ?>"><?= $lang['general']['back_to_account'] ?></a>
-        <h1><?= $title ?></h1>
-    </div>
-
+<div class="sections sections-narrow">
     <?php if ($message) : ?>
         <?= $utils->alert($message, $color, $color === 'success' ? 'check-circle' : 'x-circle') ?>
     <?php endif; ?>

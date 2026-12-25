@@ -15,32 +15,32 @@ use Uploady\Form;
     'report_failed' => [$lang['general']['report_abuse_failed'], 'danger'],
 ][is_string($_GET['msg'] ?? null) ? $_GET['msg'] : ''] ?? [null, null];
 
+$band = ['title' => $lang['general']['report_abuse_title']];
+
 include_once 'components/header.php';
 ?>
 
-<div class="account">
-    <div>
-        <h1><?= $lang['general']['report_abuse_title'] ?></h1>
-        <p class="narrow-text"><?= $lang['general']['report_abuse_info'] ?></p>
-    </div>
+<?php if ($message) : ?>
+    <?= $utils->alert($message, $color, ['success' => 'check-circle', 'info' => 'info-circle', 'danger' => 'x-circle'][$color]) ?>
+<?php endif; ?>
 
-    <?php if ($message) : ?>
-        <?= $utils->alert($message, $color, ['success' => 'check-circle', 'info' => 'info-circle', 'danger' => 'x-circle'][$color]) ?>
-    <?php endif; ?>
+<?php if (!in_array($color, ['success', 'info'], true)) : ?>
+    <div class="section">
+        <div class="section-text">
+            <?php if ($reported_name !== null) : ?>
+                <p class="reported-file">
+                    <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $handler->getIcon($reported_name) ?>"></i></span>
+                    <strong class="text-break"><?= $utils->html($reported_name) ?></strong>
+                </p>
+            <?php endif; ?>
+            <p><?= $lang['general']['report_abuse_info'] ?></p>
+        </div>
 
-    <?php if (!in_array($color, ['success', 'info'], true)) : ?>
         <form class="panel" method="post" action="<?= $utils->siteUrl('/actions/reportabuse.php') ?>">
             <?= $utils->input('csrf', $_SESSION['csrf']); ?>
             <input type="hidden" name="fileid" value="<?= $utils->html($fileID) ?>">
 
             <div class="panel-body">
-                <?php if ($reported_name !== null) : ?>
-                    <p class="reported-file">
-                        <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $handler->getIcon($reported_name) ?>"></i></span>
-                        <strong class="text-break"><?= $utils->html($reported_name) ?></strong>
-                    </p>
-                <?php endif; ?>
-
                 <?= Form::select('abusetype', $lang['general']['abuse_type'], [
                     '' => $lang['admin']['please_select'],
                     'copyright' => $lang['general']['copyright_violation'],
@@ -64,8 +64,8 @@ include_once 'components/header.php';
                 <button class="btn btn-primary" type="submit"><?= $lang['general']['report_abuse_button'] ?></button>
             </div>
         </form>
-    <?php endif; ?>
-</div>
+    </div>
+<?php endif; ?>
 
 <?php include_once 'components/recaptcha.php'; ?>
 <?php include_once 'components/footer.php'; ?>

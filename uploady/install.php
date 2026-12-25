@@ -34,7 +34,8 @@ $sent = fn($key) => is_string($_POST[$key] ?? null) ? htmlspecialchars($_POST[$k
 </head>
 
 <body class="site">
-    <main class="site-main site-width">
+    <main>
+        <div class="site-main site-width">
         <div class="narrow">
             <span class="app-brand"><i class="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i>Uploady</span>
 
@@ -72,6 +73,7 @@ $sent = fn($key) => is_string($_POST[$key] ?? null) ? htmlspecialchars($_POST[$k
                     <button class="btn btn-primary btn-lg w-100" type="submit" name="install" <?= $is_ready ? '' : 'disabled' ?>>Install</button>
                 </form>
             <?php endif; ?>
+        </div>
         </div>
     </main>
 

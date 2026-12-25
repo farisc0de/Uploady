@@ -6,59 +6,52 @@ include_once 'components/header.php';
 
 <?php if (!$file) : ?>
     <div class="notice panel">
-        <i class="bi bi-file-earmark-x" aria-hidden="true"></i>
+        <span class="notice-icon" aria-hidden="true"><i class="bi bi-file-earmark-x"></i></span>
         <h1><?= $lang['general']['file_not_available'] ?></h1>
         <p><?= $lang['general']['file_not_available_msg'] ?></p>
-        <a class="btn btn-default" href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang['general']['back_to_home'] ?></a>
+        <a class="btn btn-primary" href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang['general']['back_to_home'] ?></a>
     </div>
 <?php else : ?>
-    <article class="download">
-        <div class="panel">
-            <?php if ($preview) : ?>
-                <div class="file-preview file-preview-<?= $preview ?>">
-                    <?php if ($preview === 'image') : ?>
-                        <img src="<?= $utils->fileUrl($file->file_id) ?>" alt="<?= $utils->html($file_data->filename) ?>">
-                    <?php elseif ($preview === 'video') : ?>
-                        <video src="<?= $utils->fileUrl($file->file_id) ?>" controls preload="metadata"></video>
-                    <?php else : ?>
+    <article class="download panel">
+        <div class="download-body">
+            <div class="download-view <?= $preview ? "file-preview file-preview-{$preview}" : '' ?>">
+                <?php if ($preview === 'image') : ?>
+                    <img src="<?= $utils->fileUrl($file->file_id) ?>" alt="<?= $utils->html($file_data->filename) ?>">
+                <?php elseif ($preview === 'video') : ?>
+                    <video src="<?= $utils->fileUrl($file->file_id) ?>" controls preload="metadata"></video>
+                <?php else : ?>
+                    <div class="file-tile" aria-hidden="true">
+                        <i class="bi bi-<?= $handler->getIcon($file_data->filename) ?>"></i>
+                        <?php if ($extension !== '') : ?>
+                            <span><?= $utils->html($extension) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <?php if ($preview === 'audio') : ?>
                         <audio src="<?= $utils->fileUrl($file->file_id) ?>" controls preload="metadata"></audio>
                     <?php endif; ?>
-                </div>
-            <?php endif; ?>
-
-            <div class="download-main">
-                <?php if ($preview !== 'image') : ?>
-                    <span class="file-icon file-icon-lg" aria-hidden="true"><i class="bi bi-<?= $handler->getIcon($file_data->filename) ?>"></i></span>
                 <?php endif; ?>
-                <div class="download-name">
-                    <h1><?= $utils->html($file_data->filename) ?></h1>
-                    <span class="text-secondary number" dir="ltr"><?= $utils->html($file_data->filesize) ?></span>
-                </div>
-                <a class="btn btn-primary btn-lg" href="<?= $utils->fileUrl($file->file_id, true) ?>">
-                    <i class="bi bi-download me-2" aria-hidden="true"></i><?= $lang['general']['download_button'] ?>
-                </a>
             </div>
 
-            <?php if ($settings->getSettingValue('sharethis_status')) : ?>
-                <div class="panel-body border-top"><div class="sharethis-inline-share-buttons"></div></div>
-            <?php endif; ?>
-        </div>
+            <div class="download-info">
+                <h1><?= $utils->html($file_data->filename) ?></h1>
+                <p class="text-secondary number mb-0"><span dir="ltr"><?= $utils->html($file_data->filesize) ?></span></p>
 
-        <aside>
-            <?php if ($is_owner) : ?>
-                <section class="panel panel-body">
-                    <p class="fw-semibold mb-3"><?= $lang['general']['your_file'] ?></p>
-                    <div class="d-grid gap-2">
+                <div class="d-grid gap-2">
+                    <a class="btn btn-primary btn-lg" href="<?= $utils->fileUrl($file->file_id, true) ?>">
+                        <i class="bi bi-download me-2" aria-hidden="true"></i><?= $lang['general']['download_button'] ?>
+                    </a>
+                    <div class="download-actions">
                         <button class="btn btn-default" type="button" data-copy="<?= $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id)) ?>" data-copied="<?= $lang['general']['copied'] ?>">
                             <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                         </button>
-                        <a class="btn btn-default" href="<?= $utils->siteUrl('/edit.php?file_id=' . urlencode($file->file_id)) ?>"><?= $lang['general']['file_settings'] ?></a>
+                        <?php if ($is_owner) : ?>
+                            <a class="btn btn-default" href="<?= $utils->siteUrl('/edit.php?file_id=' . urlencode($file->file_id)) ?>">
+                                <i class="bi bi-gear me-1" aria-hidden="true"></i><?= $lang['general']['file_settings'] ?>
+                            </a>
+                        <?php endif; ?>
                     </div>
-                </section>
-            <?php endif; ?>
+                </div>
 
-            <section class="panel panel-body">
-                <h2 class="h6"><?= $lang['general']['file_details'] ?></h2>
                 <dl class="details">
                     <?php foreach ($details as $name => $value) : ?>
                         <div>
@@ -67,18 +60,31 @@ include_once 'components/header.php';
                         </div>
                     <?php endforeach; ?>
                 </dl>
-            </section>
 
-            <section class="panel panel-body qr">
-                <img src="<?= $qr_code ?>" alt="" width="96" height="96">
-                <p class="mb-0"><?= $lang['general']['scan_to_download'] ?></p>
-            </section>
+                <div class="qr">
+                    <img src="<?= $qr_code ?>" alt="" width="84" height="84">
+                    <span><?= $lang['general']['scan_to_download'] ?></span>
+                </div>
+            </div>
+        </div>
 
-            <a class="report-link" href="<?= $utils->siteUrl('/reportabuse.php?file_id=' . urlencode($file->file_id)) ?>">
+        <?php if ($settings->getSettingValue('sharethis_status')) : ?>
+            <div class="download-foot"><div class="sharethis-inline-share-buttons"></div></div>
+        <?php endif; ?>
+
+        <div class="download-foot">
+            <?php if (!empty($file_data->hash)) : ?>
+                <span class="checksum">SHA-256 <code title="<?= $utils->html($file_data->hash) ?>"><?= $utils->html($file_data->hash) ?></code></span>
+            <?php endif; ?>
+            <a href="<?= $utils->siteUrl('/reportabuse.php?file_id=' . urlencode($file->file_id)) ?>">
                 <i class="bi bi-flag me-1" aria-hidden="true"></i><?= $lang['general']['report_abuse'] ?>
             </a>
-        </aside>
+        </div>
     </article>
+
+    <?php if (!$is_logged_in) : ?>
+        <p class="after-panel"><?= $lang['general']['share_own_file'] ?> <a href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang['general']['upload_form_card_title'] ?></a></p>
+    <?php endif; ?>
 <?php endif; ?>
 
 <?php include_once 'components/footer.php'; ?>

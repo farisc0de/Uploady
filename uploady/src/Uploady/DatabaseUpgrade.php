@@ -16,7 +16,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 2;
+    private const VERSION = 3;
 
     /**
      * Database upgrade class constructor
@@ -60,6 +60,12 @@ class DatabaseUpgrade
                 $this->addIndex('files', 'downloads');
             }
 
+            if ($version < 3 && !$this->hasColumn('pages', 'in_menu')) {
+                $this->db->exec("ALTER TABLE pages ADD in_menu TINYINT(1) NOT NULL DEFAULT 0");
+                // Terms, privacy and about were always in the footer
+                $this->db->exec("UPDATE pages SET in_menu = 1 WHERE deletable = 0");
+            }
+
             if ($version < self::VERSION) {
                 $this->db->exec("DELETE FROM settings WHERE setting_key = 'db_version'");
                 $this->db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('db_version', '" . self::VERSION . "')");
@@ -69,6 +75,23 @@ class DatabaseUpgrade
         } finally {
             $this->value("SELECT RELEASE_LOCK('uploady_upgrade')");
         }
+    }
+
+    /**
+     * Check if a table has a column
+     *
+     * @param string $table
+     *  The name of the table
+     * @param string $column
+     *  The name of the column
+     * @return bool
+     */
+    private function hasColumn($table, $column): bool
+    {
+        return $this->value(
+            "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+             AND table_name = '{$table}' AND column_name = '{$column}'"
+        ) > 0;
     }
 
     /**

@@ -8,7 +8,19 @@ $file = $handler->getFile($_GET['file_id'] ?? '');
 
 if (!$file || $file->user_id !== $_SESSION['user_id']) {
     http_response_code(403);
-    die("You are not authorized to edit this file");
+    $title = $lang["general"]['not_your_file'];
+
+    include_once APP_PATH . 'components/header.php';
+    ?>
+    <div class="notice panel">
+        <span class="notice-icon" aria-hidden="true"><i class="bi bi-lock"></i></span>
+        <h1><?= $title ?></h1>
+        <p><?= $lang["general"]['not_your_file_text'] ?></p>
+        <a class="btn btn-primary" href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang["general"]['back_to_home'] ?></a>
+    </div>
+    <?php
+    include_once APP_PATH . 'components/footer.php';
+    exit;
 }
 
 $file_data = json_decode($file->file_data, true);

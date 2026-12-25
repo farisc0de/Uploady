@@ -3,6 +3,7 @@ include_once 'session.php';
 include_once APP_PATH . 'logic/indexLogic.php';
 
 $page_scripts = ['js/upload.js'];
+$full_width = true;
 
 include_once 'components/header.php';
 ?>
@@ -19,11 +20,15 @@ include_once 'components/header.php';
                         ])), JSON_HEX_TAG); ?>;
 </script>
 
-<div class="<?= $is_logged_in ? 'home-user' : 'home' ?>">
-    <div class="home-text">
-        <h1><?= $lang['general'][$is_logged_in ? 'upload_form_card_title' : 'welcome_title'] ?></h1>
-        <p><?= $lang['general']['welcome_subtitle'] ?></p>
-    </div>
+<div class="hero">
+    <div class="site-width <?= $recent_files ? 'hero-user' : '' ?>">
+        <div class="hero-text">
+            <h1><?= $lang['general'][$is_logged_in ? 'upload_form_card_title' : 'welcome_title'] ?></h1>
+            <p><?= $lang['general']['welcome_subtitle'] ?></p>
+            <?php if (!$is_logged_in && $can_sign_up) : ?>
+                <a class="btn btn-light btn-lg" href="<?= $utils->siteUrl('/signup.php') ?>"><?= $lang['general']['create_account'] ?></a>
+            <?php endif; ?>
+        </div>
 
     <section class="panel uploader" data-uploader data-url="<?= $utils->siteUrl('/actions/upload_file.php') ?>" data-delete-url="<?= $utils->siteUrl('/actions/delete_file.php') ?>" data-max-size="<?= $max_bytes ?>" data-extensions="<?= implode(',', Uploady\FileTypes::extensions()) ?>">
         <?= $utils->input('csrf', $_SESSION['csrf']); ?>
@@ -79,6 +84,10 @@ include_once 'components/header.php';
         </template>
     </section>
 
+    </div>
+</div>
+
+<div class="site-width home-more">
     <?php if ($recent_files) : ?>
         <section class="panel">
             <div class="panel-bar justify-content-between">
@@ -101,15 +110,13 @@ include_once 'components/header.php';
                 <?php endforeach; ?>
             </ul>
         </section>
-    <?php elseif (!$is_logged_in) : ?>
-        <ul class="home-features">
+    <?php else : ?>
+        <ul class="features">
             <?php foreach (['expiry' => 'hourglass-split', 'preview' => 'play-btn', 'account' => 'folder2-open'] as $feature => $icon) : ?>
                 <li>
-                    <i class="bi bi-<?= $icon ?>" aria-hidden="true"></i>
-                    <div>
-                        <h2><?= $lang['features'][$feature] ?></h2>
-                        <p><?= $lang['features']["{$feature}_desc"] ?></p>
-                    </div>
+                    <span class="feature-icon" aria-hidden="true"><i class="bi bi-<?= $icon ?>"></i></span>
+                    <h2><?= $lang['features'][$feature] ?></h2>
+                    <p><?= $lang['features']["{$feature}_desc"] ?></p>
                 </li>
             <?php endforeach; ?>
         </ul>
