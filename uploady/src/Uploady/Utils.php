@@ -620,9 +620,13 @@ class Utils
         $extension = $extension === "" ? "" : ".{$extension}";
         $name = substr($filename, 0, strlen($filename) - strlen($extension));
 
-        for ($i = 1; file_exists("{$folder}/{$filename}"); $i++) {
+        // The empty file reserves the name, because another upload could use it before
+        // this one is complete
+        for ($i = 1; !($file = @fopen("{$folder}/{$filename}", 'x')) && file_exists("{$folder}/{$filename}"); $i++) {
             $filename = "{$name} ({$i}){$extension}";
         }
+
+        $file && fclose($file);
 
         return $filename;
     }

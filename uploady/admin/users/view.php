@@ -123,7 +123,7 @@ include_once APP_PATH . 'components/table-tools.php';
             <?= $delete_dialog($lang['admin']['delete_users'], $lang['admin']['delete_users_text']) ?>
         </form>
 
-        <?php include APP_PATH . 'components/pagination.php'; ?>
+        <?php include_once APP_PATH . 'components/pagination.php'; ?>
     <?php endif; ?>
 </div>
 

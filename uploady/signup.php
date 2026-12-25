@@ -8,7 +8,7 @@ include_once 'components/header.php';
 ?>
 
 <div class="auth panel">
-    <?php include 'components/auth-side.php'; ?>
+    <?php include_once 'components/auth-side.php'; ?>
 
     <div class="auth-main">
         <h1><?= $lang['general']['create_account'] ?></h1>
@@ -44,7 +44,7 @@ include_once 'components/header.php';
                     </div>
                 <?php endif; ?>
 
-                <?php include 'components/recaptcha-input.php'; ?>
+                <?php include_once 'components/recaptcha-input.php'; ?>
                 <button class="btn btn-primary btn-lg w-100" type="submit"><?= $lang['general']['signup_button'] ?></button>
             </form>
         <?php endif; ?>

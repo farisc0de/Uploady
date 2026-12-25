@@ -19,7 +19,7 @@ include_once APP_PATH . 'components/table-tools.php';
 <?php endif; ?>
 
 <?php if ($files || $has_filters) : ?>
-    <?php include APP_PATH . 'components/storage-meter.php'; ?>
+    <?php include_once APP_PATH . 'components/storage-meter.php'; ?>
 <?php endif; ?>
 
 <div class="panel" data-table>
@@ -107,7 +107,7 @@ include_once APP_PATH . 'components/table-tools.php';
             <?= $delete_dialog($lang['admin']['delete_files'], $lang['admin']['delete_files_text']) ?>
         </form>
 
-        <?php include APP_PATH . 'components/pagination.php'; ?>
+        <?php include_once APP_PATH . 'components/pagination.php'; ?>
     <?php endif; ?>
 </div>
 

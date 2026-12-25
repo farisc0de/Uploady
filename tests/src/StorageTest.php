@@ -34,7 +34,9 @@ final class StorageTest extends TestCase
 
     private function kilobytes(int $count): string
     {
-        return str_repeat('a', $count * 1024);
+        // Some versions of PHP do not detect a single repeated letter as text
+        return substr(str_repeat("This is a line of a text file.
+", 34 * $count), 0, $count * 1024);
     }
 
     public function testUploadsStopAtTheLimit(): void
@@ -156,7 +158,7 @@ final class StorageTest extends TestCase
 
         unlink($file);
         self::assertSame(2, $this->countFiles());
-        self::assertCount(2, $this->filesOnDisk('bob'));
+        self::assertCount(2, $this->filesOnDisk('bob'), 'Every file needs its own name');
     }
 
     public function testEditedImageCannotGrowOverTheLimit(): void

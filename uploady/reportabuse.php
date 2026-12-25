@@ -57,7 +57,7 @@ include_once 'components/header.php';
                     <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
                 </div>
 
-                <?php include 'components/recaptcha-input.php'; ?>
+                <?php include_once 'components/recaptcha-input.php'; ?>
             </div>
 
             <div class="panel-foot">

@@ -86,7 +86,7 @@ include_once APP_PATH . 'components/table-tools.php';
     <?php endforeach; ?>
 
     <?php if ($total > $per_page) : ?>
-        <div class="panel"><?php include APP_PATH . 'components/pagination.php'; ?></div>
+        <div class="panel"><?php include_once APP_PATH . 'components/pagination.php'; ?></div>
     <?php endif; ?>
 
     <form method="post" action="<?= $action_url ?>">
@@ -148,7 +148,7 @@ include_once APP_PATH . 'components/table-tools.php';
             <?= $delete_dialog($lang['admin']['delete_reports'], $lang['admin']['cannot_undo']) ?>
         </form>
 
-        <?php include APP_PATH . 'components/pagination.php'; ?>
+        <?php include_once APP_PATH . 'components/pagination.php'; ?>
     </div>
 <?php endif; ?>
 

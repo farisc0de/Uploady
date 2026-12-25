@@ -130,8 +130,6 @@ class API
             exit();
         }
 
-        $this->gateway->hashName();
-
         if (!$this->gateway->checkSize()) {
             $this->respondBadRequest($lang["general"]['file_is_too_large']);
             exit();
@@ -177,6 +175,11 @@ class API
             $this->respondBadRequest("Virus detected: {$scan->getVirusName()}");
             return;
         }
+
+        // The library uses the time for its names. Two copies of a file that arrive in
+        // the same moment would share one file on the disk, also when one is deleted
+        $_FILES['file']['name'] = bin2hex(random_bytes(32)) . '.' . pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
+        $this->gateway->setUpload(new \Farisc0de\PhpFileUploading\File($_FILES['file'], $this->utils));
 
         if ($this->gateway->upload()) {
             $is_saved = $this->storage->save($owner, $this->gateway->getFileID(), $size, fn() => $this->handler->addFile(

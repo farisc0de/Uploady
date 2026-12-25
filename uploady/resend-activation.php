@@ -21,7 +21,7 @@ include_once 'components/header.php';
     <form class="panel panel-body" method="post">
         <?= $utils->input('csrf', $_SESSION['csrf']); ?>
         <?= Form::input('email', $lang['general']['email'], '', ['type' => 'email', 'required' => true, 'autocomplete' => 'email', 'autofocus' => true]) ?>
-        <?php include 'components/recaptcha-input.php'; ?>
+        <?php include_once 'components/recaptcha-input.php'; ?>
         <button class="btn btn-primary btn-lg w-100" type="submit"><?= $lang['general']['resend_activation_button'] ?></button>
     </form>
 

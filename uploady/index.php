@@ -52,7 +52,7 @@ include_once 'components/header.php';
                 <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_all_links'] ?></span>
             </button>
             <?php if (isset($storage['free'])) : ?>
-                <?php include 'components/storage-meter.php'; ?>
+                <?php include_once 'components/storage-meter.php'; ?>
             <?php endif; ?>
             <a href="<?= $utils->siteUrl('/supported.php') ?>"><?= $lang['general']['supported_formats'] ?></a>
         </div>
