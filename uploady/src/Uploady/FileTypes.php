@@ -125,9 +125,21 @@ class FileTypes
      */
     public static function maxSizeText($size_limit): string
     {
-        $size = self::maxSize($size_limit);
-        $unit = min(3, (int) floor(log(max(1, $size), 1024)));
+        return self::sizeText(self::maxSize($size_limit));
+    }
 
-        return round($size / 1024 ** $unit, 1) . ' ' . ['B', 'KB', 'MB', 'GB'][$unit];
+    /**
+     * Get a size as a short text
+     *
+     * @param int|float $bytes
+     *  The size in bytes
+     * @return string
+     *  Return the size, for example 1.5 MB
+     */
+    public static function sizeText($bytes): string
+    {
+        $unit = min(4, (int) floor(log(max(1, $bytes), 1024)));
+
+        return round($bytes / 1024 ** $unit, 1) . ' ' . ['B', 'KB', 'MB', 'GB', 'TB'][$unit];
     }
 }

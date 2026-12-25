@@ -16,7 +16,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 6;
+    private const VERSION = 7;
 
     /**
      * Database upgrade class constructor
@@ -112,6 +112,22 @@ class DatabaseUpgrade
 
                 $this->db->exec("DELETE FROM settings WHERE setting_key = 'log_days'");
                 $this->db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('log_days', '365')");
+            }
+
+            if ($version < 7) {
+                if (!$this->hasColumn('roles', 'storage_limit')) {
+                    $this->db->exec("ALTER TABLE roles ADD storage_limit VARCHAR(150) NOT NULL DEFAULT ''");
+                }
+
+                if (!$this->hasColumn('files', 'size')) {
+                    $this->db->exec("ALTER TABLE files ADD size BIGINT UNSIGNED NOT NULL DEFAULT 0, ADD INDEX user_storage (user_id, size)");
+                }
+
+                // Older files only have a text like 1.50 MB
+                $size = "CASE WHEN JSON_VALID(file_data) THEN JSON_UNQUOTE(JSON_EXTRACT(file_data, '$.filesize')) END";
+                $this->db->exec("UPDATE files SET size = ROUND(CAST(SUBSTRING_INDEX({$size}, ' ', 1) AS DECIMAL(20, 4)) * CASE SUBSTRING_INDEX({$size}, ' ', -1)
+                    WHEN 'KB' THEN 1024 WHEN 'MB' THEN 1048576 WHEN 'GB' THEN 1073741824 WHEN 'TB' THEN 1099511627776 ELSE 1 END)
+                    WHERE size = 0 AND {$size} REGEXP '^[0-9]+([.][0-9]+)? [KMGT]?B$'");
             }
 
             if ($version < self::VERSION) {

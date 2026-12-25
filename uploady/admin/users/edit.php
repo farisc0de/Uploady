@@ -19,6 +19,11 @@ include_once '../components/layout-header.php';
 include_once APP_PATH . 'components/table-tools.php';
 ?>
 
+<div class="form-panel mb-3">
+    <?php $storage = (new Uploady\Storage($db, $utils))->getSummary($user_data->user_id, $lang); ?>
+    <?php include APP_PATH . 'components/storage-meter.php'; ?>
+</div>
+
 <form class="panel form-panel" method="post" action="<?= $utils->siteUrl('/admin/users/actions/update.php') ?>">
     <?= $utils->input('csrf', $_SESSION['csrf']); ?>
     <input type="hidden" name="id" value="<?= $user_data->id ?>">

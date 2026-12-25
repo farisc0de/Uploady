@@ -74,14 +74,16 @@ class User
             'role' => 'role_title',
             'status' => 'users.is_active',
             'files' => 'file_count',
+            'storage' => 'storage',
             'newest' => 'users.id',
         ];
 
         $order = ($columns[$filters['sort']] ?? $columns['username']) . ($filters['order'] === 'desc' ? ' DESC' : ' ASC');
 
         $this->runFiltered(
-            "SELECT users.*, roles.title AS role_title,
-             (SELECT COUNT(*) FROM files WHERE files.user_id = users.user_id) AS file_count",
+            "SELECT users.*, roles.title AS role_title, roles.storage_limit,
+             (SELECT COUNT(*) FROM files WHERE files.user_id = users.user_id) AS file_count,
+             (SELECT COALESCE(SUM(files.size), 0) FROM files WHERE files.user_id = users.user_id) AS storage",
             $filters,
             "ORDER BY {$order}, users.id LIMIT {$limit} OFFSET {$offset}"
         );

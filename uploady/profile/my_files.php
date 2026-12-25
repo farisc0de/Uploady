@@ -18,6 +18,10 @@ include_once APP_PATH . 'components/table-tools.php';
     <?= $utils->alert($lang['general']['csrf_error'], 'danger', 'x-circle') ?>
 <?php endif; ?>
 
+<?php if ($files || $has_filters) : ?>
+    <?php include APP_PATH . 'components/storage-meter.php'; ?>
+<?php endif; ?>
+
 <div class="panel" data-table>
     <?php if ($files || $has_filters) : ?>
         <form class="panel-bar" method="get" role="search">

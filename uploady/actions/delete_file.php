@@ -42,7 +42,7 @@ if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
             echo json_encode([
                 "status" => "success",
                 "message" => $lang["general"]['file_deleted_success']
-            ]);
+            ] + ($data ? ['storage' => (new Uploady\Storage($db, $utils))->getSummary($userID, $lang)] : []));
         } else {
             http_response_code(400);
             echo json_encode([

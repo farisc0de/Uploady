@@ -226,7 +226,11 @@
     "wrong_password": "La contraseña es incorrecta.",
     "too_many_passwords": "Demasiadas contraseñas incorrectas. Inténtalo más tarde.",
     "file_blocked": "Un administrador ha bloqueado este archivo",
-    "file_blocked_text": "Ya no se puede abrir, compartir ni volver a subir."
+    "file_blocked_text": "Ya no se puede abrir, compartir ni volver a subir.",
+    "storage_used": "{used} de {limit} en uso",
+    "storage_used_unlimited": "{used} en uso",
+    "storage_full": "No hay suficiente espacio. Te quedan {free}. Elimina archivos para hacer sitio.",
+    "storage_full_guests": "El espacio para invitados está lleno. Inicia sesión o inténtalo más tarde."
   },
   "features": {
     "expiry": "Archivos que se eliminan solos",
@@ -355,7 +359,7 @@
     "delete_user": "Eliminar usuario",
     "delete_this_user": "¿Eliminar este usuario?",
     "delete_user_text": "También se eliminarán todos los archivos de este usuario. Esta acción no se puede deshacer.",
-    "roles_text": "Define el tamaño máximo de los archivos de cada rol.",
+    "roles_text": "Define el tamaño de los archivos y el espacio que pueden usar.",
     "roles_note": "Los roles predeterminados y los que tienen usuarios no se pueden eliminar.",
     "new_role": "Nuevo rol",
     "create_role": "Crear rol",
@@ -555,6 +559,12 @@
     "log_translation_deleted": "Texto de página eliminado",
     "log_language_enabled": "Idioma activado",
     "log_language_disabled": "Idioma desactivado",
-    "log_language_updated": "Textos de un idioma modificados"
+    "log_language_updated": "Textos de un idioma modificados",
+    "storage": "Almacenamiento",
+    "storage_limit": "Almacenamiento por usuario",
+    "storage_limit_help": "Para todos los archivos de un usuario, por ejemplo 5 GB. Déjalo vacío para no poner límite. Los archivos existentes nunca se eliminan.",
+    "storage_limit_help_guests": "Para los archivos de todos los invitados, por ejemplo 5 GB. Déjalo vacío para no poner límite. Los archivos existentes nunca se eliminan.",
+    "no_limit": "Sin límite",
+    "all_guests": "todos los invitados juntos"
   }
 }

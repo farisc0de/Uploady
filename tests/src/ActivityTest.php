@@ -141,7 +141,7 @@ final class ActivityTest extends TestCase
         $admin->submit('admin/roles/actions/update.php', ['id' => $role, 'role_name' => 'Log role', 'size_limit' => '20 MB'], "admin/roles/edit.php?id={$role}");
         $admin->submit('admin/roles/actions/delete.php', ['roleid' => [$role]], 'admin/roles/view.php');
         self::assertSame([
-            'role_created Log role [["size_limit","10 MB"]]',
+            'role_created Log role [["size_limit","10 MB"],["storage_limit",""]]',
             'role_updated Log role [["size_limit","10 MB","20 MB"]]',
             'role_deleted Log role',
         ], $this->entries());

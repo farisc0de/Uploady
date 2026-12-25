@@ -90,6 +90,25 @@ class FileAccess
      */
     public function isAvailable($file): bool
     {
+        if ($this->deleteIfExpired($file)) {
+            return false;
+        }
+
+        $max = $this->maxDownloads($file);
+
+        return !$this->isBlocked($file) && ($max === 0 || $file->downloads < $max);
+    }
+
+    /**
+     * Delete a file if its time is over
+     *
+     * @param object $file
+     *  The row of the file
+     * @return bool
+     *  Return true if it was deleted
+     */
+    public function deleteIfExpired($file): bool
+    {
         $settings = json_decode($file->file_settings, true);
         $days = (int) ($settings['delete_at']['days'] ?? 0);
 
@@ -101,12 +120,10 @@ class FileAccess
             $this->handler->deleteFileAsAdmin($file->file_id);
             $this->utils->deleteUploadedFile($file->user_id, json_decode($file->file_data));
 
-            return false;
+            return true;
         }
 
-        $max = $this->maxDownloads($file);
-
-        return !$this->isBlocked($file) && ($max === 0 || $file->downloads < $max);
+        return false;
     }
 
     /**

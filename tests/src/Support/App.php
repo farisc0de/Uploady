@@ -237,6 +237,8 @@ final class App
             $pipes,
             $this->path(),
             [
+                // Handle several requests at once. This is not supported on Windows
+                'PHP_CLI_SERVER_WORKERS' => '4',
                 'UPLOADY_DB_HOST' => $this->databaseSetting('HOST', '127.0.0.1'),
                 'UPLOADY_DB_USER' => $this->databaseSetting('USER', 'root'),
                 'UPLOADY_DB_PASS' => $this->databaseSetting('PASS', ''),

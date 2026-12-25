@@ -24,7 +24,7 @@ Free and open source under the MIT license.
   - Forbidden filename blocking
   - ClamAV virus scanning (optional)
 - **Admin Panel** - Charts, stats, and complete file management
-- **Role-based Access** - User roles with configurable upload size limits
+- **Role-based Access** - User roles with limits for the file size and the storage
 - **Account Security** - Two-factor authentication, trusted devices, login lockout, and reCAPTCHA
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
@@ -199,7 +199,7 @@ Uploady reads these environment variables. If you don't use them, change the val
 | `UPLOADY_HASH_FILENAMES` | `true` | Set it to `false` to keep the original filenames in the direct links |
 | `UPLOADY_CLAMAV_SOCKET` | `/var/run/clamav/clamd.sock` | [Socket or address of ClamAV](#configure-uploady-for-clamav). It is not in `config/config.php` |
 
-The size limits of the roles are in the admin panel. PHP must allow them too, so check `upload_max_filesize` and `post_max_size` in your `php.ini`.
+The size and storage limits of the roles are in the admin panel. All guests share the storage limit of their role. PHP must allow them too, so check `upload_max_filesize` and `post_max_size` in your `php.ini`.
 
 ## Updating
 
@@ -350,7 +350,7 @@ This does not need an API key. The response has the status `200` and the same fi
 
 | Status | Reason |
 | --- | --- |
-| `400` | The API key or the file is missing, or the file is not allowed, too large or infected |
+| `400` | The API key or the file is missing, the file is not allowed, too large or infected, or the storage is full |
 | `401` | The API key is not valid or the account is not active |
 | `403` | The file has a password |
 | `404` | The file does not exist, or an admin blocked it |

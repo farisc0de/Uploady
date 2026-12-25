@@ -63,6 +63,7 @@ include_once APP_PATH . 'components/table-tools.php';
                         <?= $heading('status', $lang['admin']['status']) ?>
                         <th scope="col"><?= $lang['admin']['two_factor'] ?></th>
                         <?= $heading('files', $lang['admin']['files']) ?>
+                        <?= $heading('storage', $lang['admin']['storage']) ?>
                         <th class="cell-actions" scope="col"><span class="visually-hidden"><?= $lang['general']['actions'] ?></span></th>
                     </tr>
                 </thead>
@@ -105,6 +106,10 @@ include_once APP_PATH . 'components/table-tools.php';
                                 <?php else : ?>
                                     <span class="text-secondary">0</span>
                                 <?php endif; ?>
+                            </td>
+                            <?php $storage_limit = Uploady\Storage::toBytes($u->storage_limit); ?>
+                            <td class="cell-detail number text-nowrap" data-label="<?= $lang['admin']['storage'] ?>">
+                                <span class="<?= $storage_limit && $u->storage >= $storage_limit * 0.9 ? 'text-danger' : ($u->storage ? '' : 'text-secondary') ?>"><?= $ltr(Uploady\FileTypes::sizeText($u->storage) . ($storage_limit ? ' / ' . Uploady\FileTypes::sizeText($storage_limit) : '')) ?></span>
                             </td>
                             <?= $row_menu($u->username, [
                                 [$edit_url, 'pencil', $lang['general']['edit']],

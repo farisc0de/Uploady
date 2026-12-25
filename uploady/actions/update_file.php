@@ -111,12 +111,23 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 throw new \RuntimeException($lang["general"]['file_blocked']);
             }
 
+            $storage = new Uploady\Storage($db, $utils);
+            $growth = $_FILES['file']['size'] - filesize($targetPath);
+
+            if ($growth > 0 && !$storage->hasSpace($fileRow->user_id, $growth)) {
+                throw new \RuntimeException($storage->getError($fileRow->user_id, $lang));
+            }
+
             if (Uploady\VirusScanner::fromSettings($st)->scan($_FILES['file']['tmp_name'])->isInfected()) {
                 throw new \RuntimeException($lang["general"]['upload_failed']);
             }
 
             if (move_uploaded_file($_FILES['file']['tmp_name'], $targetPath)) {
                 chmod($targetPath, 0644);
+                // PHP still knows the size of the old image
+                clearstatcache(true, $targetPath);
+
+                $storage->setSize($fileRow->file_id, filesize($targetPath));
 
                 // The size and the checksum are shown on the download page
                 $handler->updateFile($fileRow->file_id, $fileRow->user_id, json_encode([

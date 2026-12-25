@@ -4,6 +4,7 @@ $upload = new \Uploady\Handler\UploadHandler($db);
 
 $count_users = $user->countAll();
 $count_files = $upload->countFiles();
+$used_storage = Uploady\FileTypes::sizeText((new Uploady\Storage($db, $utils))->getTotal());
 $count_downloads = $upload->getDownloadsTotal();
 $count_new_files = $upload->countSince(7);
 

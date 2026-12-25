@@ -27,6 +27,7 @@ class API
      * @param \Uploady\Handler\UploadHandler $handler
      * @param \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner
      * @param \Uploady\BlockedFiles $blockedFiles
+     * @param \Uploady\Storage $storage
      */
     public function __construct(
         private Upload $gateway,
@@ -37,7 +38,8 @@ class API
         private \Wolfcast\BrowserDetection $browser,
         private \Uploady\Handler\UploadHandler $handler,
         private \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner,
-        private \Uploady\BlockedFiles $blockedFiles
+        private \Uploady\BlockedFiles $blockedFiles,
+        private \Uploady\Storage $storage
     ) {}
 
     /**
@@ -153,6 +155,14 @@ class API
             return;
         }
 
+        $owner = $_SESSION['user_id'];
+        $size = (int) $_FILES['file']['size'];
+
+        if (!$this->storage->hasSpace($owner, $size)) {
+            $this->respondBadRequest($this->storage->getError($owner, $lang));
+            return;
+        }
+
         try {
             $scan = $this->virusScanner->scan($_FILES['file']['tmp_name']);
         } catch (\RuntimeException $e) {
@@ -167,7 +177,7 @@ class API
         }
 
         if ($this->gateway->upload()) {
-            $this->handler->addFile(
+            $is_saved = $this->storage->save($owner, $this->gateway->getFileID(), $size, fn() => $this->handler->addFile(
                 $this->gateway->getFileID(),
                 $this->gateway->getUserID(),
                 $this->gateway->getJSON(),
@@ -183,7 +193,14 @@ class API
                         "days" => 0,
                     ],
                 ])
-            );
+            ));
+
+            // Another file was faster and used the rest of the space
+            if (!$is_saved) {
+                (new Utils())->deleteUploadedFile($owner, json_decode($this->gateway->getJSON()));
+                $this->respondBadRequest($this->storage->getError($owner, $lang));
+                return;
+            }
         }
 
         $files = $this->gateway->getFiles();

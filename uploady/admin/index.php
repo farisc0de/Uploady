@@ -8,10 +8,10 @@ include_once 'components/layout-header.php';
 include_once APP_PATH . 'components/table-tools.php';
 
 $statistics = [
-    [$lang['admin']['files'], $count_files, 'folder2', '/admin/files/view.php'],
-    [$lang['admin']['new_files_week'], $count_new_files, 'cloud-arrow-up', '/admin/files/view.php'],
-    [$lang['general']['download_count'], $count_downloads, 'download', '/admin/files/view.php?sort=downloads&amp;order=desc'],
-    [$lang['admin']['users'], $count_users, 'people', '/admin/users/view.php'],
+    [$lang['admin']['files'], $count_files, 'folder2', '/admin/files/view.php', $used_storage],
+    [$lang['admin']['new_files_week'], $count_new_files, 'cloud-arrow-up', '/admin/files/view.php', null],
+    [$lang['general']['download_count'], $count_downloads, 'download', '/admin/files/view.php?sort=downloads&amp;order=desc', null],
+    [$lang['admin']['users'], $count_users, 'people', '/admin/users/view.php', null],
 ];
 ?>
 
@@ -24,10 +24,10 @@ $statistics = [
 <?php endforeach; ?>
 
 <div class="stats">
-    <?php foreach ($statistics as [$text, $count, $icon, $url]) : ?>
+    <?php foreach ($statistics as [$text, $count, $icon, $url, $detail]) : ?>
         <a class="panel stat" href="<?= $utils->siteUrl($url) ?>">
             <span class="stat-label"><i class="bi bi-<?= $icon ?>" aria-hidden="true"></i><?= $text ?></span>
-            <span class="stat-value number"><?= number_format($count) ?></span>
+            <span class="stat-value number"><?= number_format($count) ?><?php if ($detail) : ?> <small dir="ltr"><?= $detail ?></small><?php endif; ?></span>
         </a>
     <?php endforeach; ?>
 </div>

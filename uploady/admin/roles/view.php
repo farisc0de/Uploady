@@ -22,6 +22,7 @@ include_once APP_PATH . 'components/table-tools.php';
                     <?= $check_all ?>
                     <th scope="col"><?= $lang['admin']['role'] ?></th>
                     <th scope="col"><?= $lang['admin']['size_limit'] ?></th>
+                    <th scope="col"><?= $lang['admin']['storage_limit'] ?></th>
                     <th scope="col"><?= $lang['admin']['users'] ?></th>
                     <th class="cell-actions" scope="col"><span class="visually-hidden"><?= $lang['general']['actions'] ?></span></th>
                 </tr>
@@ -42,6 +43,7 @@ include_once APP_PATH . 'components/table-tools.php';
                             <?php endif; ?>
                         </td>
                         <td class="cell-detail number" data-label="<?= $lang['admin']['size_limit'] ?>"><?= $ltr($r->size_limit) ?></td>
+                        <td class="cell-detail number" data-label="<?= $lang['admin']['storage_limit'] ?>"><?= $ltr($r->storage_limit) ?: '<span class="text-secondary">' . $lang['admin']['no_limit'] . '</span>' ?><?= $r->id == 2 && $r->storage_limit !== '' ? ' <span class="text-secondary">(' . $lang['admin']['all_guests'] . ')</span>' : '' ?></td>
                         <td class="cell-detail number" data-label="<?= $lang['admin']['users'] ?>">
                             <a href="<?= $users_url ?>"><?= $r->user_count ?></a>
                         </td>

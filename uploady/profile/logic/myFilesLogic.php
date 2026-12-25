@@ -3,6 +3,10 @@
 $upload = new \Uploady\Handler\UploadHandler($db);
 $access = new \Uploady\FileAccess($db, $upload, $utils);
 
+$storage_space = new \Uploady\Storage($db, $utils);
+$storage_space->deleteExpired($_SESSION['user_id']);
+$storage = $storage_space->getSummary($_SESSION['user_id'], $lang);
+
 $text = fn($key) => is_string($_GET[$key] ?? null) ? trim($_GET[$key]) : '';
 
 $per_page = 25;

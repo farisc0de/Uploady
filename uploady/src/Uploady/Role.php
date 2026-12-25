@@ -136,19 +136,37 @@ class Role
     }
 
     /**
+     * Check if a storage limit can be used
+     *
+     * @param string $storage_limit
+     *  The limit, for example 5 GB. An empty text means that there is no limit
+     * @return bool
+     *  Return true if the limit is valid
+     */
+    public function isValidStorageLimit($storage_limit)
+    {
+        return is_string($storage_limit) && ($storage_limit === '' || $this->isValidSizeLimit($storage_limit));
+    }
+
+    /**
      * Create a new role
      *
      * @param mixed $title
      *  The role name
+     * @param string $size_limit
+     *  The largest file
+     * @param string $storage_limit
+     *  The space for all files of a user, or an empty text
      * @return bool
      *  No return value
      */
-    public function createRole($title, $size_limit)
+    public function createRole($title, $size_limit, $storage_limit = '')
     {
         $this->db->prepare("INSERT INTO roles 
-        (title, size_limit) VALUES (:title, :limit)");
+        (title, size_limit, storage_limit) VALUES (:title, :limit, :storage)");
 
         $this->db->bind(":title", $title, \PDO::PARAM_STR);
+        $this->db->bind(":storage", $storage_limit, \PDO::PARAM_STR);
         $this->db->bind(":limit", $size_limit, \PDO::PARAM_STR);
 
         return $this->db->execute();
@@ -159,17 +177,22 @@ class Role
      *
      * @param mixed $title
      *  The role name
+     * @param string $size_limit
+     *  The largest file
+     * @param string $storage_limit
+     *  The space for all files of a user, or an empty text
      * @param mixed $id
      *  The role id
      * @return bool
      *  return true if the role is updated
      */
-    public function updateRole($title, $size_limit, $id)
+    public function updateRole($title, $size_limit, $storage_limit, $id)
     {
         $this->db->prepare("UPDATE roles SET
-         title = :title, size_limit = :limit WHERE id = :id");
+         title = :title, size_limit = :limit, storage_limit = :storage WHERE id = :id");
 
         $this->db->bind(":title", $title, \PDO::PARAM_STR);
+        $this->db->bind(":storage", $storage_limit, \PDO::PARAM_STR);
         $this->db->bind(":limit", $size_limit, \PDO::PARAM_STR);
         $this->db->bind(":id", $id, \PDO::PARAM_INT);
 

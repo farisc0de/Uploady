@@ -1205,3 +1205,27 @@
   max-width: 62rem;
   margin: 0 auto 1rem;
 }
+
+.upload-foot .storage {
+  flex: 0 1 14rem;
+}
+
+.site-main > .storage {
+  max-width: 20rem;
+  margin-bottom: 1rem;
+}
+
+/* The table has no space for this text on tablets */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .data-table .cell-actions [data-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .data-table .cell-actions [data-copy] .bi {
+    margin: 0 !important;
+  }
+}

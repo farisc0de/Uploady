@@ -226,7 +226,11 @@
     "wrong_password": "The password is wrong.",
     "too_many_passwords": "Too many wrong passwords. Please try again later.",
     "file_blocked": "An administrator blocked this file",
-    "file_blocked_text": "It can no longer be opened, shared or uploaded again."
+    "file_blocked_text": "It can no longer be opened, shared or uploaded again.",
+    "storage_used": "{used} of {limit} used",
+    "storage_used_unlimited": "{used} used",
+    "storage_full": "Not enough storage. You have {free} left. Delete files to make room.",
+    "storage_full_guests": "The storage for guests is full. Log in or try again later."
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -355,7 +359,7 @@
     "delete_user": "Delete user",
     "delete_this_user": "Delete this user?",
     "delete_user_text": "All files of this user are deleted too. This cannot be undone.",
-    "roles_text": "Set how large the files of each role can be.",
+    "roles_text": "Set how large files can be and how much space they can use.",
     "roles_note": "Built-in roles and roles that have users can't be deleted.",
     "new_role": "New role",
     "create_role": "Create role",
@@ -555,6 +559,12 @@
     "log_translation_deleted": "Page text deleted",
     "log_language_enabled": "Language turned on",
     "log_language_disabled": "Language turned off",
-    "log_language_updated": "Texts of a language changed"
+    "log_language_updated": "Texts of a language changed",
+    "storage": "Storage",
+    "storage_limit": "Storage per user",
+    "storage_limit_help": "For all files of a user together, for example 5 GB. Leave it empty for no limit. Existing files are never deleted.",
+    "storage_limit_help_guests": "For the files of all guests together, for example 5 GB. Leave it empty for no limit. Existing files are never deleted.",
+    "no_limit": "No limit",
+    "all_guests": "all guests together"
   }
 }

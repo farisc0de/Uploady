@@ -12,6 +12,9 @@ const PARALLEL_UPLOADS = 3;
 const waiting = [];
 let running = 0;
 
+// The free storage, or null if there is no limit
+let free = uploader.dataset.free === "" ? null : Number(uploader.dataset.free);
+
 function formatSize(bytes) {
   const units = ["B", "KB", "MB", "GB"];
   const unit = Math.min(units.length - 1, Math.floor(Math.log2(bytes || 1) / 10));
@@ -22,6 +25,19 @@ function formatSize(bytes) {
 function setState(row, state, text) {
   row.dataset.state = state;
   row.querySelector("[data-status]").textContent = text;
+}
+
+// The server sends the used storage after every change
+function updateStorage(storage) {
+  const meter = uploader.querySelector("[data-storage]");
+
+  free = storage?.free ?? null;
+
+  if (meter && storage) {
+    meter.querySelector("[data-storage-text]").textContent = storage.text;
+    meter.querySelector("progress").value = storage.percent;
+    meter.dataset.full = storage.percent >= 90 ? "1" : "";
+  }
 }
 
 function updateCopyAll() {
@@ -59,14 +75,20 @@ function add(file) {
   } else if (file.size > maxSize) {
     setState(row, "rejected", `${uploadTexts.file_is_too_large} (${formatSize(file.size)} / ${formatSize(maxSize)})`);
   } else {
-    const retry = () => {
+    const start = () => {
       setState(row, "waiting", uploadTexts.upload_waiting);
       waiting.push({ file, row });
       next();
     };
 
-    row.querySelector("[data-retry]").addEventListener("click", retry);
-    retry();
+    // This always asks the server, because files can be deleted in another tab
+    row.querySelector("[data-retry]").addEventListener("click", start);
+
+    if (free !== null && file.size > free) {
+      setState(row, "failed", uploadTexts.storage_full.replace("{free}", formatSize(free)));
+    } else {
+      start();
+    }
   }
 }
 
@@ -111,6 +133,7 @@ function upload({ file, row }) {
     }
 
     if (request.status === 200 && response.downloadlink) {
+      updateStorage(response.storage);
       finish(row, response);
     } else {
       setState(row, "failed", response.error || uploadTexts.upload_failed);
@@ -152,6 +175,8 @@ function finish(row, response) {
       if (!result.ok) {
         throw new Error();
       }
+
+      updateStorage((await result.json()).storage);
 
       row.remove();
       updateCopyAll();

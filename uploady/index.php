@@ -16,6 +16,7 @@ include_once 'components/header.php';
                             'upload_waiting',
                             'upload_checking',
                             'upload_failed',
+                            'storage_full',
                             'file_deleted_failed',
                         ])), JSON_HEX_TAG); ?>;
 </script>
@@ -30,7 +31,7 @@ include_once 'components/header.php';
             <?php endif; ?>
         </div>
 
-    <section class="panel uploader" data-uploader data-url="<?= $utils->siteUrl('/actions/upload_file.php') ?>" data-delete-url="<?= $utils->siteUrl('/actions/delete_file.php') ?>" data-max-size="<?= $max_bytes ?>" data-extensions="<?= implode(',', Uploady\FileTypes::extensions()) ?>">
+    <section class="panel uploader" data-uploader data-url="<?= $utils->siteUrl('/actions/upload_file.php') ?>" data-delete-url="<?= $utils->siteUrl('/actions/delete_file.php') ?>" data-max-size="<?= $max_bytes ?>" data-free="<?= $storage['free'] ?? '' ?>" data-extensions="<?= implode(',', Uploady\FileTypes::extensions()) ?>">
         <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
         <form method="post" action="<?= $utils->siteUrl('/actions/upload_file.php') ?>" enctype="multipart/form-data">
@@ -50,6 +51,9 @@ include_once 'components/header.php';
             <button class="btn btn-default" type="button" data-copy-all data-copy="" data-copied="<?= $lang['general']['copied'] ?>" hidden>
                 <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_all_links'] ?></span>
             </button>
+            <?php if (isset($storage['free'])) : ?>
+                <?php include 'components/storage-meter.php'; ?>
+            <?php endif; ?>
             <a href="<?= $utils->siteUrl('/supported.php') ?>"><?= $lang['general']['supported_formats'] ?></a>
         </div>
 

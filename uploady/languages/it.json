@@ -226,7 +226,11 @@
     "wrong_password": "La password è errata.",
     "too_many_passwords": "Troppe password errate. Riprovi più tardi.",
     "file_blocked": "Un amministratore ha bloccato questo file",
-    "file_blocked_text": "Non può più essere aperto, condiviso o caricato di nuovo."
+    "file_blocked_text": "Non può più essere aperto, condiviso o caricato di nuovo.",
+    "storage_used": "{used} di {limit} utilizzati",
+    "storage_used_unlimited": "{used} utilizzati",
+    "storage_full": "Spazio insufficiente. Le restano {free}. Elimini dei file per fare spazio.",
+    "storage_full_guests": "Lo spazio per gli ospiti è pieno. Acceda o riprovi più tardi."
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -355,7 +359,7 @@
     "delete_user": "Elimina utente",
     "delete_this_user": "Eliminare questo utente?",
     "delete_user_text": "Saranno eliminati anche tutti i file di questo utente. L'azione non può essere annullata.",
-    "roles_text": "Imposti la dimensione massima dei file per ogni ruolo.",
+    "roles_text": "Imposti la dimensione dei file e lo spazio che possono occupare.",
     "roles_note": "I ruoli predefiniti e quelli con utenti non possono essere eliminati.",
     "new_role": "Nuovo ruolo",
     "create_role": "Crea ruolo",
@@ -555,6 +559,12 @@
     "log_translation_deleted": "Testo della pagina eliminato",
     "log_language_enabled": "Lingua attivata",
     "log_language_disabled": "Lingua disattivata",
-    "log_language_updated": "Testi di una lingua modificati"
+    "log_language_updated": "Testi di una lingua modificati",
+    "storage": "Spazio",
+    "storage_limit": "Spazio per utente",
+    "storage_limit_help": "Per tutti i file di un utente, ad esempio 5 GB. Lo lasci vuoto per non avere limiti. I file esistenti non vengono mai eliminati.",
+    "storage_limit_help_guests": "Per i file di tutti gli ospiti, ad esempio 5 GB. Lo lasci vuoto per non avere limiti. I file esistenti non vengono mai eliminati.",
+    "no_limit": "Nessun limite",
+    "all_guests": "tutti gli ospiti insieme"
   }
 }
