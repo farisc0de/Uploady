@@ -114,6 +114,14 @@ final class App
     }
 
     /**
+     * Forget the errors that a test caused on purpose
+     */
+    public function ignoreErrors(): void
+    {
+        file_put_contents($this->logFile(), '');
+    }
+
+    /**
      * PHP errors since the last reset
      */
     public function phpErrors(): array

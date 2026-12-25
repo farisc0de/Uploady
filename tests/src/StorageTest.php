@@ -236,7 +236,7 @@ final class StorageTest extends TestCase
             $this->app->query('UPDATE files SET file_data = ? WHERE file_id = ?', [json_encode(['filesize' => $text] + $data), $id]);
         }
 
-        $this->app->query('ALTER TABLE files DROP INDEX user_storage, DROP COLUMN size');
+        $this->app->query('ALTER TABLE files DROP COLUMN size');
         $this->app->query('ALTER TABLE roles DROP COLUMN storage_limit');
         $this->app->query("UPDATE settings SET setting_value = '6' WHERE setting_key = 'db_version'");
         $this->guest()->get('login.php');

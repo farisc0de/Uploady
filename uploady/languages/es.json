@@ -565,6 +565,13 @@
     "storage_limit_help": "Para todos los archivos de un usuario, por ejemplo 5 GB. Déjalo vacío para no poner límite. Los archivos existentes nunca se eliminan.",
     "storage_limit_help_guests": "Para los archivos de todos los invitados, por ejemplo 5 GB. Déjalo vacío para no poner límite. Los archivos existentes nunca se eliminan.",
     "no_limit": "Sin límite",
-    "all_guests": "todos los invitados juntos"
+    "all_guests": "todos los invitados juntos",
+    "db_update": "Actualización de la base de datos",
+    "db_update_text": "Uploady no ha podido actualizar su base de datos. Los visitantes pueden seguir usando el sitio, pero el panel de administración está cerrado hasta que se resuelva.",
+    "db_update_running": "La base de datos se está actualizando. En sitios grandes puede tardar unos minutos.",
+    "db_update_error": "Mensaje de la base de datos:",
+    "db_update_permissions": "Si se ha denegado un comando, concede al usuario de la base de datos los permisos CREATE, ALTER e INDEX. O ejecuta el código SQL con otro usuario, por ejemplo en phpMyAdmin. Después, vuelve a comprobarlo.",
+    "db_update_sql": "Código SQL para la base de datos {database}",
+    "check_again": "Comprobar de nuevo"
   }
 }

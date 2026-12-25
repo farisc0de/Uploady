@@ -3,7 +3,10 @@
 namespace Uploady;
 
 /**
- * Change the database of older versions after an update
+ * Upgrade the database after an update of Uploady
+ *
+ * The installer creates the first tables. Everything that was added later is here, so
+ * new and updated websites get the same database.
  *
  * @package Uploady
  * @version 3.0.x
@@ -17,6 +20,72 @@ class DatabaseUpgrade
      * The version of the database that this code needs
      */
     private const VERSION = 7;
+
+    /**
+     * Seconds until visitors cause another attempt after a failed one
+     */
+    private const RETRY_AFTER = 300;
+
+    /**
+     * Columns that are missing in older versions
+     */
+    private const COLUMNS = [
+        'pages' => ['in_menu' => "TINYINT(1) NOT NULL DEFAULT 0"],
+        'files' => [
+            'is_banned' => "TINYINT(1) NOT NULL DEFAULT 0",
+            'size' => "BIGINT UNSIGNED NOT NULL DEFAULT 0",
+        ],
+        'roles' => ['storage_limit' => "VARCHAR(150) NOT NULL DEFAULT ''"],
+    ];
+
+    /**
+     * Tables that are missing in older versions
+     */
+    private const TABLES = [
+        'blocked_files' => "hash CHAR(64) PRIMARY KEY,
+            filename VARCHAR(255) NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP",
+        'reports' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            file_id VARCHAR(100) NOT NULL,
+            filename VARCHAR(255) NOT NULL,
+            reporter VARCHAR(255) NOT NULL,
+            type VARCHAR(20) NOT NULL,
+            reason TEXT NOT NULL,
+            result VARCHAR(20) NULL,
+            closed_by VARCHAR(100) NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            closed_at TIMESTAMP NULL,
+            INDEX (file_id),
+            INDEX (closed_at)",
+        'activity_log' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            action VARCHAR(50) NOT NULL,
+            user_id INT NULL,
+            username VARCHAR(255) NOT NULL,
+            subject VARCHAR(255) NOT NULL,
+            changes TEXT NULL,
+            ip_address VARCHAR(100) NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX (user_id),
+            INDEX (action),
+            INDEX (created_at)",
+    ];
+
+    /**
+     * Indexes that make large websites faster. Everything also works without them
+     */
+    private const INDEXES = [
+        ['files', ['file_id']],
+        ['files', ['user_id', 'size']],
+        ['files', ['uploaded_at']],
+        ['files', ['downloads']],
+    ];
+
+    /**
+     * The message of the database if the upgrade failed
+     *
+     * @var string
+     */
+    private $error = '';
 
     /**
      * Database upgrade class constructor
@@ -34,149 +103,201 @@ class DatabaseUpgrade
      *
      * @param array $settings
      *  The website settings
-     * @return void
+     * @param bool $is_admin
+     *  Admins wait for an upgrade that is running and always cause a new attempt.
+     *  Visitors do not, because the website also works without the upgrade
+     * @return bool
+     *  Return false if the database is not ready
      */
-    public function run($settings): void
+    public function run($settings, $is_admin = false): bool
     {
         if (($settings['db_version'] ?? 0) >= self::VERSION) {
-            return;
+            return true;
         }
 
-        // Only one request does the upgrade. The other ones work without it
-        if ($this->value("SELECT GET_LOCK('uploady_upgrade', 0)") != 1) {
-            return;
+        if (!$is_admin && ($settings['db_upgrade_failed'] ?? 0) > time() - self::RETRY_AFTER) {
+            return false;
         }
+
+        // Only one request does the upgrade
+        if ($this->value("SELECT GET_LOCK('uploady_upgrade', " . ($is_admin ? 30 : 0) . ")") != 1) {
+            return false;
+        }
+
+        // Large tables take some time, and half an upgrade would have to start again
+        ignore_user_abort(true);
+        set_time_limit(0);
 
         try {
             $version = (int) $this->value("SELECT MAX(setting_value) FROM settings WHERE setting_key = 'db_version'");
 
-            if ($version < 1) {
-                $this->addIndex('files', 'file_id');
-                $this->addIndex('files', 'user_id');
-            }
-
-            if ($version < 2) {
-                $this->addIndex('files', 'uploaded_at');
-                $this->addIndex('files', 'downloads');
-            }
-
-            if ($version < 3 && !$this->hasColumn('pages', 'in_menu')) {
-                $this->db->exec("ALTER TABLE pages ADD in_menu TINYINT(1) NOT NULL DEFAULT 0");
-                // Terms, privacy and about were always in the footer
-                $this->db->exec("UPDATE pages SET in_menu = 1 WHERE deletable = 0");
-            }
-
-            if ($version < 4) {
-                if (!$this->hasColumn('files', 'is_banned')) {
-                    $this->db->exec("ALTER TABLE files ADD is_banned TINYINT(1) NOT NULL DEFAULT 0");
-                }
-
-                $this->db->exec("CREATE TABLE IF NOT EXISTS blocked_files (
-                    hash CHAR(64) PRIMARY KEY,
-                    filename VARCHAR(255) NOT NULL,
-                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-                ) DEFAULT CHARSET=utf8mb4");
-            }
-
-            if ($version < 5) {
-                $this->db->exec("CREATE TABLE IF NOT EXISTS reports (
-                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                    file_id VARCHAR(100) NOT NULL,
-                    filename VARCHAR(255) NOT NULL,
-                    reporter VARCHAR(255) NOT NULL,
-                    type VARCHAR(20) NOT NULL,
-                    reason TEXT NOT NULL,
-                    result VARCHAR(20) NULL,
-                    closed_by VARCHAR(100) NULL,
-                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    closed_at TIMESTAMP NULL,
-                    INDEX (file_id),
-                    INDEX (closed_at)
-                ) DEFAULT CHARSET=utf8mb4");
-            }
-
-            if ($version < 6) {
-                $this->db->exec("CREATE TABLE IF NOT EXISTS activity_log (
-                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                    action VARCHAR(50) NOT NULL,
-                    user_id INT NULL,
-                    username VARCHAR(255) NOT NULL,
-                    subject VARCHAR(255) NOT NULL,
-                    changes TEXT NULL,
-                    ip_address VARCHAR(100) NOT NULL,
-                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    INDEX (user_id),
-                    INDEX (action),
-                    INDEX (created_at)
-                ) DEFAULT CHARSET=utf8mb4");
-
-                $this->db->exec("DELETE FROM settings WHERE setting_key = 'log_days'");
-                $this->db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('log_days', '365')");
-            }
-
-            if ($version < 7) {
-                if (!$this->hasColumn('roles', 'storage_limit')) {
-                    $this->db->exec("ALTER TABLE roles ADD storage_limit VARCHAR(150) NOT NULL DEFAULT ''");
-                }
-
-                if (!$this->hasColumn('files', 'size')) {
-                    $this->db->exec("ALTER TABLE files ADD size BIGINT UNSIGNED NOT NULL DEFAULT 0, ADD INDEX user_storage (user_id, size)");
-                }
-
-                // Older files only have a text like 1.50 MB
-                $size = "CASE WHEN JSON_VALID(file_data) THEN JSON_UNQUOTE(JSON_EXTRACT(file_data, '$.filesize')) END";
-                $this->db->exec("UPDATE files SET size = ROUND(CAST(SUBSTRING_INDEX({$size}, ' ', 1) AS DECIMAL(20, 4)) * CASE SUBSTRING_INDEX({$size}, ' ', -1)
-                    WHEN 'KB' THEN 1024 WHEN 'MB' THEN 1048576 WHEN 'GB' THEN 1073741824 WHEN 'TB' THEN 1099511627776 ELSE 1 END)
-                    WHERE size = 0 AND {$size} REGEXP '^[0-9]+([.][0-9]+)? [KMGT]?B$'");
-            }
-
             if ($version < self::VERSION) {
-                $this->db->exec("DELETE FROM settings WHERE setting_key = 'db_version'");
-                $this->db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('db_version', '" . self::VERSION . "')");
+                // Connections stay open, and they only notice new permissions after this
+                $this->db->exec('USE `' . str_replace('`', '``', DB_NAME) . '`');
+
+                array_map([$this->db, 'exec'], $this->getTableChanges());
+                $this->addIndexes();
+                $this->updateRows($version);
+                $this->saveSetting('db_version', self::VERSION);
+                $this->db->exec("DELETE FROM settings WHERE setting_key = 'db_upgrade_failed'");
             }
+
+            return true;
         } catch (\PDOException $e) {
-            error_log("Uploady could not upgrade the database: " . $e->getMessage());
+            $this->error = $e->getMessage();
+            error_log("Uploady could not upgrade the database: {$this->error}");
+            $this->saveSetting('db_upgrade_failed', time());
+
+            return false;
         } finally {
             $this->value("SELECT RELEASE_LOCK('uploady_upgrade')");
         }
     }
 
     /**
-     * Check if a table has a column
+     * Get the message of the database
      *
-     * @param string $table
-     *  The name of the table
-     * @param string $column
-     *  The name of the column
-     * @return bool
+     * @return string
+     *  Return an empty text if another request is still doing the upgrade
      */
-    private function hasColumn($table, $column): bool
+    public function getError(): string
     {
-        return $this->value(
-            "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
-             AND table_name = '{$table}' AND column_name = '{$column}'"
-        ) > 0;
+        return $this->error;
     }
 
     /**
-     * Add an index if the column has none
+     * Get the SQL code that is still needed, so an admin can run it by hand
      *
-     * @param string $table
-     *  The name of the table
-     * @param string $column
-     *  The name of the column
+     * @return string
+     */
+    public function getSql(): string
+    {
+        return implode("\n", array_map(
+            fn($query) => preg_replace('/\s+/', ' ', $query) . ';',
+            [...$this->getTableChanges(), ...$this->getIndexChanges()]
+        ));
+    }
+
+    /**
+     * Get the queries for the tables and columns that are missing
+     *
+     * This looks at the database and not at its version, because an admin can have
+     * added some of them by hand.
+     *
+     * @return array
+     */
+    private function getTableChanges(): array
+    {
+        $queries = [];
+
+        foreach (self::COLUMNS as $table => $columns) {
+            foreach ($columns as $column => $type) {
+                if (!$this->exists('columns', "table_name = '{$table}' AND column_name = '{$column}'")) {
+                    $queries[] = "ALTER TABLE {$table} ADD {$column} {$type}";
+                }
+            }
+        }
+
+        foreach (self::TABLES as $table => $columns) {
+            if (!$this->exists('tables', "table_name = '{$table}'")) {
+                $queries[] = "CREATE TABLE {$table} ({$columns}) DEFAULT CHARSET=utf8mb4";
+            }
+        }
+
+        return $queries;
+    }
+
+    /**
+     * Get the queries for the indexes that are missing
+     *
+     * @return array
+     */
+    private function getIndexChanges(): array
+    {
+        $queries = [];
+
+        foreach (self::INDEXES as [$table, $columns]) {
+            $last = end($columns);
+            $position = count($columns);
+
+            if (!$this->exists('statistics', "table_name = '{$table}' AND column_name = '{$last}' AND seq_in_index = {$position}")) {
+                $queries[] = "ALTER TABLE {$table} ADD INDEX (" . implode(', ', $columns) . ")";
+            }
+        }
+
+        return $queries;
+    }
+
+    /**
+     * Add the indexes that are missing
+     *
      * @return void
      */
-    private function addIndex($table, $column): void
+    private function addIndexes(): void
     {
-        $indexes = $this->value(
-            "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE()
-             AND table_name = '{$table}' AND column_name = '{$column}' AND seq_in_index = 1"
-        );
-
-        if ($indexes == 0) {
-            $this->db->exec("ALTER TABLE {$table} ADD INDEX ({$column})");
+        foreach ($this->getIndexChanges() as $query) {
+            try {
+                $this->db->exec($query);
+            } catch (\PDOException $e) {
+                error_log("Uploady could not add an index: " . $e->getMessage());
+            }
         }
+    }
+
+    /**
+     * Fill the new columns and settings
+     *
+     * @param int $version
+     *  The version of the database before the upgrade
+     * @return void
+     */
+    private function updateRows($version): void
+    {
+        if ($version < 3) {
+            // Terms, privacy and about were always in the footer
+            $this->db->exec("UPDATE pages SET in_menu = 1 WHERE deletable = 0");
+        }
+
+        if ($version < 6) {
+            $this->saveSetting('log_days', 365);
+        }
+
+        if ($version < 7) {
+            // Older files only have a text like 1.50 MB
+            $size = "CASE WHEN JSON_VALID(file_data) THEN JSON_UNQUOTE(JSON_EXTRACT(file_data, '$.filesize')) END";
+            $this->db->exec("UPDATE files SET size = ROUND(CAST(SUBSTRING_INDEX({$size}, ' ', 1) AS DECIMAL(20, 4)) * CASE SUBSTRING_INDEX({$size}, ' ', -1)
+                WHEN 'KB' THEN 1024 WHEN 'MB' THEN 1048576 WHEN 'GB' THEN 1073741824 WHEN 'TB' THEN 1099511627776 ELSE 1 END)
+                WHERE size = 0 AND {$size} REGEXP '^[0-9]+([.][0-9]+)? [KMGT]?B$'");
+        }
+    }
+
+    /**
+     * Add a setting or replace it
+     *
+     * @param string $key
+     *  The name of the setting
+     * @param int $value
+     *  The value
+     * @return void
+     */
+    private function saveSetting($key, int $value): void
+    {
+        $this->db->exec("DELETE FROM settings WHERE setting_key = '{$key}'");
+        $this->db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('{$key}', '{$value}')");
+    }
+
+    /**
+     * Check if the database has a table, a column or an index
+     *
+     * @param string $view
+     *  tables, columns or statistics
+     * @param string $condition
+     *  The SQL condition
+     * @return bool
+     */
+    private function exists($view, $condition): bool
+    {
+        return $this->value("SELECT COUNT(*) FROM information_schema.{$view} WHERE table_schema = DATABASE() AND {$condition}") > 0;
     }
 
     /**

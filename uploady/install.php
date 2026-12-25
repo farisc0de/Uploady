@@ -42,6 +42,9 @@ $sent = fn($key) => is_string($_POST[$key] ?? null) ? htmlspecialchars($_POST[$k
             <?php if (isset($msg)) : ?>
                 <h1>Uploady is installed</h1>
                 <p class="narrow-text">You can now log in with your admin account.</p>
+                <?php if (!$is_database_ready) : ?>
+                    <?= $utils->alert('The database is not complete. Open the admin panel to see what is missing.', 'warning', 'exclamation-triangle') ?>
+                <?php endif; ?>
                 <a class="btn btn-primary btn-lg w-100" href="<?= $utils->siteUrl('/login.php') ?>">Go to Login</a>
             <?php else : ?>
                 <h1>Install Uploady</h1>

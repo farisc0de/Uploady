@@ -259,6 +259,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $connection->execute();
         }
 
+        // Everything that was added after the first version
+        $is_database_ready = (new Uploady\DatabaseUpgrade(new Uploady\Database()))->run([], true);
+
         // Enable Production Mode
         $env_file = APP_PATH . "config/environment.php";
         $env_file_content = file_get_contents($env_file);

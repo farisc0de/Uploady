@@ -19,7 +19,8 @@ $current_script = str_replace('\\', '/', substr((string) realpath($_SERVER['SCRI
 if (ENVIRONMENT != "installation") {
     $st = $settings->getSettings();
 
-    (new Uploady\DatabaseUpgrade($db))->run($st);
+    $database_upgrade = new Uploady\DatabaseUpgrade($db);
+    $is_database_ready = $database_upgrade->run($st, str_starts_with($current_script, 'admin/'));
 
     if (ENVIRONMENT == 'development' || ENVIRONMENT == 'testing') {
         $whoops = new \Whoops\Run();

@@ -88,7 +88,7 @@ uploady/
 ## Requirements
 
 - PHP 8.2 or higher
-- MySQL 5.7 or higher
+- MySQL 5.7 or higher. The database user needs the permissions `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER` and `INDEX`
 - Apache with `mod_rewrite` and `mod_headers`, and `AllowOverride All`, or [Nginx with extra rules](#nginx)
 - Required PHP extensions: `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `iconv`, `json`, `mbstring`
 - Optional: the `openssl` PHP extension for encrypted SMTP
@@ -204,12 +204,15 @@ The size and storage limits of the roles are in the admin panel. All guests shar
 ## Updating
 
 1. Read the [release notes](https://github.com/farisc0de/Uploady/releases) of all versions after yours
-2. Back up your files and your database
+2. **Back up your files and your database.** Uploady updates the database, and an older version may not work with it any more
 3. Replace the files, but **keep** these:
    - `config/config.php`, and `config/environment.php` if you changed it
    - `uploads/`. It also has your logo, your custom code and your changes to the translations, in `uploads/settings/`
    - `assets/css/custom.css`, `assets/js/custom.js` and `languages/`, if you changed them with a version before v3.1.10
 4. If you changed the `.htaccess` file, add your changes to the new one
+5. Open the admin panel. This updates the database, which can take a few minutes on large websites
+
+If the database user is not allowed to change tables, the admin panel shows the missing permission and the SQL code that you can run yourself. Visitors can use the website in the meantime.
 
 With Docker, run this in the `uploady/` directory:
 

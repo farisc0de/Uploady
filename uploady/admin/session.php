@@ -61,3 +61,8 @@ if (isset($_SESSION)) {
 $language_parameter = 'ui_lang';
 
 require_once dirname(__DIR__) . '/src/preferences.php';
+
+if (!$is_database_ready) {
+    include __DIR__ . '/components/database-update.php';
+    exit;
+}

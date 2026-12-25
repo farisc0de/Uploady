@@ -565,6 +565,13 @@
     "storage_limit_help": "For all files of a user together, for example 5 GB. Leave it empty for no limit. Existing files are never deleted.",
     "storage_limit_help_guests": "For the files of all guests together, for example 5 GB. Leave it empty for no limit. Existing files are never deleted.",
     "no_limit": "No limit",
-    "all_guests": "all guests together"
+    "all_guests": "all guests together",
+    "db_update": "Database update",
+    "db_update_text": "Uploady could not update its database. Visitors can still use the website, but the admin panel is closed until this is solved.",
+    "db_update_running": "The database is being updated. This can take a few minutes on large websites.",
+    "db_update_error": "Message of the database:",
+    "db_update_permissions": "If a command was denied, give the database user the permissions CREATE, ALTER and INDEX. Or run the SQL code below with another database user, for example in phpMyAdmin. Then check again.",
+    "db_update_sql": "SQL code for the database {database}",
+    "check_again": "Check again"
   }
 }
