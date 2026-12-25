@@ -305,7 +305,7 @@ final class ProtectionTest extends TestCase
             'emailaddress' => 'someone@example.com', 'abusetype' => 'illegal', 'fileabusenote' => 'Bad', 'website' => '',
         ]);
 
-        self::assertStringContainsString("{$this->app->url}/admin/files/view.php?search={$this->id}", $this->app->mails()[0]);
+        self::assertStringContainsString("{$this->app->url}/admin/reports/view.php#file-{$this->id}", $this->app->mails()[0]);
     }
 
     public function testUpgradeAddsTheTableForBlockedFiles(): void

@@ -19,9 +19,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     foreach ($selected as $id) {
         $file = $handler->getFile($id);
 
-        if ($file) {
-            $unblock ? $blocked_files->unblock($file) : $blocked_files->block($file);
+        if ($file && $unblock) {
+            $blocked_files->unblock($file);
+        } elseif ($file) {
+            $blocked_files->block($file);
         }
+    }
+
+    if (!$unblock) {
+        (new Uploady\Reports($db))->closeBlocked($handler, $data->username);
     }
 
     $utils->redirect($utils->siteUrl('/admin/files/view.php?msg=' . ($unblock ? 'file_unblocked' : 'file_blocked')));

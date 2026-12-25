@@ -13,6 +13,7 @@ $navigation = [
         ['admin/users/view.php', 'people', 'users'],
         ['admin/roles/view.php', 'shield-check', 'roles'],
         ['admin/files/view.php', 'folder2', 'files'],
+        ['admin/reports/view.php', 'flag', 'reports'],
     ]],
     ['nav_content', [
         ['admin/pages/view.php', 'file-earmark-text', 'pages'],
@@ -25,6 +26,9 @@ $navigation = [
     ]],
 ];
 
+// The numbers next to the links
+$nav_counts = ['reports' => (new Uploady\Reports($db))->countOpen()];
+
 // The address of this page with other parameters
 $page_url = fn($changes) => '?' . $utils->html(http_build_query(
     $changes + array_diff_key($_GET, ['msg' => 1, 'theme' => 1, 'ui_lang' => 1])
@@ -33,7 +37,7 @@ $page_url = fn($changes) => '?' . $utils->html(http_build_query(
 $message_code = is_string($_GET['msg'] ?? null) ? $_GET['msg'] : '';
 $section = basename(dirname($current_script));
 $message = $lang['admin']["msg_{$message_code}_{$section}"] ?? $lang['admin']["msg_{$message_code}"] ?? null;
-$is_success = preg_match('/_(created|published|blocked|unblocked|updated|deleted|added|enabled|disabled)$/', $message_code) === 1;
+$is_success = preg_match('/_(created|published|blocked|unblocked|updated|deleted|added|enabled|disabled|dismissed|reopened)$/', $message_code) === 1;
 ?>
 <!DOCTYPE html>
 <html dir="<?= $direction ?>" lang="<?= $localization->getLanguage() ?>" data-bs-theme="<?= $theme ?>">
@@ -74,6 +78,9 @@ $is_success = preg_match('/_(created|published|blocked|unblocked|updated|deleted
                     <?php foreach ($nav_links as [$nav_script, $nav_icon, $nav_text]) : ?>
                         <a href="<?= $utils->siteUrl("/{$nav_script}") ?>" <?= dirname($nav_script) === dirname($current_script) ? 'aria-current="page"' : '' ?>>
                             <i class="bi bi-<?= $nav_icon ?>" aria-hidden="true"></i><?= $lang['admin'][$nav_text] ?>
+                            <?php if (!empty($nav_counts[$nav_text])) : ?>
+                                <span class="nav-count number"><?= $nav_counts[$nav_text] ?></span>
+                            <?php endif; ?>
                         </a>
                     <?php endforeach; ?>
                 <?php endforeach; ?>

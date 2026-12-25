@@ -67,3 +67,10 @@ document.querySelectorAll("[data-slug-for]").forEach((title) => {
     }
   });
 });
+
+// Tell a dialog which item it is for
+document.querySelectorAll("[data-set]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelector(button.dataset.set).value = button.dataset.value;
+  });
+});

@@ -53,6 +53,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $reason = is_string($_POST['fileabusenote'] ?? null) ? mb_substr($_POST['fileabusenote'], 0, 5000) : '';
     $type = in_array($_POST['abusetype'] ?? null, ['copyright', 'illegal', 'harmful'], true) ? $_POST['abusetype'] : 'other';
 
+    $is_stored = (new Uploady\Reports($db))->add($handler->getFile($fileId), $reporterEmail, $type, $reason);
+
     $mailer = new Mailer($db);
 
     $sent = $mailer->sendMessage(
@@ -63,12 +65,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             [
                 'reporter' => htmlspecialchars($reporterEmail, ENT_QUOTES, 'UTF-8'),
                 'reported_url' => htmlspecialchars($fileId, ENT_QUOTES, 'UTF-8'),
-                'admin_url' => $utils->siteUrl('/admin/files/view.php?search=' . urlencode($fileId)),
+                'admin_url' => $utils->siteUrl('/admin/reports/view.php#file-' . urlencode($fileId)),
                 'reason' => htmlspecialchars($reason, ENT_QUOTES, 'UTF-8'),
                 'type' => $type
             ]
         )
     );
 
-    $utils->redirect(SITE_URL . "/reportabuse.php?msg=" . ($sent ? "report_sent" : "report_failed") . "&file_id=" . urlencode($fileId));
+    $utils->redirect(SITE_URL . "/reportabuse.php?msg=" . ($is_stored || $sent ? "report_sent" : "report_failed") . "&file_id=" . urlencode($fileId));
 }

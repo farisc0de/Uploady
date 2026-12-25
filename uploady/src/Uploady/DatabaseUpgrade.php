@@ -16,7 +16,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 4;
+    private const VERSION = 5;
 
     /**
      * Database upgrade class constructor
@@ -75,6 +75,23 @@ class DatabaseUpgrade
                     hash CHAR(64) PRIMARY KEY,
                     filename VARCHAR(255) NOT NULL,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                ) DEFAULT CHARSET=utf8mb4");
+            }
+
+            if ($version < 5) {
+                $this->db->exec("CREATE TABLE IF NOT EXISTS reports (
+                    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    file_id VARCHAR(100) NOT NULL,
+                    filename VARCHAR(255) NOT NULL,
+                    reporter VARCHAR(255) NOT NULL,
+                    type VARCHAR(20) NOT NULL,
+                    reason TEXT NOT NULL,
+                    result VARCHAR(20) NULL,
+                    closed_by VARCHAR(100) NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    closed_at TIMESTAMP NULL,
+                    INDEX (file_id),
+                    INDEX (closed_at)
                 ) DEFAULT CHARSET=utf8mb4");
             }
 

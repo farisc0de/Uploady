@@ -196,7 +196,7 @@ final class AdminPanelTest extends TestCase
     public static function adminPages(): array
     {
         return array_map(fn($page) => [$page], [
-            'index.php', 'users/view.php', 'users/new.php', 'users/edit.php?id=1', 'roles/view.php', 'roles/new.php',
+            'index.php', 'reports/view.php', 'reports/view.php?status=closed', 'files/blocked.php', 'users/view.php', 'users/new.php', 'users/edit.php?id=1', 'roles/view.php', 'roles/new.php',
             'roles/edit.php?id=1', 'files/view.php', 'pages/view.php', 'pages/add.php', 'pages/edit.php?pageid=1',
             'translations/view.php', 'translations/new.php', 'languages/view.php', 'languages/edit.php?lang=en',
             'languages/edit.php?lang=it&group=admin', 'settings/view.php', 'custom/view.php',

@@ -39,8 +39,10 @@ class BlockedFiles
 
         if ($hash) {
             // The content stays blocked if the file is deleted
-            $this->db->prepare("INSERT IGNORE INTO blocked_files (hash, filename) VALUES (:hash, :filename)");
+            $this->db->prepare("INSERT IGNORE INTO blocked_files (hash, filename, created_at) VALUES (:hash, :filename, :now)");
             $this->db->bind(":hash", $hash, \PDO::PARAM_STR);
+            // The database can have another timezone
+            $this->db->bind(":now", date('Y-m-d H:i:s'), \PDO::PARAM_STR);
             $this->db->bind(":filename", mb_substr(json_decode($file->file_data)->filename ?? '', 0, 255), \PDO::PARAM_STR);
             $this->db->execute();
         }

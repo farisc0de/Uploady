@@ -15,11 +15,11 @@ $statistics = [
 ];
 ?>
 
-<?php foreach ($notices as [$text, $url]) : ?>
+<?php foreach ($notices as [$text, $url, $link_text]) : ?>
     <div class="alert alert-warning d-flex align-items-center gap-2" role="status">
         <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
         <span class="me-auto"><?= $text ?></span>
-        <a class="alert-link text-nowrap" href="<?= $utils->siteUrl($url) ?>"><?= $lang['admin']['open_settings'] ?></a>
+        <a class="alert-link text-nowrap" href="<?= $utils->siteUrl($url) ?>"><?= $link_text ?></a>
     </div>
 <?php endforeach; ?>
 
