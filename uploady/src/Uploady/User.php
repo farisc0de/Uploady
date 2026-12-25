@@ -56,6 +56,101 @@ class User
     }
 
     /**
+     * Get one page of the users that match the filters
+     *
+     * @param array $filters
+     *  search, role, status, sort and order
+     * @param int $limit
+     *  The number of users
+     * @param int $offset
+     *  The number of users to skip
+     * @return array
+     *  Return the rows with the title of the role and the number of files
+     */
+    public function getFiltered(array $filters, int $limit, int $offset): array
+    {
+        $columns = [
+            'username' => 'users.username',
+            'role' => 'role_title',
+            'status' => 'users.is_active',
+            'files' => 'file_count',
+        ];
+
+        $order = ($columns[$filters['sort']] ?? $columns['username']) . ($filters['order'] === 'desc' ? ' DESC' : ' ASC');
+
+        $this->runFiltered(
+            "SELECT users.*, roles.title AS role_title,
+             (SELECT COUNT(*) FROM files WHERE files.user_id = users.user_id) AS file_count",
+            $filters,
+            "ORDER BY {$order}, users.id LIMIT {$limit} OFFSET {$offset}"
+        );
+
+        return $this->db->resultset();
+    }
+
+    /**
+     * Count the users that match the filters
+     *
+     * @param array $filters
+     *  search, role and status
+     * @return int
+     *  Return the number of users
+     */
+    public function countFiltered(array $filters): int
+    {
+        $this->runFiltered("SELECT COUNT(*) AS total", $filters);
+
+        return (int) $this->db->single()->total;
+    }
+
+    /**
+     * Run a query for the users that match the filters
+     *
+     * @param string $select
+     *  The start of the query
+     * @param array $filters
+     *  search, role and status
+     * @param string $end
+     *  The end of the query
+     * @return void
+     */
+    private function runFiltered(string $select, array $filters, string $end = ''): void
+    {
+        $conditions = ['1 = 1'];
+        $values = [];
+
+        if ($filters['search'] !== '') {
+            $conditions[] = '(users.username LIKE :username OR users.email LIKE :email)';
+            $values[':username'] = $values[':email'] = '%' . addcslashes($this->utils->html($filters['search']), '%_\\') . '%';
+        }
+
+        if ($filters['role']) {
+            $conditions[] = 'users.role = :role';
+            $values[':role'] = (int) $filters['role'];
+        }
+
+        $statuses = [
+            'active' => 'users.is_active = 1',
+            'pending' => 'users.is_active = 0 AND users.activation_hash IS NOT NULL',
+            'deactivated' => 'users.is_active = 0 AND users.activation_hash IS NULL',
+        ];
+
+        if (isset($statuses[$filters['status']])) {
+            $conditions[] = $statuses[$filters['status']];
+        }
+
+        $this->db->prepare(
+            "{$select} FROM users LEFT JOIN roles ON roles.id = users.role WHERE " . implode(' AND ', $conditions) . " {$end}"
+        );
+
+        foreach ($values as $key => $value) {
+            $this->db->bind($key, $value);
+        }
+
+        $this->db->execute();
+    }
+
+    /**
      * Function to get the user information
      *
      * @param string $username

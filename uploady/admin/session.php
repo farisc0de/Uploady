@@ -56,3 +56,8 @@ if (isset($_SESSION)) {
         $utils->redirect($utils->siteUrl("/login.php"));
     }
 }
+
+// Some pages use "lang" for the language that is edited
+$language_parameter = 'ui_lang';
+
+require_once dirname(__DIR__) . '/src/preferences.php';

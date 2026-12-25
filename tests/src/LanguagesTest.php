@@ -68,6 +68,21 @@ final class LanguagesTest extends TestCase
     }
 
     /**
+     * Some of these keys are put together in the code, so the test above does not find them
+     */
+    public function testTextsOfTheAdminPanelAreTranslated(): void
+    {
+        $english = $this->load("{$this->source()}/languages/en.json")['admin'];
+
+        foreach (glob("{$this->source()}/languages/*.json") as $file) {
+            $texts = $this->load($file)['admin'];
+
+            self::assertSame(array_keys($english), array_keys(array_filter($texts)), basename($file));
+            self::assertSame(3, substr_count($texts['results'], '%d'), basename($file));
+        }
+    }
+
+    /**
      * An apostrophe in a translation would end the string
      */
     public function testTextsInScriptsAreEncoded(): void

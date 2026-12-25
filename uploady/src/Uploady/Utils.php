@@ -734,6 +734,20 @@ class Utils
     }
 
     /**
+     * Escape a value for HTML
+     *
+     * Some values are already escaped in the database. They are not changed.
+     *
+     * @param mixed $value
+     *  The value
+     * @return string
+     */
+    public function html($value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8', false);
+    }
+
+    /**
      * Get the address that sends an uploaded file
      *
      * @param string $file_id
