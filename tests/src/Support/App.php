@@ -231,7 +231,7 @@ final class App
                 '-d', 'display_errors=0',
                 '-d', 'log_errors=1',
                 // Changes of the config file must be used at once
-                '-d', 'opcache.enable_cli=0',
+                '-d', 'opcache.enable=0',
                 '-d', 'date.timezone=UTC',
                 '-d', 'upload_max_filesize=2M',
                 '-d', 'post_max_size=2M',
