@@ -374,17 +374,31 @@ This does not need an API key. The response has the status `200` and the same fi
 - [How to install on shared hosting](https://github.com/farisc0de/Uploady/wiki/How-to-Install-on-a-shared-hosting)
 - [How to install with Docker](https://github.com/farisc0de/Uploady/wiki/How-to-install-using-Docker)
 
-## Roadmap (v4.0)
+## Roadmap
 
+### v4.0
+
+- [x] New design for the website, the admin panel and the installer, with Bootstrap 5.3.9
+- [x] Dark mode, right-to-left languages and phones on every page
+- [x] No files from other servers
 - [x] PhpFileUpload refactor
-- [x] Upgrade Bootstrap to 5.3.3
-- [x] Modernize the UI
 - [x] ClamAV malware scanning support
-- [ ] Report abuse dashboard
+- [x] Upload page with progress for every file, cancel and try again
+- [x] Preview of images, videos and music on the download page
+- [x] File passwords
+- [x] Blocked files
+- [x] Report abuse dashboard
+- [x] Activity log
+- [x] Storage limits for each role
+- [x] Brand color
+- [x] Automatic database updates
+
+### Later versions
+
+- [ ] Preview of PDF files on the download page
 - [ ] S3 Bucket integration
-- [ ] File tagging system (In Progress)
-- [ ] Short URL generation (In Progress)
-- [ ] File preview (PDF, video, audio players)
+- [ ] File tagging system
+- [ ] Short URL generation
 - [ ] File comments/notes
 - [ ] Email file sharing
 
