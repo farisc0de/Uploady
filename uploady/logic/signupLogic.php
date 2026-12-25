@@ -62,6 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 'is_active' => 0
             ]);
 
+            (new Uploady\ActivityLog($db))->add('account_created', $user->getByUsername($username) ?: null);
+
             if ($activation->sendEmail($username, $email, $token)) {
                 $msg = $lang["general"]['signup_success'];
             } else {

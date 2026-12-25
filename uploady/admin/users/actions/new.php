@@ -34,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         ])
     ) {
         $msg = 'user_created';
+        (new Uploady\ActivityLog($db))->add('user_created', $data, $username, [['role', $role->get((int) $_POST['role'])->title ?? '']]);
     }
 }
 

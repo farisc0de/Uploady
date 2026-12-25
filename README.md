@@ -24,14 +24,17 @@ Free and open source under the MIT license.
   - Forbidden filename blocking
   - ClamAV virus scanning (optional)
 - **Admin Panel** - Charts, stats, and complete file management
-- **Role-based Access** - User roles with configurable upload size limits
+- **Role-based Access** - User roles with limits for the file size and the storage
 - **Account Security** - Two-factor authentication, trusted devices, login lockout, and reCAPTCHA
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
-- **Customization** - Custom CSS/JS, logo, favicon, AdSense, and Google Analytics
+- **Customization** - Brand color, logo, favicon, custom CSS/JS, AdSense, and Google Analytics
+- **File Passwords** - Visitors have to enter a password before they can see or download a file
+- **Blocked Files** - Admins can block a file, so nobody can open it or upload it again
 - **File Management** - Files expire after X days or X downloads, also when someone uses the direct link. Downloads can be resumed
 - **Pages System** - Create and manage custom pages
-- **Report Abuse** - Visitors can report files to the site owner by email, with spam protection
+- **Report Abuse** - Visitors can report files, with spam protection. Admins get an email and can block or delete the file, or dismiss the report
+- **Activity Log** - See who logged in, changed settings, or blocked and deleted files, and from which IP address
 - **Maintenance Mode** - Close the site for visitors while you work on it
 - **Social Sharing** - Share uploaded files on social media
 - **API Access** - RESTful API with API key authentication
@@ -71,9 +74,11 @@ uploady/
 
 ## Screenshots
 
-![](https://i.imgur.com/jALS2DN.png)
-
-![](https://i.imgur.com/fTe1FCZ.png)
+| Home page | Download page |
+| --- | --- |
+| ![Home page with the upload box](docs/screenshots/home.png) | ![Download page with a preview](docs/screenshots/download.png) |
+| **My Files** | **Admin panel** |
+| ![List of the files of a user](docs/screenshots/my-files.png) | ![Dashboard of the admin panel](docs/screenshots/admin.png) |
 
 ## Architecture Diagram
 
@@ -85,7 +90,7 @@ uploady/
 ## Requirements
 
 - PHP 8.2 or higher
-- MySQL 5.7 or higher
+- MySQL 5.7 or higher. The database user needs the permissions `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER` and `INDEX`
 - Apache with `mod_rewrite` and `mod_headers`, and `AllowOverride All`, or [Nginx with extra rules](#nginx)
 - Required PHP extensions: `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `iconv`, `json`, `mbstring`
 - Optional: the `openssl` PHP extension for encrypted SMTP
@@ -123,7 +128,7 @@ chmod 664 config/config.php config/environment.php
 
 ### Nginx
 
-Nginx does not read the `.htaccess` files of Uploady. Without these rules, direct links ignore the expiry date and the download limit of a file, and an uploaded SVG file can run scripts on your website:
+Nginx does not read the `.htaccess` files of Uploady. Without these rules, direct links ignore the password, the expiry date and the download limit of a file and also open blocked files, and an uploaded SVG file can run scripts on your website:
 
 ```nginx
 # Your logo and custom code
@@ -135,6 +140,11 @@ location ^~ /uploads/settings/ {
 # Uploady checks and sends the uploaded files
 location ^~ /uploads/ {
     rewrite ^ /file.php last;
+}
+
+# These files are only parts of other pages
+location ~ ^/((admin/([^/]+/)?|profile/)?(components|logic)|src|modules|template|bin)/ {
+    deny all;
 }
 
 # Logs can contain email addresses and server details
@@ -196,17 +206,22 @@ Uploady reads these environment variables. If you don't use them, change the val
 | `UPLOADY_HASH_FILENAMES` | `true` | Set it to `false` to keep the original filenames in the direct links |
 | `UPLOADY_CLAMAV_SOCKET` | `/var/run/clamav/clamd.sock` | [Socket or address of ClamAV](#configure-uploady-for-clamav). It is not in `config/config.php` |
 
-The size limits of the roles are in the admin panel. PHP must allow them too, so check `upload_max_filesize` and `post_max_size` in your `php.ini`.
+The size and storage limits of the roles are in the admin panel. All guests share the storage limit of their role. PHP must allow them too, so check `upload_max_filesize` and `post_max_size` in your `php.ini`.
 
 ## Updating
 
 1. Read the [release notes](https://github.com/farisc0de/Uploady/releases) of all versions after yours
-2. Back up your files and your database
-3. Replace the files, but **keep** these:
+2. **Back up your files and your database.** Uploady updates the database, and an older version may not work with it any more
+3. **If you update from v3.1.9 or earlier**, copy your own code and the languages that you changed, because they moved:
+   - `assets/css/custom.css` and `assets/js/custom.js` to `uploads/settings/`
+   - The changed files of `languages/` to `uploads/settings/languages/`
+4. Delete the old files and upload the new ones, so no outdated files stay on the server. **Keep** these:
    - `config/config.php`, and `config/environment.php` if you changed it
    - `uploads/`. It also has your logo, your custom code and your changes to the translations, in `uploads/settings/`
-   - `assets/css/custom.css`, `assets/js/custom.js` and `languages/`, if you changed them with a version before v3.1.10
-4. If you changed the `.htaccess` file, add your changes to the new one
+5. If you changed the `.htaccess` file, add your changes to the new one
+6. Open the admin panel. This updates the database, which can take a few minutes on large websites
+
+If the database user is not allowed to change tables, the admin panel shows the missing permission and the SQL code that you can run yourself. Visitors can use the website in the meantime.
 
 With Docker, run this in the `uploady/` directory:
 
@@ -347,9 +362,10 @@ This does not need an API key. The response has the status `200` and the same fi
 
 | Status | Reason |
 | --- | --- |
-| `400` | The API key or the file is missing, or the file is not allowed, too large or infected |
+| `400` | The API key or the file is missing, the file is not allowed, too large or infected, or the storage is full |
 | `401` | The API key is not valid or the account is not active |
-| `404` | The file does not exist |
+| `403` | The file has a password |
+| `404` | The file does not exist, or an admin blocked it |
 | `405` | The method is not allowed |
 | `503` | The file could not be scanned for viruses |
 

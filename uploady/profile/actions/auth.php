@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     'otp_status' => 1,
                     'otp_secret' => $_POST['otp_secret'],
                 ]);
+                (new Uploady\ActivityLog($db))->add('account_2fa_enabled', $data);
                 $msg_code = "two_factor_enabled";
             } else {
                 $msg_code = "error";
@@ -24,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 'otp_status' => 0,
                 'otp_secret' => ''
             ]);
+            (new Uploady\ActivityLog($db))->add('account_2fa_disabled', $data);
             $msg_code = "two_factor_disabled";
         }
     }

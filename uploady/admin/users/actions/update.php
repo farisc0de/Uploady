@@ -38,6 +38,21 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
     $msg_code ??= $user->update($id, $user_array) ? "user_updated" : "error";
 
+    if ($msg_code === 'user_updated') {
+        unset($user_array['activation_hash']);
+
+        // The names of the roles are easier to read than their ids
+        $changes = array_map(fn($change) => $change[0] !== 'role' ? $change : [
+            'role',
+            $role->get((int) $change[1])->title ?? $change[1],
+            $role->get((int) $change[2])->title ?? $change[2],
+        ], Uploady\ActivityLog::compare((array) $account, $user_array, ['password']));
+
+        if ($changes) {
+            (new Uploady\ActivityLog($db))->add('user_updated', $data, $user_array['username'], $changes);
+        }
+    }
+
     $utils->redirect($utils->siteUrl(
         "/admin/users/view.php?&msg={$msg_code}"
     ));

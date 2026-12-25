@@ -114,6 +114,14 @@ final class App
     }
 
     /**
+     * Forget the errors that a test caused on purpose
+     */
+    public function ignoreErrors(): void
+    {
+        file_put_contents($this->logFile(), '');
+    }
+
+    /**
      * PHP errors since the last reset
      */
     public function phpErrors(): array
@@ -222,6 +230,8 @@ final class App
                 PHP_BINARY,
                 '-d', 'display_errors=0',
                 '-d', 'log_errors=1',
+                // Changes of the config file must be used at once
+                '-d', 'opcache.enable=0',
                 '-d', 'date.timezone=UTC',
                 '-d', 'upload_max_filesize=2M',
                 '-d', 'post_max_size=2M',
@@ -237,6 +247,8 @@ final class App
             $pipes,
             $this->path(),
             [
+                // Handle several requests at once. This is not supported on Windows
+                'PHP_CLI_SERVER_WORKERS' => '4',
                 'UPLOADY_DB_HOST' => $this->databaseSetting('HOST', '127.0.0.1'),
                 'UPLOADY_DB_USER' => $this->databaseSetting('USER', 'root'),
                 'UPLOADY_DB_PASS' => $this->databaseSetting('PASS', ''),

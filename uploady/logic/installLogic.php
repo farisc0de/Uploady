@@ -22,8 +22,8 @@ $utils = new Utils();
 
 $php_alert = "";
 
-if (PHP_VERSION_ID < 80100) {
-    $php_alert = $utils->alert("Please update your PHP to 8.1 or higher", "danger", "times-circle");
+if (PHP_VERSION_ID < 80200) {
+    $php_alert = $utils->alert("Please update your PHP to 8.2 or higher", "danger", "x-circle");
 }
 
 $required_libs = [
@@ -59,7 +59,7 @@ $disabled = "";
 if (
     $utils->findKeyValue($is_installed, "status", "Missing") ||
     $utils->findKeyValue($is_writable, "status", "Not Writable") ||
-    PHP_VERSION_ID < 80100
+    PHP_VERSION_ID < 80200
 ) {
     $disabled = "disabled";
 }
@@ -258,6 +258,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $connection->bind(':is_active', $code == 'en' ? 1 : 0);
             $connection->execute();
         }
+
+        // Everything that was added after the first version
+        $is_database_ready = (new Uploady\DatabaseUpgrade(new Uploady\Database()))->run([], true);
 
         // Enable Production Mode
         $env_file = APP_PATH . "config/environment.php";

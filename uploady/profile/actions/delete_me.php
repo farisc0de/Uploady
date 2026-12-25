@@ -10,6 +10,7 @@ if ($auth->checkToken($_GET['token'], $_SESSION['csrf'])) {
     (new Uploady\Handler\UploadHandler($db))->deleteUserFiles($data, $user, $utils);
 
     $user->delete((int) $data->id);
+    (new Uploady\ActivityLog($db))->add('account_deleted', $data);
     $utils->redirect($utils->siteUrl('/logout.php?redirect=delete'));
 } else {
     $utils->redirect($utils->siteUrl('/profile/account.php?msg=csrf'));

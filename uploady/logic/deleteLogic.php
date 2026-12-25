@@ -20,6 +20,11 @@ if (isset($_GET['file_id']) && isset($_GET['user_id'])) {
             $msg = $lang["general"]['csrf_error'];
         } elseif ($handler->deleteFile($fileID, $userID)) {
             $utils->deleteUploadedFile($userID, $file);
+
+            if ($data) {
+                (new Uploady\ActivityLog($db))->add('file_deleted', $data, $file->filename);
+            }
+
             $msg = $lang["general"]['file_deleted_success'];
         } else {
             $msg = $lang["general"]['file_deleted_failed'] . " ):";

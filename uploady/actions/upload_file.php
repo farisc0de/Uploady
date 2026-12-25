@@ -37,7 +37,19 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             throw new \RuntimeException($lang["general"]['file_is_empty']);
         }
 
+        $_FILES['file']['name'] = Uploady\FileTypes::cleanFilename($_FILES['file']['name']);
+
+        if ((new Uploady\BlockedFiles($db, $utils))->isBlocked($_FILES['file']['tmp_name'])) {
+            throw new \RuntimeException($lang["general"]['file_blocked']);
+        }
+
         $userId = UploadManager::createUserId();
+        $storage = new Uploady\Storage($db, $utils);
+
+        if (!$storage->hasSpace($userId, (int) $_FILES['file']['size'])) {
+            throw new \RuntimeException($storage->getError($userId, $lang));
+        }
+
         $fileId = UploadManager::createFileId();
 
         $userRole = $role->get($_SESSION['user_role']);
@@ -48,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             mkdir($userUploadDir, 0755, true);
         }
 
-        $storage = new LocalStorage(
+        $folder = new LocalStorage(
             $userUploadDir,
             0755,
             0644,
@@ -68,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             ->addValidator(new SizeValidator(null, $sizeLimit));
 
         $uploadManager = new UploadManager(
-            $storage,
+            $folder,
             $validator,
             null,
             Uploady\VirusScanner::fromSettings($st),
@@ -84,8 +96,11 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         $uploadManager->setBaseFolderName(UPLOAD_FOLDER . '/' . $userId);
 
         // Without hashed names, a second file with the same name would replace the first
-        if (!HASH_FILENAMES) {
+        $extension = strtolower(pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION));
+
+        if (!HASH_FILENAMES && in_array($extension, Uploady\FileTypes::extensions(), true)) {
             $_FILES['file']['name'] = $utils->getUnusedFilename($userUploadDir, $_FILES['file']['name']);
+            $reservedPath = "{$userUploadDir}/{$_FILES['file']['name']}";
         }
 
         $file = new File($_FILES['file'], $utility);
@@ -133,16 +148,23 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 ],
             ];
 
-            $handler->addFile(
-                $uploadManager->getFileId(),
-                $uploadManager->getUserId(),
+            $isSaved = $storage->save($userId, $fileId, (int) $result->getFileSize(), fn() => $handler->addFile(
+                $fileId,
+                $userId,
                 json_encode($fileData),
                 json_encode($userData),
                 json_encode($fileSettings)
-            );
+            ));
 
+            // Another file was faster and used the rest of the space
+            if (!$isSaved) {
+                $utils->deleteUploadedFile($userId, json_decode(json_encode($fileData)));
+                throw new \RuntimeException($storage->getError($userId, $lang));
+            }
+
+            $reservedPath = null;
             http_response_code(200);
-            echo json_encode($fileData);
+            echo json_encode($fileData + (isset($_SESSION['loggedin']) ? ['storage' => $storage->getSummary($userId, $lang)] : []));
         } else {
             http_response_code(400);
             echo json_encode([
@@ -166,5 +188,10 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         echo json_encode([
             'error' => $lang["general"]['upload_failed'],
         ]);
+    } finally {
+        // Release the name of an upload that failed
+        if (isset($reservedPath) && is_file($reservedPath)) {
+            unlink($reservedPath);
+        }
     }
 }

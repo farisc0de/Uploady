@@ -56,6 +56,121 @@ class User
     }
 
     /**
+     * Get one page of the users that match the filters
+     *
+     * @param array $filters
+     *  search, role, status, sort and order
+     * @param int $limit
+     *  The number of users
+     * @param int $offset
+     *  The number of users to skip
+     * @return array
+     *  Return the rows with the title of the role and the number of files
+     */
+    public function getFiltered(array $filters, int $limit, int $offset): array
+    {
+        $columns = [
+            'username' => 'users.username',
+            'role' => 'role_title',
+            'status' => 'users.is_active',
+            'files' => 'file_count',
+            'storage' => 'storage',
+            'newest' => 'users.id',
+        ];
+
+        $order = ($columns[$filters['sort']] ?? $columns['username']) . ($filters['order'] === 'desc' ? ' DESC' : ' ASC');
+
+        $this->runFiltered(
+            "SELECT users.*, roles.title AS role_title, roles.storage_limit,
+             (SELECT COUNT(*) FROM files WHERE files.user_id = users.user_id) AS file_count,
+             (SELECT COALESCE(SUM(files.size), 0) FROM files WHERE files.user_id = users.user_id) AS storage",
+            $filters,
+            "ORDER BY {$order}, users.id LIMIT {$limit} OFFSET {$offset}"
+        );
+
+        return $this->db->resultset();
+    }
+
+    /**
+     * Get the status of an account
+     *
+     * @param object $account
+     *  The row of the user
+     * @return array
+     *  Return active, pending or deactivated, and the CSS class of its color
+     */
+    public function getStatus($account): array
+    {
+        return match (true) {
+            (bool) $account->is_active => ['active', 'tag-success'],
+            (bool) $account->activation_hash => ['pending', 'tag-warning'],
+            default => ['deactivated', ''],
+        };
+    }
+
+    /**
+     * Count the users that match the filters
+     *
+     * @param array $filters
+     *  search, role and status
+     * @return int
+     *  Return the number of users
+     */
+    public function countFiltered(array $filters): int
+    {
+        $this->runFiltered("SELECT COUNT(*) AS total", $filters);
+
+        return (int) $this->db->single()->total;
+    }
+
+    /**
+     * Run a query for the users that match the filters
+     *
+     * @param string $select
+     *  The start of the query
+     * @param array $filters
+     *  search, role and status
+     * @param string $end
+     *  The end of the query
+     * @return void
+     */
+    private function runFiltered(string $select, array $filters, string $end = ''): void
+    {
+        $conditions = ['1 = 1'];
+        $values = [];
+
+        if ($filters['search'] !== '') {
+            $conditions[] = '(users.username LIKE :username OR users.email LIKE :email)';
+            $values[':username'] = $values[':email'] = '%' . addcslashes($this->utils->html($filters['search']), '%_\\') . '%';
+        }
+
+        if ($filters['role']) {
+            $conditions[] = 'users.role = :role';
+            $values[':role'] = (int) $filters['role'];
+        }
+
+        $statuses = [
+            'active' => 'users.is_active = 1',
+            'pending' => 'users.is_active = 0 AND users.activation_hash IS NOT NULL',
+            'deactivated' => 'users.is_active = 0 AND users.activation_hash IS NULL',
+        ];
+
+        if (isset($statuses[$filters['status']])) {
+            $conditions[] = $statuses[$filters['status']];
+        }
+
+        $this->db->prepare(
+            "{$select} FROM users LEFT JOIN roles ON roles.id = users.role WHERE " . implode(' AND ', $conditions) . " {$end}"
+        );
+
+        foreach ($values as $key => $value) {
+            $this->db->bind($key, $value);
+        }
+
+        $this->db->execute();
+    }
+
+    /**
      * Function to get the user information
      *
      * @param string $username
@@ -88,15 +203,10 @@ class User
      */
     public function countAll()
     {
-        $query = $this->utils->escape("SELECT * FROM users;");
+        $this->db->prepare("SELECT COUNT(*) AS total FROM users");
+        $this->db->execute();
 
-        $this->db->prepare($query);
-
-        if ($this->db->execute()) {
-            return $this->db->rowCount();
-        }
-
-        return 0;
+        return (int) $this->db->single()->total;
     }
 
     /**

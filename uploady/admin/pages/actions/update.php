@@ -26,5 +26,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     $page->update($_POST['pageid'], $slug);
 
+    if (isset($_POST['in_menu'])) {
+        $page->setInMenu($_POST['pageid'], $_POST['in_menu'] == 1);
+    }
+
+    $changes = Uploady\ActivityLog::compare(
+        ['slug' => $current->slug, 'in_menu' => (int) ($current->in_menu ?? 0)],
+        ['slug' => $slug] + (isset($_POST['in_menu']) ? ['in_menu' => (int) ($_POST['in_menu'] == 1)] : [])
+    );
+
+    if ($changes) {
+        (new Uploady\ActivityLog($db))->add('page_updated', $data, $slug, $changes);
+    }
+
     $utils->redirect(SITE_URL . "/admin/pages/view.php?msg=page_updated");
 }

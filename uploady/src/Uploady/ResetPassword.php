@@ -129,6 +129,22 @@ class ResetPassword
     }
 
     /**
+     * Get the account of a token
+     *
+     * @param string $token
+     *  The token from the email
+     * @return object|null
+     */
+    public function getAccount($token): ?object
+    {
+        $this->db->prepare("SELECT * FROM users WHERE reset_hash = :token");
+        $this->db->bind(":token", hash("sha256", $token), \PDO::PARAM_STR);
+        $this->db->execute();
+
+        return $this->db->single() ?: null;
+    }
+
+    /**
      * Update the user password
      *
      * @param string $key

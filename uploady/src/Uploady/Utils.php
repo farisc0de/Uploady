@@ -39,53 +39,18 @@ class Utils
      * @param string $style
      *  The style of the message using bootstrap colors
      * @param string $icon
-     *  The alert icon using font awesome icons
+     *  The alert icon using Bootstrap icons
      * @return string
      *  Return a formatted message as an HTML code
      */
     public function alert($message, $style = "primary", $icon = "info-circle")
     {
-        if ($icon != null) {
-            $icon = sprintf('<span class="fa fa-%s"></span>', $this->sanitize($icon));
-        } else {
-            $icon = "";
-        }
-
         return sprintf(
-            '<div class="alert alert-%s">%s %s</div>',
+            '<div class="alert alert-%s" role="%s"><i class="bi bi-%s me-2" aria-hidden="true"></i>%s</div>',
             $this->sanitize($style),
-            $icon,
+            $style === "danger" ? "alert" : "status",
+            $this->sanitize($icon),
             $this->sanitize($message)
-        );
-    }
-
-    /**
-     * Show dismissible alerts when needed
-     *
-     * @param string $message
-     *  The message you want to show
-     * @param string $style
-     *  The style of the message using bootstrap colors
-     * @param string $icon
-     *  The alert icon using font awesome icons
-     * @return string
-     *  Return a formatted message as an HTML code
-     */
-    public function dismissibleAlert($message, $style = "primary", $icon = "info-circle")
-    {
-        if ($icon != null) {
-            $icon = sprintf('<span class="fa fa-%s"></span>', $this->sanitize($icon));
-        } else {
-            $icon = "";
-        }
-
-        return sprintf(
-            '<div class="alert alert-%s alert-dismissible fade show">
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>%s %s
-             </div>',
-            $this->sanitize($style),
-            $icon,
-            $message
         );
     }
 
@@ -609,83 +574,12 @@ class Utils
     }
 
     /**
-     * Load alerts when needed
+     * Check if a module is installed
      *
-     * @param string $msg
-     *  The message you want to show
      * @param string $module
-     *  The module name you want to show
-     * @return void
+     *  The name of its folder
+     * @return bool
      */
-    public function loadAlerts($msg, $module = "user")
-    {
-        $status = "success";
-        $icon = "check-circle";
-
-        switch ($msg) {
-            case "{$module}_created":
-                $msg = "{$module} has been created";
-                break;
-            case "{$module}_updated":
-                $msg = "{$module} has been updated";
-                break;
-            case "{$module}_deleted":
-                $msg = "{$module} has been deleted";
-                break;
-            case "{$module}_enabled":
-                $msg = "{$module} has been enabled";
-                break;
-            case "{$module}_disabled":
-                $msg = "{$module} has been disabled";
-                break;
-            case "{$module}_added":
-                $msg = "{$module} has been added";
-                break;
-            case "already_exists":
-                $msg = "This {$module} already exists";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "invalid_username":
-                $msg = "The username must have 1 to 25 characters and can't contain @";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "invalid_email":
-                $msg = "The email address is not valid";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "invalid_size":
-                $msg = "The size limit must look like 150 MB";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "too_long":
-                $msg = "Settings can't be longer than 225 characters";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "csrf":
-                $msg = "CSRF token is invalid.";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "forbidden":
-                $msg = "Sorry, but you can't delete this {$module}!";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-            case "error":
-                $msg = "An unexpected error has occurred";
-                $status = "danger";
-                $icon = "times-circle";
-                break;
-        }
-
-        echo $this->alert($msg, $status, $icon);
-    }
-
     public function module_exist($module)
     {
         return file_exists(APP_PATH . "modules/$module/main.php");
@@ -726,11 +620,29 @@ class Utils
         $extension = $extension === "" ? "" : ".{$extension}";
         $name = substr($filename, 0, strlen($filename) - strlen($extension));
 
-        for ($i = 1; file_exists("{$folder}/{$filename}"); $i++) {
+        // The empty file reserves the name, because another upload could use it before
+        // this one is complete
+        for ($i = 1; !($file = @fopen("{$folder}/{$filename}", 'x')) && file_exists("{$folder}/{$filename}"); $i++) {
             $filename = "{$name} ({$i}){$extension}";
         }
 
+        $file && fclose($file);
+
         return $filename;
+    }
+
+    /**
+     * Escape a value for HTML
+     *
+     * Some values are already escaped in the database. They are not changed.
+     *
+     * @param mixed $value
+     *  The value
+     * @return string
+     */
+    public function html($value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8', false);
     }
 
     /**

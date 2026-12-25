@@ -19,6 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $file = json_decode($fileRow->file_data);
         $handler->deleteFileAsAdmin($id);
         $utils->deleteUploadedFile($fileRow->user_id, $file);
+        (new Uploady\Reports($db))->close($id, 'deleted', $data->username);
+        (new Uploady\ActivityLog($db))->addForFile('file_deleted', $data, $fileRow);
     }
 
     $utils->redirect($utils->siteUrl('/admin/files/view.php?msg=file_deleted'));

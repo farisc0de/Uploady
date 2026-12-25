@@ -13,7 +13,11 @@ if ($updatePassword->isExist($token) == true) {
         $Password = $utils->sanitize($_POST['password']);
         $confirmPassword = $utils->sanitize($_POST['confirmPassword']);
         if ($Password == $confirmPassword) {
+            // The token does not exist any more after the password was changed
+            $account = $updatePassword->getAccount($token);
+
             if ($updatePassword->updatePassword($token, $_POST['password'])) {
+                (new Uploady\ActivityLog($db))->add('account_password_reset', $account);
                 $msg = $lang["general"]["password_reset_success"];
             } else {
                 $err = $lang["general"]['password_reset_failed'];

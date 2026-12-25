@@ -1,77 +1,30 @@
 <?php
 include_once '../session.php';
 include_once 'logic/addLogic.php';
+
+use Uploady\Form;
+
+$page_title = $lang['admin']['new_user'];
+$page_parent = ['/admin/users/view.php', $lang['admin']['users']];
+
+include_once '../components/layout-header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>Add user - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-</head>
+<form class="panel form-panel" method="post" action="<?= $utils->siteUrl('/admin/users/actions/new.php') ?>">
+    <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-user-plus mr-1"></i>
-                            Create User
-                        </div>
-                        <div class="card-body">
-                            <form method="POST" action="<?= $utils->siteUrl('/admin/users/actions/new.php'); ?>">
-
-                                <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-
-                                <div class="form-group">
-                                    <label for="username">Username</label>
-                                    <input type="text" class="form-control" id="username" name="username" placeholder="Enter Username" value="">
-                                </div>
-                                <div class="form-group">
-                                    <label for="email">Email Address</label>
-                                    <input type="email" class="form-control" id="email" name="email" placeholder="Enter Email" value="">
-                                </div>
-                                <div class="form-group">
-                                    <label for="password">Password</label>
-                                    <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="role">Role</label>
-                                    <select class="form-control" id="role" name="role">
-                                        <?php foreach ($roles as $role) : ?>
-                                            <option value="<?= $role->id ?>"><?= $role->title ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <input type="hidden" name="is_active" value="0" />
-                                    <div class="custom-control custom-switch custom-control-right">
-                                        <input class="custom-control-input" id="is_active" name="is_active" value="1" type="checkbox">
-                                        <label class="custom-control-label" for="is_active">Active</label>
-                                    </div>
-                                </div>
-                                <button type="submit" class="btn btn-primary">
-                                    Create Account
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
-        </div>
+    <div class="panel-body">
+        <?= Form::input('username', $lang['admin']['username'], '', ['required' => true, 'maxlength' => 25, 'pattern' => '[^@]+', 'autocomplete' => 'off'], $lang['admin']['username_help']) ?>
+        <?= Form::input('email', $lang['admin']['email'], '', ['type' => 'email', 'required' => true, 'autocomplete' => 'off']) ?>
+        <?= Form::input('password', $lang['admin']['password'], '', ['type' => 'password', 'required' => true, 'autocomplete' => 'new-password']) ?>
+        <?= Form::select('role', $lang['admin']['role'], array_column($roles, 'title', 'id'), 1) ?>
+        <?= Form::switch('is_active', $lang['admin']['is_active'], true, $lang['admin']['is_active_help']) ?>
     </div>
-    <?php include_once '../components/js.php'; ?>
-</body>
 
-</html>
+    <div class="panel-foot">
+        <a class="btn btn-default" href="view.php"><?= $lang['admin']['cancel'] ?></a>
+        <button class="btn btn-primary" type="submit"><?= $lang['admin']['create_user'] ?></button>
+    </div>
+</form>
+
+<?php include_once '../components/layout-footer.php'; ?>

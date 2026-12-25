@@ -1,81 +1,34 @@
-<?php include_once '../session.php'; ?>
-<?php include_once './logic/new.php'; ?>
-<!DOCTYPE html>
-<html lang="en">
+<?php
+include_once '../session.php';
+include_once 'logic/new.php';
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>View Translations - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-    <?php $utils->style('vendor/suneditor/suneditor.min.css') ?>
-    <?php $utils->style('vendor/suneditor/suneditor-contents.min.css') ?>
-</head>
+use Uploady\Form;
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-table mr-1"></i>
-                            Add Translation
-                        </div>
-                        <div class="card-body">
-                            <form method="POST" action="./actions/new.php">
+$page_title = $lang['admin']['new_translation'];
+$page_parent = ['/admin/translations/view.php', $lang['admin']['page_translations']];
+$page_styles = ['vendor/suneditor/suneditor.min.css', 'vendor/suneditor/suneditor-contents.min.css'];
+$page_scripts = ['vendor/suneditor/suneditor.min.js', 'js/page-editor.js'];
+$select = ['' => $lang['admin']['please_select']];
 
-                                <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+include_once '../components/layout-header.php';
+?>
 
-                                <div class="form-group">
-                                    <label for="lang_id">Language</label>
-                                    <select name="lang_id" id="lang_id" class="form-control custom-select">
-                                        <option>Select language</option>
-                                        <?php foreach ($langs as $lang) : ?>
-                                            <option value="<?= $lang->id ?>"><?= $lang->language ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
+<form class="panel" method="post" action="<?= $utils->siteUrl('/admin/translations/actions/new.php') ?>">
+    <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
-                                <div class="form-group">
-                                    <label for="page_id">Page</label>
-                                    <select name="page_id" id="page_id" class="form-control custom-select">
-                                        <option>Select a page to translate</option>
-                                        <?php foreach ($pages as $page) : ?>
-                                            <option value="<?= $page->id ?>"><?= $page->slug ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <div class="form-label-group">
-                                        <input class="form-control" type="text" id="title" name="title" placeholder="Page title">
-                                        <label for="title">Page title</label>
-                                    </div>
-                                </div>
-
-                                <label for="page_content">Page content</label>
-                                <textarea id="page_content" name="content" class="form-control" placeholder="Page content"></textarea>
-
-                                <div class="form-group mt-3">
-                                    <button class="btn btn-primary" type="submit">Create</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
+    <div class="panel-body">
+        <div class="field-row">
+            <?= Form::select('page_id', $lang['admin']['page'], $select + $pages, $_GET['page'] ?? '', ['required' => true]) ?>
+            <?= Form::select('lang_id', $lang['admin']['language'], $select + $languages, $_GET['language'] ?? '', ['required' => true]) ?>
         </div>
+        <?= Form::input('title', $lang['admin']['page_name'], '', ['required' => true]) ?>
+        <?= Form::textarea('page_content', $lang['admin']['page_content'], '', ['name' => 'content', 'rows' => 15]) ?>
     </div>
-    <?php include_once '../components/js.php'; ?>
-    <?php $utils->script('vendor/suneditor/suneditor.min.js') ?>
-    <?php $utils->script('js/page-editor.js') ?>
-</body>
 
-</html>
+    <div class="panel-foot">
+        <a class="btn btn-default" href="view.php"><?= $lang['admin']['cancel'] ?></a>
+        <button class="btn btn-primary" type="submit"><?= $lang['admin']['save'] ?></button>
+    </div>
+</form>
+
+<?php include_once '../components/layout-footer.php'; ?>

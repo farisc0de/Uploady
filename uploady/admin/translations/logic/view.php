@@ -1,14 +1,5 @@
 <?php
 
-use Uploady\Localization;
-use Uploady\Page;
-use Uploady\PageTranslation;
-
-$PTobj = new PageTranslation($db);
-$LocalObject = new Localization($db);
-$pageObject = new Page($db, $LocalObject);
-
-$page_translations = $PTobj->getTranslations();
-$languages = $LocalObject->getLanguages();
-
-$msg = $_GET['msg'] ?? null;
+$page_translations = (new Uploady\PageTranslation($db))->getTranslations();
+$slugs = array_column((new Uploady\Page($db, $localization))->getAll(), 'slug', 'id');
+$language_names = array_column($localization->getLanguages(), 'language', 'id');

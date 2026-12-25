@@ -1,250 +1,91 @@
-Caman.DEBUG = true;
+const panel = document.querySelector("[data-image-editor]");
+const sliders = [...panel.querySelectorAll("[data-filter]")];
+const effect = panel.querySelector("#effects");
+const result = panel.querySelector("[data-result]");
+const saveButton = panel.querySelector("[data-save]");
 
-var caman = Caman("#canvas");
+Caman.DEBUG = false;
 
-document.addEventListener("click", (e) => {
-  if (e.target.classList.contains("filter-btn")) {
-    if (e.target.classList.contains("brightness-add")) {
-      Caman("#canvas", function () {
-        caman.brightness(5).render();
-      });
-    } else if (e.target.classList.contains("brightness-remove")) {
-      Caman("#canvas", function () {
-        caman.brightness(-5).render();
-      });
-    } else if (e.target.classList.contains("contrast-add")) {
-      Caman("#canvas", function () {
-        caman.contrast(5).render();
-      });
-    } else if (e.target.classList.contains("contrast-remove")) {
-      Caman("#canvas", function () {
-        caman.contrast(-5).render();
-      });
-    } else if (e.target.classList.contains("saturation-add")) {
-      Caman("#canvas", function () {
-        caman.saturation(5).render();
-      });
-    } else if (e.target.classList.contains("saturation-remove")) {
-      Caman("#canvas", function () {
-        caman.saturation(-5).render();
-      });
-    } else if (e.target.classList.contains("vibrance-add")) {
-      Caman("#canvas", function () {
-        caman.vibrance(5).render();
-      });
-    } else if (e.target.classList.contains("vibrance-remove")) {
-      Caman("#canvas", function () {
-        caman.vibrance(-5).render();
-      });
-    } else if (e.target.classList.contains("sharpen-add")) {
-      Caman("#canvas", function () {
-        caman.sharpen(5).render();
-      });
-    } else if (e.target.classList.contains("sharpen-remove")) {
-      Caman("#canvas", function () {
-        caman.sharpen(-5).render();
-      });
-    } else if (e.target.classList.contains("blur-add")) {
-      Caman("#canvas", function () {
-        caman.stackBlur(5).render();
-      });
-    } else if (e.target.classList.contains("blur-remove")) {
-      Caman("#canvas", function () {
-        caman.stackBlur(-5).render();
-      });
-    } else if (e.target.classList.contains("hue-add")) {
-      Caman("#canvas", function () {
-        caman.hue(5).render();
-      });
-    } else if (e.target.classList.contains("hue-remove")) {
-      Caman("#canvas", function () {
-        caman.hue(-5).render();
-      });
-    } else if (e.target.classList.contains("sepia-add")) {
-      Caman("#canvas", function () {
-        caman.sepia(5).render();
-      });
-    } else if (e.target.classList.contains("sepia-remove")) {
-      Caman("#canvas", function () {
-        caman.sepia(-5).render();
-      });
+let isRendering = false;
+let isOutdated = false;
+let afterRender = null;
+
+const image = Caman("#canvas", () => render());
+
+// Every change starts with the original image, so moving a slider back also
+// removes its effect
+function render() {
+  if (isRendering) {
+    isOutdated = true;
+    return;
+  }
+
+  isRendering = true;
+  image.revert(false);
+
+  if (effect.value) {
+    image[effect.value]();
+  }
+
+  sliders
+    .filter((slider) => Number(slider.value) !== 0)
+    .forEach((slider) => image[slider.dataset.filter](Number(slider.value)));
+
+  image.render(() => {
+    isRendering = false;
+
+    if (isOutdated) {
+      isOutdated = false;
+      render();
+    } else if (afterRender) {
+      const callback = afterRender;
+      afterRender = null;
+      callback();
     }
-  }
-});
+  });
+}
 
-var effects = document.getElementById("effects");
+function show(isSaved, message) {
+  result.textContent = message;
+  result.className = `me-auto ${isSaved ? "text-success" : "text-danger"}`;
+}
 
-document.addEventListener("change", (e) => {
-  switch (effects.value) {
-    case "vintage":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.vintage().render();
-      });
-      break;
-
-    case "lomo":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.lomo().render();
-      });
-      break;
-
-    case "clarity":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.clarity().render();
-      });
-      break;
-
-    case "sinCity":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.sinCity().render();
-      });
-      break;
-
-    case "sunrise":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.sunrise().render();
-      });
-      break;
-
-    case "crossProcess":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.crossProcess().render();
-      });
-      break;
-
-    case "orangePeel":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.orangePeel().render();
-      });
-      break;
-
-    case "love":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.love().render();
-      });
-      break;
-
-    case "grungy":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.grungy().render();
-      });
-      break;
-
-    case "jarques":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.jarques().render();
-      });
-      break;
-
-    case "oldBoot":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.oldBoot().render();
-      });
-      break;
-
-    case "glowingSun":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.glowingSun().render();
-      });
-      break;
-
-    case "pinhole":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.pinhole().render();
-      });
-      break;
-
-    case "nostalgia":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.nostalgia().render();
-      });
-      break;
-
-    case "herMajesty":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.herMajesty().render();
-      });
-      break;
-
-    case "hazyDays":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.hazyDays().render();
-      });
-      break;
-
-    case "hemingway":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.hemingway().render();
-      });
-      break;
-
-    case "concentrate":
-      Caman("#canvas", function () {
-        caman.revert();
-        caman.concentrate().render();
-      });
-      break;
-
-    default:
-      Caman("#canvas", function () {
-        caman.revert();
-      });
-      break;
-  }
-});
-
-document.getElementById("saveImageToUploads").addEventListener("click", (e) => {
-  caman.render(function () {
-    $("#canvas")
-      .get(0)
-      .toBlob(function (blob) {
-        var formData = new FormData();
-
-        formData.append(
-          "file",
-          blob,
-          document.getElementById("file_name").value
-        );
-
-        formData.append("csrf", document.getElementById("csrf").value);
-
-        var request = new XMLHttpRequest();
-        request.open("POST", "actions/update_file.php?action=edit_image");
-        request.send(formData);
-
-        request.onreadystatechange = function () {
-          if (this.readyState == 4) {
-            var saved = this.status == 200;
-            var response = JSON.parse(this.responseText);
-
-            document.getElementById("alert").innerHTML = `<div class="alert alert-${
-              saved ? "success" : "danger"
-            }">${saved ? response.success : response.error}</div>`;
-          }
-        };
-      });
+[...sliders, effect].forEach((field) => {
+  field.addEventListener("change", () => {
+    result.textContent = "";
+    render();
   });
 });
 
-document.getElementById("clearFilters").addEventListener("click", (e) => {
-  Caman("#canvas", function () {
-    caman.revert();
-  });
+panel.querySelector("[data-reset]").addEventListener("click", () => {
+  sliders.forEach((slider) => (slider.value = 0));
+  effect.value = "";
+  result.textContent = "";
+  render();
+});
+
+function save() {
+  // Browsers create a PNG image if they do not support the type
+  document.getElementById("canvas").toBlob(async (blob) => {
+    const data = new FormData();
+    data.append("file", blob, panel.dataset.name);
+    data.append("csrf", document.getElementById("csrf").value);
+
+    try {
+      const response = await fetch(panel.dataset.url, { method: "POST", body: data });
+      const { success, error } = await response.json();
+
+      show(response.ok, success ?? error);
+    } catch {
+      show(false, panel.dataset.error);
+    } finally {
+      saveButton.disabled = false;
+    }
+  }, panel.dataset.type);
+}
+
+saveButton.addEventListener("click", () => {
+  saveButton.disabled = true;
+  afterRender = save;
+  render();
 });

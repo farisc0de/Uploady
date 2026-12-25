@@ -1,48 +1,35 @@
-<?php include_once '../session.php'; ?>
-<!DOCTYPE html>
-<html lang="en">
+<?php
+include_once '../session.php';
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>Dashboard - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-</head>
+use Uploady\Form;
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-table mr-1"></i>
-                            Add page
-                        </div>
-                        <div class="card-body">
-                            <form action="actions/add.php" method="post">
-                                <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+$page_title = $lang['admin']['new_page'];
+$page_parent = ['/admin/pages/view.php', $lang['admin']['pages']];
+$page_styles = ['vendor/suneditor/suneditor.min.css', 'vendor/suneditor/suneditor-contents.min.css'];
+$page_scripts = ['vendor/suneditor/suneditor.min.js', 'js/page-editor.js'];
+$languages = array_column($localization->getActiveLanguages(), 'language', 'id');
+$current_language = $localization->getLanguageByCode($localization->getLanguage())->id ?? '';
 
-                                <div class="form-group">
-                                    <label for="slug">Page Slug</label>
-                                    <input type="text" class="form-control" name="slug" id="slug" aria-describedby="slug" placeholder="Enter page slug">
-                                </div>
+include_once '../components/layout-header.php';
+?>
 
-                                <button class="btn btn-primary" type="submit">Add Page</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
+<form class="panel" method="post" action="<?= $utils->siteUrl('/admin/pages/actions/add.php') ?>">
+    <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+
+    <div class="panel-body">
+        <div class="field-row">
+            <?= Form::input('title', $lang['admin']['page_name'], '', ['required' => true, 'data-slug-for' => 'slug']) ?>
+            <?= Form::select('lang_id', $lang['admin']['language'], $languages, $current_language, [], $lang['admin']['page_language_help']) ?>
         </div>
+        <?= Form::input('slug', $lang['admin']['page_address'], '', ['required' => true, 'placeholder' => 'faq', 'dir' => 'ltr'], $lang['admin']['page_address_help']) ?>
+        <?= Form::textarea('page_content', $lang['admin']['page_content'], '', ['name' => 'content', 'rows' => 15]) ?>
+        <?= Form::switch('in_menu', $lang['admin']['in_menu'], true, $lang['admin']['in_menu_help']) ?>
     </div>
-    <?php include_once '../components/js.php'; ?>
-</body>
 
-</html>
+    <div class="panel-foot">
+        <a class="btn btn-default" href="view.php"><?= $lang['admin']['cancel'] ?></a>
+        <button class="btn btn-primary" type="submit"><?= $lang['admin']['create_page'] ?></button>
+    </div>
+</form>
+
+<?php include_once '../components/layout-footer.php'; ?>

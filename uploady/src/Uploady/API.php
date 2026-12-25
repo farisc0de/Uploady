@@ -26,6 +26,8 @@ class API
      * @param \Wolfcast\BrowserDetection $browser
      * @param \Uploady\Handler\UploadHandler $handler
      * @param \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner
+     * @param \Uploady\BlockedFiles $blockedFiles
+     * @param \Uploady\Storage $storage
      */
     public function __construct(
         private Upload $gateway,
@@ -35,7 +37,9 @@ class API
         private \Uploady\DataCollection $dataCollection,
         private \Wolfcast\BrowserDetection $browser,
         private \Uploady\Handler\UploadHandler $handler,
-        private \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner
+        private \Farisc0de\PhpFileUploading\Security\VirusScannerInterface $virusScanner,
+        private \Uploady\BlockedFiles $blockedFiles,
+        private \Uploady\Storage $storage
     ) {}
 
     /**
@@ -69,9 +73,16 @@ class API
 
         $file = $this->handler->getFile($id);
 
-        if (!$file) {
+        if (!$file || !empty($file->is_banned)) {
             $this->respondNotFound($id ?? "");
             exit();
+        }
+
+        // The download page shows nothing about it either
+        if (isset(json_decode($file->file_settings, true)['password'])) {
+            http_response_code(403);
+            echo json_encode(["error" => $lang["general"]['file_locked']]);
+            return;
         }
 
         // This route does not need a key, so it only shows what is also on the
@@ -100,6 +111,8 @@ class API
             return;
         }
 
+        $_FILES['file']['name'] = FileTypes::cleanFilename($_FILES['file']['name']);
+
         $this->gateway->setSiteUrl(SITE_URL);
         $this->gateway->generateUserID();
         $this->gateway->createUserCloud("../" . UPLOAD_FOLDER);
@@ -116,8 +129,6 @@ class API
             $this->respondBadRequest($lang["general"]['file_is_empty']);
             exit();
         }
-
-        $this->gateway->hashName();
 
         if (!$this->gateway->checkSize()) {
             $this->respondBadRequest($lang["general"]['file_is_too_large']);
@@ -139,6 +150,19 @@ class API
             exit();
         }
 
+        if ($this->blockedFiles->isBlocked($_FILES['file']['tmp_name'])) {
+            $this->respondBadRequest($lang["general"]['file_blocked']);
+            return;
+        }
+
+        $owner = $_SESSION['user_id'];
+        $size = (int) $_FILES['file']['size'];
+
+        if (!$this->storage->hasSpace($owner, $size)) {
+            $this->respondBadRequest($this->storage->getError($owner, $lang));
+            return;
+        }
+
         try {
             $scan = $this->virusScanner->scan($_FILES['file']['tmp_name']);
         } catch (\RuntimeException $e) {
@@ -152,8 +176,13 @@ class API
             return;
         }
 
+        // The library uses the time for its names. Two copies of a file that arrive in
+        // the same moment would share one file on the disk, also when one is deleted
+        $_FILES['file']['name'] = bin2hex(random_bytes(32)) . '.' . pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
+        $this->gateway->setUpload(new \Farisc0de\PhpFileUploading\File($_FILES['file'], $this->utils));
+
         if ($this->gateway->upload()) {
-            $this->handler->addFile(
+            $is_saved = $this->storage->save($owner, $this->gateway->getFileID(), $size, fn() => $this->handler->addFile(
                 $this->gateway->getFileID(),
                 $this->gateway->getUserID(),
                 $this->gateway->getJSON(),
@@ -169,7 +198,14 @@ class API
                         "days" => 0,
                     ],
                 ])
-            );
+            ));
+
+            // Another file was faster and used the rest of the space
+            if (!$is_saved) {
+                (new Utils())->deleteUploadedFile($owner, json_decode($this->gateway->getJSON()));
+                $this->respondBadRequest($this->storage->getError($owner, $lang));
+                return;
+            }
         }
 
         $files = $this->gateway->getFiles();

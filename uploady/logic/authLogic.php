@@ -17,9 +17,11 @@ if (!isset($_SESSION['loggedin'])) {
 }
 
 $account = $data;
+$log = new Uploady\ActivityLog($database);
 
 if ($auth->checkTrustedDeviceToken($account, $_COOKIE['trusted_device'] ?? null)) {
     $auth->resetFailedLogin($account->id);
+    $log->add('login_success', $account);
     $user->regenerateSession();
 }
 
@@ -30,6 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if (!$auth->registerTwoFAAttempt($account->id)) {
         $error = $lang["general"]["account_locked"];
+        $log->addFailedLogin('login_locked', $account);
     } elseif ($g->verifyCode($account->otp_secret, $code)) {
         $auth->resetFailedLogin($account->id);
 
@@ -40,9 +43,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             );
         }
 
+        $log->add('login_success', $account);
         $user->regenerateSession();
     } else {
         $error = $lang["general"]["two_factor_auth_failed"];
+        $log->addFailedLogin('login_code_failed', $account);
     }
 }
 

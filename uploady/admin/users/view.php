@@ -1,140 +1,130 @@
 <?php
 include_once '../session.php';
 include_once 'logic/viewLogic.php';
+
+$page_title = $lang['admin']['users'];
+$page_text = $lang['admin']['users_text'];
+$page_actions = '<a class="btn btn-primary" href="' . $utils->siteUrl('/admin/users/new.php') . '">'
+    . '<i class="bi bi-plus-lg me-2" aria-hidden="true"></i>' . $lang['admin']['new_user'] . '</a>';
+
+include_once '../components/layout-header.php';
+include_once APP_PATH . 'components/table-tools.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>View users - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-    <?php $utils->style(
-        'https://cdn.datatables.net/1.10.20/css/dataTables.bootstrap4.min.css'
-    ); ?>
-</head>
+<div class="panel" data-table>
+    <form class="panel-bar" method="get" role="search">
+        <input type="hidden" name="sort" value="<?= $utils->html($filters['sort']) ?>">
+        <input type="hidden" name="order" value="<?= $filters['order'] ?>">
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <?php if (isset($msg)) : ?>
-
-                        <?php $utils->loadAlerts($msg, "user");  ?>
-
-                    <?php endif; ?>
-
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-users mr-1"></i>
-                            Manager Users
-                        </div>
-                        <form method="POST" action="<?= $utils->siteUrl('/admin/users/actions/delete.php') ?>">
-                            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-                            <div class="card-body">
-                                <div class="table-responsive border pl-2 pb-2 pt-2 pr-2 pb-2 rounded">
-                                    <table class="table nowrap table-bordered" width="100%" id="dataTable" cellspacing="0">
-                                        <thead>
-                                            <tr>
-                                                <th>
-                                                    <div class="custom-control custom-checkbox">
-                                                        <input type="checkbox" class="custom-control-input" id="select-all" name="select-all">
-                                                        <label class="custom-control-label" for="select-all"><span class="sr-only">Select all</span></label>
-                                                    </div>
-                                                </th>
-                                                <th>Username</th>
-                                                <th>Email Address</th>
-                                                <th>Role</th>
-                                                <th>Active</th>
-                                                <th>Settings</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($users as $u) : ?>
-                                                <tr>
-                                                    <td>
-                                                        <div class="custom-control custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" id="user_<?= $u->id ?>" name="userid[]" value="<?= $u->id; ?>" <?= ($u->id == $data->id) ? 'disabled' : '' ?> />
-                                                            <label class="custom-control-label" for="user_<?= $u->id; ?>"><span class="sr-only">Select <?= htmlspecialchars($u->username, ENT_QUOTES, 'UTF-8', false); ?></span></label>
-                                                        </div>
-                                                    </td>
-                                                    <td><?= $u->username; ?>
-                                                    </td>
-                                                    <td><?= $u->email; ?></td>
-                                                    <td><?= $role->get($u->role)->title ?></td>
-                                                    <td><?= $u->is_active ? 'yes' : 'no'; ?></td>
-                                                    <td>
-                                                        <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/users/edit.php?id=' . $u->id); ?>">
-                                                            Edit User
-                                                        </a>
-                                                    </td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div class="card-footer">
-                                <button type="submit" class="btn btn-primary" onclick="return confirm('Delete the selected users and all their files? This cannot be undone.')">
-                                    Delete Users
-                                </button>
-                                <a type="button" class="btn btn-primary" href="<?= $utils->siteUrl('/admin/users/new.php'); ?>">
-                                    Create User
-                                </a>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
+        <div class="search flex-grow-1">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label class="visually-hidden" for="search"><?= $lang['admin']['search_users'] ?></label>
+            <input class="form-control" type="search" id="search" name="search" placeholder="<?= $lang['admin']['search_users'] ?>" value="<?= $utils->html($filters['search']) ?>">
         </div>
-    </div>
-    <?php include_once '../components/js.php'; ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/jquery.dataTables.min.js'
-    ); ?>
-    <?php $utils->script(
-        'https://cdn.datatables.net/1.10.20/js/dataTables.bootstrap4.min.js'
-    ); ?>
-    <script>
-        // Call the dataTables jQuery plugin
-        $(document).ready(function() {
-            $("#dataTable").DataTable({
-                ordering: true,
 
-                select: {
-                    style: "multi",
-                },
-                order: [
-                    [1, null]
-                ],
-                columnDefs: [{
-                    targets: 0,
-                    orderable: false,
-                }, ],
-            });
-        });
-        $("#select-all").click(function(event) {
-            if (this.checked) {
-                $(":checkbox").each(function() {
-                    if ($(this).prop('disabled') == false) {
-                        this.checked = true;
-                    }
-                });
-            } else {
-                $(":checkbox").each(function() {
-                    this.checked = false;
-                });
-            }
-        });
-    </script>
-</body>
+        <div>
+            <label class="visually-hidden" for="role"><?= $lang['admin']['role'] ?></label>
+            <select class="form-select" id="role" name="role" data-auto-submit>
+                <option value=""><?= $lang['admin']['all_roles'] ?></option>
+                <?php foreach ($roles as $option) : ?>
+                    <option value="<?= $option->id ?>" <?= $filters['role'] === (int) $option->id ? 'selected' : '' ?>><?= $utils->html($option->title) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
 
-</html>
+        <div>
+            <label class="visually-hidden" for="status"><?= $lang['admin']['status'] ?></label>
+            <select class="form-select" id="status" name="status" data-auto-submit>
+                <option value=""><?= $lang['admin']['all_statuses'] ?></option>
+                <?php foreach (['active', 'pending', 'deactivated'] as $option) : ?>
+                    <option value="<?= $option ?>" <?= $filters['status'] === $option ? 'selected' : '' ?>><?= $lang['admin']["status_{$option}"] ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <?php if ($has_filters) : ?>
+            <a class="btn btn-default" href="view.php"><?= $lang['admin']['clear_filters'] ?></a>
+        <?php endif; ?>
+    </form>
+
+    <?php if (!$users) : ?>
+        <?= $empty('people', $lang['admin']['no_users']) ?>
+    <?php else : ?>
+        <form method="post" action="<?= $utils->siteUrl('/admin/users/actions/delete.php') ?>">
+            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+            <?= $selection_bar ?>
+
+            <table class="table table-hover data-table">
+                <thead>
+                    <tr>
+                        <?= $check_all ?>
+                        <?= $heading('username', $lang['admin']['user']) ?>
+                        <?= $heading('role', $lang['admin']['role']) ?>
+                        <?= $heading('status', $lang['admin']['status']) ?>
+                        <th scope="col"><?= $lang['admin']['two_factor'] ?></th>
+                        <?= $heading('files', $lang['admin']['files']) ?>
+                        <?= $heading('storage', $lang['admin']['storage']) ?>
+                        <th class="cell-actions" scope="col"><span class="visually-hidden"><?= $lang['general']['actions'] ?></span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($users as $u) : ?>
+                        <?php
+                        $is_own = $u->id == $data->id;
+                        $edit_url = $utils->siteUrl("/admin/users/edit.php?id={$u->id}");
+                        $files_url = $utils->siteUrl("/admin/files/view.php?user={$u->id}");
+                        [$status, $color] = $user->getStatus($u);
+                        ?>
+                        <tr>
+                            <?= $row_check('userid', $u->id, $u->username, $is_own) ?>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="avatar" aria-hidden="true"><?= $utils->html(mb_substr(html_entity_decode($u->username, ENT_QUOTES), 0, 1)) ?></span>
+                                    <div class="text-break">
+                                        <a class="cell-title" href="<?= $edit_url ?>"><?= $utils->html($u->username) ?></a>
+                                        <?php if ($is_own) : ?>
+                                            <span class="tag tag-brand ms-1"><?= $lang['admin']['you'] ?></span>
+                                        <?php endif; ?>
+                                        <div class="text-secondary"><?= $utils->html($u->email) ?></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="cell-detail" data-label="<?= $lang['admin']['role'] ?>"><?= $utils->html($u->role_title) ?></td>
+                            <td class="cell-detail" data-label="<?= $lang['admin']['status'] ?>">
+                                <span class="tag <?= $color ?>"><?= $lang['admin']["status_{$status}"] ?></span>
+                            </td>
+                            <td class="cell-detail" data-label="<?= $lang['admin']['two_factor'] ?>">
+                                <?php if ($u->otp_status) : ?>
+                                    <span><i class="bi bi-shield-check me-1" aria-hidden="true"></i><?= $lang['admin']['on'] ?></span>
+                                <?php else : ?>
+                                    <span class="text-secondary"><?= $lang['admin']['off'] ?></span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="cell-detail number" data-label="<?= $lang['admin']['files'] ?>">
+                                <?php if ($u->file_count) : ?>
+                                    <a href="<?= $files_url ?>"><?= $u->file_count ?></a>
+                                <?php else : ?>
+                                    <span class="text-secondary">0</span>
+                                <?php endif; ?>
+                            </td>
+                            <?php $storage_limit = Uploady\Storage::toBytes($u->storage_limit); ?>
+                            <td class="cell-detail number text-nowrap" data-label="<?= $lang['admin']['storage'] ?>">
+                                <span class="<?= $storage_limit && $u->storage >= $storage_limit * 0.9 ? 'text-danger' : ($u->storage ? '' : 'text-secondary') ?>"><?= $ltr(Uploady\FileTypes::sizeText($u->storage) . ($storage_limit ? ' / ' . Uploady\FileTypes::sizeText($storage_limit) : '')) ?></span>
+                            </td>
+                            <?= $row_menu($u->username, [
+                                [$edit_url, 'pencil', $lang['general']['edit']],
+                                [$files_url, 'folder2', $lang['admin']['show_files']],
+                            ], $is_own ? null : $u->id) ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+
+            <?= $delete_dialog($lang['admin']['delete_users'], $lang['admin']['delete_users_text']) ?>
+        </form>
+
+        <?php include_once APP_PATH . 'components/pagination.php'; ?>
+    <?php endif; ?>
+</div>
+
+<?php include_once '../components/layout-footer.php'; ?>

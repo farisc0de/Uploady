@@ -1,23 +1,23 @@
 <?php
 
 $pages = new Uploady\Page($db, $localization);
+$slug = is_string($_GET['s'] ?? null) ? $utils->sanitize($_GET['s']) : '';
 
-if (!isset($_GET['s'])) {
+if (!$pages->isExist($slug)) {
     $utils->redirect($utils->siteUrl("/"));
 }
 
-if (!$pages->isExist($utils->sanitize($_GET['s']))) {
-    $utils->redirect($utils->siteUrl("/"));
-}
+// The English page is better than none
+$page_content = $pages->get($slug, $_SESSION['language']) ?: $pages->get($slug, 'en');
 
-$page_content = $pages->get($utils->sanitize($_GET['s']), $_SESSION['language']);
+if (!$page_content) {
+    http_response_code(404);
 
-if ($page_content == false) {
-    $page_content = json_decode(json_encode([
+    $page_content = (object) [
         'title' => $lang["general"]['page_not_found'],
-        'content' => $lang["general"]['page_not_found_content']
-    ]));
+        'content' => "<p>{$lang["general"]['page_not_found_content']}</p>"
+    ];
 }
 
-$page = $_GET['s'];
+$page = $slug;
 $title = $page_content->title;

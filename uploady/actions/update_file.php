@@ -27,17 +27,42 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         exit;
     }
 
-    if (isset($_GET['action']) && $_GET['action'] == "delete_settings") {
-        $handler->updateFileSettings(
-            $_POST['file_id'],
-            $_SESSION['user_id'],
-            json_encode(["delete_at" => [
+    if (in_array($_GET['action'] ?? '', ['delete_settings', 'password'], true)) {
+        $file = is_string($_POST['file_id'] ?? null) ? $handler->getFile($_POST['file_id']) : null;
+
+        if (!$file || $file->user_id !== $_SESSION['user_id']) {
+            $utils->redirect($utils->siteUrl('/index.php'));
+        }
+
+        $settings = json_decode($file->file_settings, true) ?: [];
+        $msg = 'file_settings_saved';
+
+        if ($_GET['action'] === 'delete_settings') {
+            // The new limit is not reached yet
+            unset($settings['limit_reached_at']);
+
+            $settings['delete_at'] = [
                 "days" => max(0, (int) $_POST['days']),
                 "downloads" => max(0, (int) $_POST['downloads']),
-            ]])
-        );
+            ];
+        } elseif (isset($_POST['remove'])) {
+            unset($settings['password']);
+            $msg = 'password_removed';
+        } else {
+            $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
-        $utils->redirect($utils->siteUrl("/edit.php?user_id=" . $_SESSION['user_id'] . "&file_id=" . urlencode($_POST['file_id']) . "&success=1"));
+            // Longer passwords would be cut off
+            if (strlen($password) < 6 || strlen($password) > 72) {
+                $utils->redirect($utils->siteUrl("/edit.php?file_id=" . urlencode($file->file_id) . "&msg=password_length"));
+            }
+
+            $settings['password'] = password_hash($password, PASSWORD_BCRYPT);
+            $msg = 'password_saved';
+        }
+
+        $handler->updateFileSettings($file->file_id, $_SESSION['user_id'], json_encode($settings));
+
+        $utils->redirect($utils->siteUrl("/edit.php?file_id=" . urlencode($file->file_id) . "&msg={$msg}"));
     }
 
     if (isset($_GET['action']) && $_GET['action'] == "edit_image") {
@@ -80,12 +105,35 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 throw new \RuntimeException($lang["general"]['file_or_user_not_found']);
             }
 
+            $fileRow = (new Uploady\FileAccess($db, $handler, $utils))->findByPath($_SESSION['user_id'], $targetFilename);
+
+            if (!$fileRow || $fileRow->is_banned || (new Uploady\BlockedFiles($db, $utils))->isBlocked($_FILES['file']['tmp_name'])) {
+                throw new \RuntimeException($lang["general"]['file_blocked']);
+            }
+
+            $storage = new Uploady\Storage($db, $utils);
+            $growth = $_FILES['file']['size'] - filesize($targetPath);
+
+            if ($growth > 0 && !$storage->hasSpace($fileRow->user_id, $growth)) {
+                throw new \RuntimeException($storage->getError($fileRow->user_id, $lang));
+            }
+
             if (Uploady\VirusScanner::fromSettings($st)->scan($_FILES['file']['tmp_name'])->isInfected()) {
                 throw new \RuntimeException($lang["general"]['upload_failed']);
             }
 
             if (move_uploaded_file($_FILES['file']['tmp_name'], $targetPath)) {
                 chmod($targetPath, 0644);
+                // PHP still knows the size of the old image
+                clearstatcache(true, $targetPath);
+
+                $storage->setSize($fileRow->file_id, filesize($targetPath));
+
+                // The size and the checksum are shown on the download page
+                $handler->updateFile($fileRow->file_id, $fileRow->user_id, json_encode([
+                    'filesize' => $utility->formatBytes(filesize($targetPath)),
+                    'hash' => hash_file('sha256', $targetPath),
+                ] + json_decode($fileRow->file_data, true)));
                 
                 http_response_code(200);
                 echo json_encode([

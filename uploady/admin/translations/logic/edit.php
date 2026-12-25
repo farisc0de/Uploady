@@ -1,15 +1,9 @@
 <?php
 
-$localization = new Uploady\Localization($db);
-$page = new Uploady\Page($db, $localization);
+$translation = (new Uploady\PageTranslation($db))->getTranslationRecord($_GET['id'] ?? 0);
 
-$pages = $page->getAll();
-$langs = $localization->getActiveLanguages();
-
-$translation = new Uploady\PageTranslation($db);
-
-$paget = $translation->getTranslationRecord($_GET['id'] ?? 0);
-
-if (!$paget) {
+if (!$translation) {
     $utils->redirect($utils->siteUrl('/admin/translations/view.php?msg=error'));
 }
+
+$language_names = array_column($localization->getLanguages(), 'language', 'id');

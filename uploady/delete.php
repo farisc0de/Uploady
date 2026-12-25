@@ -1,32 +1,22 @@
 <?php
 include_once 'session.php';
 include_once APP_PATH . 'logic/deleteLogic.php';
+include_once 'components/header.php';
 ?>
 
-<?php include_once 'components/header.php'; ?>
+<div class="notice panel">
+    <span class="notice-icon" aria-hidden="true"><i class="bi bi-trash"></i></span>
+    <h1><?= $msg ?></h1>
 
-<div class="container pb-5 pt-5">
-    <div class="row justify-content-center text-center">
-        <div class="col-sm-12 col-md-8 col-lg-8">
-            <div class="card">
-                <div class="card-header">
-                    <?= $lang["general"]['delete_file_title'] ?>
-                </div>
-                <div class="card-body">
-                    <div class="border border-primary bg-primary rounded">
-                        <p class="pt-3 text-light"><?= $msg; ?></p>
-                    </div>
-                    <?php if (isset($confirm)) : ?>
-                        <p class="mt-3 text-break"><?= htmlspecialchars($file->filename, ENT_QUOTES, 'UTF-8'); ?></p>
-                        <form method="POST">
-                            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-                            <button type="submit" class="btn btn-danger"><?= $lang["general"]['delete_file_title'] ?></button>
-                        </form>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-    </div>
+    <?php if (isset($confirm)) : ?>
+        <p class="text-break"><?= $utils->html($file->filename) ?></p>
+        <form method="post">
+            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+            <button class="btn btn-danger" type="submit"><?= $lang['general']['delete_file_title'] ?></button>
+        </form>
+    <?php else : ?>
+        <a class="btn btn-default" href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang['general']['back_to_home'] ?></a>
+    <?php endif; ?>
 </div>
 
 <?php include_once 'components/footer.php'; ?>

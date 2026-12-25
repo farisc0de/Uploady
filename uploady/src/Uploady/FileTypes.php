@@ -114,4 +114,52 @@ class FileTypes
     {
         return empty($_FILES) && empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
     }
+
+    /**
+     * Get the size of the largest upload as a text
+     *
+     * @param string $size_limit
+     *  The limit of the role, for example 150 MB
+     * @return string
+     *  Return the size, for example 1.5 MB
+     */
+    public static function maxSizeText($size_limit): string
+    {
+        return self::sizeText(self::maxSize($size_limit));
+    }
+
+    /**
+     * Get a size as a short text
+     *
+     * @param int|float $bytes
+     *  The size in bytes
+     * @return string
+     *  Return the size, for example 1.5 MB
+     */
+    public static function sizeText($bytes): string
+    {
+        $unit = min(4, (int) floor(log(max(1, $bytes), 1024)));
+
+        return round($bytes / 1024 ** $unit, 1) . ' ' . ['B', 'KB', 'MB', 'GB', 'TB'][$unit];
+    }
+
+    /**
+     * Get the name of an upload in a form that can be stored
+     *
+     * Programs can send names in any encoding. JSON only supports UTF-8, so the file
+     * could be saved without its name and its links.
+     *
+     * @param string $filename
+     *  The name from the request
+     * @return string
+     *  Return the name in UTF-8 and without control characters
+     */
+    public static function cleanFilename($filename): string
+    {
+        if (!mb_check_encoding($filename, 'UTF-8')) {
+            $filename = mb_convert_encoding($filename, 'UTF-8', 'Windows-1252');
+        }
+
+        return preg_replace('/[\x00-\x1F\x7F]/', '', $filename);
+    }
 }

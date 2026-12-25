@@ -56,7 +56,7 @@ final class DownloadTest extends TestCase
 
         self::assertStringEndsWith(self::CONTENT, $this->guest()->get("file.php?id={$id}&download=1")->body);
         self::assertSame(1, $this->downloads());
-        self::assertStringContainsString('Downloads: 1', $this->guest()->get("download.php?file_id={$id}")->body);
+        self::assertMatchesRegularExpression('#<dt>Downloads</dt>\s*<dd class="number"><bdi>1</bdi>#', $this->guest()->get("download.php?file_id={$id}")->body);
     }
 
     public function testDirectLinkFollowsTheDownloadLimit(): void
@@ -263,7 +263,8 @@ final class DownloadTest extends TestCase
 
         self::assertSame(200, $this->guest()->get($this->direct($file))->status);
 
-        self::assertSame('1', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('8', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertCount(1, $this->app->query("SHOW INDEX FROM files WHERE Column_name = 'uploaded_at'"));
         self::assertCount(1, $this->app->query("SHOW INDEX FROM files WHERE Column_name = 'user_id'"));
         self::assertCount(1, $this->app->query("SHOW INDEX FROM files WHERE Column_name = 'file_id'"));
     }

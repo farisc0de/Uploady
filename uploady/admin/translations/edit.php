@@ -1,64 +1,35 @@
-<?php include_once '../session.php'; ?>
-<?php include_once './logic/edit.php'; ?>
-<!DOCTYPE html>
-<html lang="en">
+<?php
+include_once '../session.php';
+include_once 'logic/edit.php';
 
-<head>
-    <?php include_once '../components/meta.php'; ?>
-    <title>View Translations - <?= $st['website_name'] ?></title>
-    <?php include_once '../components/css.php'; ?>
-    <?php $utils->style('vendor/suneditor/suneditor.min.css') ?>
-    <?php $utils->style('vendor/suneditor/suneditor-contents.min.css') ?>
-</head>
+use Uploady\Form;
 
-<body class="sb-nav-fixed">
-    <?php include_once '../components/navbar.php' ?>
-    <div id="layoutSidenav">
-        <?php include_once '../components/sidebar.php'; ?>
-        <div id="layoutSidenav_content">
-            <main>
-                <div class="container-fluid">
-                    <h1 class="mt-4">Dashboard</h1>
-                    <ol class="breadcrumb mb-4">
-                        <li class="breadcrumb-item active">Dashboard</li>
-                    </ol>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <i class="fas fa-table mr-1"></i>
-                            Edit Translation
-                        </div>
-                        <div class="card-body">
-                            <form method="POST" action="./actions/edit.php">
+$page_title = $utils->html($translation->title);
+$page_text = $language_names[$translation->language_id] ?? '';
+$page_parent = ['/admin/translations/view.php', $lang['admin']['page_translations']];
+$page_styles = ['vendor/suneditor/suneditor.min.css', 'vendor/suneditor/suneditor-contents.min.css'];
+$page_scripts = ['vendor/suneditor/suneditor.min.js', 'js/page-editor.js'];
 
-                                <input type="hidden" name="page_id" value="<?= $paget->page_id ?>">
-                                <input type="hidden" name="lang_id" value="<?= $paget->language_id ?>">
+include_once '../components/layout-header.php';
+?>
 
-                                <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+<form class="panel" method="post" action="<?= $utils->siteUrl('/admin/translations/actions/edit.php') ?>">
+    <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+    <input type="hidden" name="page_id" value="<?= $translation->page_id ?>">
+    <input type="hidden" name="lang_id" value="<?= $translation->language_id ?>">
 
-                                <div class="form-group">
-                                    <div class="form-label-group">
-                                        <input class="form-control" type="text" id="title" name="title" placeholder="Page title" value="<?= htmlspecialchars($paget->title, ENT_QUOTES, 'UTF-8') ?>">
-                                        <label for="title">Page title</label>
-                                    </div>
-                                </div>
-
-                                <label for="page_content">Page content</label>
-                                <textarea id="page_content" name="content" class="form-control" placeholder="Page content"><?= htmlspecialchars($paget->content, ENT_QUOTES, 'UTF-8') ?></textarea>
-
-                                <div class="form-group mt-3">
-                                    <button class="btn btn-primary" type="submit">Update</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </main>
-            <?php include_once '../components/footer.php'; ?>
+    <div class="panel-body">
+        <?= Form::input('title', $lang['admin']['page_name'], htmlspecialchars($translation->title, ENT_QUOTES, 'UTF-8'), ['required' => true]) ?>
+        <div class="field">
+            <label class="form-label" for="page_content"><?= $lang['admin']['page_content'] ?></label>
+            <textarea class="form-control" id="page_content" name="content" rows="15"><?= htmlspecialchars($translation->content, ENT_QUOTES, 'UTF-8') ?></textarea>
         </div>
     </div>
-    <?php include_once '../components/js.php'; ?>
-    <?php $utils->script('vendor/suneditor/suneditor.min.js') ?>
-    <?php $utils->script('js/page-editor.js') ?>
-</body>
 
-</html>
+    <div class="panel-foot">
+        <a class="btn btn-default" href="view.php"><?= $lang['admin']['cancel'] ?></a>
+        <button class="btn btn-primary" type="submit"><?= $lang['admin']['save'] ?></button>
+    </div>
+</form>
+
+<?php include_once '../components/layout-footer.php'; ?>

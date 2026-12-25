@@ -2,58 +2,46 @@
 
 include_once '../../session.php';
 
-$language = new Uploady\Localization($db);
-
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    if (!$auth->checkToken($_POST['csrf'], $_SESSION['csrf'])) {
-        $utils->redirect(SITE_URL . "/admin/languages/view.php?msg=csrf");
+    if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'])) {
+        $utils->redirect($utils->siteUrl('/admin/languages/view.php?msg=csrf'));
     }
 
-    $lang = $_POST['lang'];
+    $code = is_string($_POST['lang'] ?? null) ? $_POST['lang'] : '';
+
+    if (!$localization->getLanguageByCode($code)) {
+        $utils->redirect($utils->siteUrl('/admin/languages/view.php?msg=error'));
+    }
+
     $saved = true;
+    $selected_group = '';
 
-    if (isset($_POST['update_direction'])) {
-        $language->updateLanguageDirection($lang, $_POST['direction']);
+    if (isset($_POST['update_direction']) && in_array($_POST['direction'] ?? '', ['ltr', 'rtl'], true)) {
+        $localization->updateLanguageDirection($code, $_POST['direction']);
     }
 
-    if (isset($_POST['update_general'])) {
-        $data = [];
+    foreach (array_keys($localization->loadLangauge('en')) as $group) {
+        if (!isset($_POST["update_{$group}"])) {
+            continue;
+        }
+
+        $texts = [];
 
         foreach ($_POST as $key => $value) {
-            if (strpos($key, "general_") !== false) {
-                $key = str_replace("general_", "", $key);
-                $data[$key] = $value;
+            if (str_starts_with($key, "{$group}_") && is_string($value)) {
+                $texts[substr($key, strlen($group) + 1)] = $value;
             }
         }
 
-        $saved = $language->updateLanguage("general", $data, $lang);
+        $selected_group = "&group={$group}";
+        $saved = $localization->updateLanguage($group, $texts, $code);
     }
 
-    if (isset($_POST['update_navbar'])) {
-        $data = [];
-
-        foreach ($_POST as $key => $value) {
-            if (strpos($key, "navbar_") !== false) {
-                $key = str_replace("navbar_", "", $key);
-                $data[$key] = $value;
-            }
-        }
-
-        $saved = $language->updateLanguage("navbar", $data, $lang);
+    if ($saved) {
+        (new Uploady\ActivityLog($db))->add('language_updated', $data, $code);
     }
 
-    if (isset($_POST['update_theme'])) {
-        $data = [];
-
-        foreach ($_POST as $key => $value) {
-            if (strpos($key, "theme_") !== false) {
-                $key = str_replace("theme_", "", $key);
-                $data[$key] = $value;
-            }
-        }
-
-        $saved = $language->updateLanguage("theme", $data, $lang);
-    }
-
-    $utils->redirect($utils->siteUrl("/admin/languages/view.php?msg=" . ($saved ? "language_updated" : "error")));
+    $utils->redirect($utils->siteUrl(
+        '/admin/languages/edit.php?lang=' . urlencode($code) . $selected_group . '&msg=' . ($saved ? 'language_updated' : 'error')
+    ));
 }
