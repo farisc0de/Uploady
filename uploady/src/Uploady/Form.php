@@ -34,10 +34,50 @@ class Form
     public static function input($name, $label, $value = '', array $attributes = [], $help = ''): string
     {
         return self::field($name, $label, $help, sprintf(
-            '<input class="form-control" value="%s"%s>',
+            '<input value="%s"%s>',
             self::escape($value),
-            self::attributes($name, $attributes + ['type' => 'text'], $help)
+            self::attributes($name, $attributes + ['type' => 'text', 'class' => 'form-control'], $help)
         ));
+    }
+
+    /**
+     * Create an input for a password with a button that shows it
+     *
+     * @param string $name
+     *  The name of the field. It is also used as the id
+     * @param string $label
+     *  The label
+     * @param array $texts
+     *  The texts of the button: [show, hide]
+     * @param array $attributes
+     *  More attributes
+     * @param string $aside
+     *  HTML code next to the label, for example a link
+     * @param string $help
+     *  An explanation below the field
+     * @return string
+     *  Return the HTML code
+     */
+    public static function password($name, $label, array $texts, array $attributes = [], $aside = '', $help = ''): string
+    {
+        return sprintf(
+            '<div class="field">
+                <div class="field-head"><label class="form-label" for="%1$s">%2$s</label>%3$s</div>
+                <div class="password">
+                    <input%4$s>
+                    <button class="btn btn-icon" type="button" aria-controls="%1$s" data-show-password="%5$s" data-hide-password="%6$s">
+                        <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">%5$s</span>
+                    </button>
+                </div>%7$s
+            </div>',
+            self::id($name),
+            $label,
+            $aside,
+            self::attributes($name, $attributes + ['type' => 'password', 'class' => 'form-control'], $help),
+            self::escape($texts[0]),
+            self::escape($texts[1]),
+            self::help($name, $help)
+        );
     }
 
     /**

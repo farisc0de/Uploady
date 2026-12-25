@@ -8,7 +8,7 @@ $page_actions = '<a class="btn btn-primary" href="' . $utils->siteUrl('/admin/us
     . '<i class="bi bi-plus-lg me-2" aria-hidden="true"></i>' . $lang['admin']['new_user'] . '</a>';
 
 include_once '../components/layout-header.php';
-include_once '../components/table-tools.php';
+include_once APP_PATH . 'components/table-tools.php';
 ?>
 
 <div class="panel" data-table>
@@ -118,7 +118,7 @@ include_once '../components/table-tools.php';
             <?= $delete_dialog($lang['admin']['delete_users'], $lang['admin']['delete_users_text']) ?>
         </form>
 
-        <?php include '../components/pagination.php'; ?>
+        <?php include APP_PATH . 'components/pagination.php'; ?>
     <?php endif; ?>
 </div>
 

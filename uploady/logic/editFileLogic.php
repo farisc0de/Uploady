@@ -16,15 +16,16 @@ $file_settings = json_decode($file->file_settings, true);
 
 $picture = $utils->fileUrl($file->file_id);
 
+// The functions of CamanJS with their lowest and highest value
 $filters = [
-    "Brightness",
-    "Contrast",
-    "Saturation",
-    "Vibrance",
-    "Sharpen",
-    "Blur",
-    "Hue",
-    "Sepia"
+    'brightness' => [-50, 50],
+    'contrast' => [-50, 50],
+    'saturation' => [-100, 100],
+    'vibrance' => [-100, 100],
+    'sharpen' => [0, 50],
+    'stackBlur' => [0, 20],
+    'hue' => [0, 100],
+    'sepia' => [0, 100],
 ];
 
 $effects = [

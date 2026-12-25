@@ -1,182 +1,67 @@
 <?php
 include_once '../session.php';
 include_once 'logic/authLogic.php';
+
+use Uploady\Form;
+
+$title = $lang['general']['two_factor_authentication'];
+
+[$message, $color] = [
+    'two_factor_enabled' => [$lang['general']['enable_two_factor_success'], 'success'],
+    'two_factor_disabled' => [$lang['general']['disable_two_factor_success'], 'success'],
+    'csrf' => [$lang['general']['csrf_error'], 'danger'],
+    'error' => [$lang['general']['two_factor_auth_failed'], 'danger'],
+][is_string($_GET['msg'] ?? null) ? $_GET['msg'] : ''] ?? [null, null];
+
+include_once APP_PATH . 'components/header.php';
 ?>
 
-<?php include_once '../components/header.php'; ?>
-
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-8 col-md-10">
-            <!-- Page Header -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="h3 mb-0"><?= $lang["general"]['manage_two_factor_title']; ?></h2>
-                <a href="account.php" class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-arrow-left me-1"></i> <?= $lang["general"]['back_to_account'] ?? 'Back to Account'; ?>
-                </a>
-            </div>
-
-            <?php if (isset($_GET['msg'])) : ?>
-                <div class="mb-4">
-                    <?php if ($_GET['msg'] == "two_factor_enabled") : ?>
-                        <?php echo $utils->alert(
-                            $lang["general"]["enable_two_factor_success"],
-                            "success",
-                            "check-circle"
-                        ); ?>
-                    <?php elseif ($_GET['msg'] == "two_factor_disabled") : ?>
-                        <?php echo $utils->alert(
-                            $lang["general"]["disable_two_factor_success"],
-                            "success",
-                            "check-circle"
-                        ); ?>
-                    <?php elseif ($_GET['msg'] == "csrf") : ?>
-                        <?php echo $utils->alert(
-                            $lang["general"]["csrf_error"],
-                            "danger",
-                            "times-circle"
-                        ); ?>
-                    <?php elseif ($_GET['msg'] == "error") : ?>
-                        <?php echo $utils->alert(
-                            $lang["general"]['two_factor_auth_failed'],
-                            "danger",
-                            "times-circle"
-                        ); ?>
-                    <?php elseif ($_GET['msg'] == "attack") : ?>
-                        <?php echo $utils->alert(
-                            $lang["general"]['attack_error'],
-                            "danger",
-                            "times-circle"
-                        ); ?>
-                    <?php endif; ?>
-                </div>
-            <?php endif; ?>
-
-            <div class="card shadow-sm border-0 rounded-3">
-                <div class="card-header py-3">
-                    <h5 class="mb-0">
-                        <i class="fas fa-shield-alt me-2"></i>
-                        <?= $lang["general"]['two_factor_authentication'] ?? 'Two-Factor Authentication'; ?>
-                    </h5>
-                </div>
-                <div class="card-body p-4">
-                    <form method="POST" action="actions/auth.php">
-                        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-
-                        <?php if (!$data->otp_status) : ?>
-                            <div class="row">
-                                <div class="col-lg-7 mb-4 mb-lg-0">
-                                    <div class="mb-4">
-                                        <h5 class="border-bottom pb-2"><?= $lang["general"]['what_is_2fa'] ?? 'What is Two-Factor Authentication?'; ?></h5>
-                                        <p class="text-muted"><?= $lang["general"]['2fa_info']; ?></p>
-                                        <p class="text-muted"><?= $lang["general"]['2fa_setup_info']; ?></p>
-                                    </div>
-
-                                    <div class="alert alert-warning">
-                                        <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i><?= $lang["general"]['important'] ?? 'Important'; ?></h5>
-                                        <p class="mb-0">
-                                            <?= $lang["general"]['2fa_backup_note']; ?>
-                                            <strong><?= $lang["general"]['2fa_code_required']; ?></strong>
-                                            <?= $lang["general"]['2fa_reenable_note']; ?>
-                                        </p>
-                                    </div>
-
-                                    <div class="mb-4">
-                                        <label for="otp_secret" class="form-label"><?= $lang["general"]['backup_key'] ?? 'Backup Key'; ?></label>
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="otp_secret" name="otp_secret" readonly value="<?= $secret ?>">
-                                            <button class="btn btn-outline-secondary" type="button" id="copy-secret" data-bs-toggle="tooltip" title="<?= $lang["general"]['copy_to_clipboard'] ?? 'Copy to clipboard'; ?>">
-                                                <i class="fas fa-copy"></i>
-                                            </button>
-                                        </div>
-                                        <div class="form-text"><?= $lang["general"]['save_this_key'] ?? 'Save this key in a secure location'; ?></div>
-                                    </div>
-
-                                    <div class="mb-4">
-                                        <label for="otp_code" class="form-label"><?= $lang["general"]['verification_code'] ?? 'Verification Code'; ?></label>
-                                        <div class="input-group">
-                                            <span class="input-group-text"><i class="fas fa-key"></i></span>
-                                            <input type="text" class="form-control" id="otp_code" name="otp_code" placeholder="<?= $lang["general"]['two_factor_code']; ?>">
-                                        </div>
-                                        <div class="form-text"><?= $lang["general"]['get_code']; ?></div>
-                                    </div>
-
-                                    <div class="d-grid">
-                                        <button name="enable" class="btn btn-primary">
-                                            <i class="fas fa-lock me-2"></i><?= $lang["general"]['enable_two_factor_btn'] ?>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="col-lg-5 text-center">
-                                    <div class="card border p-3 mb-3">
-                                        <div class="qr-code-container">
-                                            <img src="<?php echo $auth->getQRCodeImageAsDataUri("Uploady: " . $_SESSION['username'], $secret); ?>" class="img-fluid rounded" alt="QR Code" />
-                                        </div>
-                                        <div class="mt-2 text-muted small">
-                                            <i class="fas fa-mobile-alt me-1"></i> <?= $lang["general"]['scan_with_app'] ?? 'Scan with Google Authenticator'; ?>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        <?php else : ?>
-                            <div class="text-center py-4">
-                                <div class="mb-4">
-                                    <div class="d-inline-block p-3 border rounded-circle mb-3">
-                                        <i class="fas fa-lock text-success fa-3x"></i>
-                                    </div>
-                                    <h4><?= $lang["general"]['2fa_enabled'] ?? 'Two-Factor Authentication is Enabled'; ?></h4>
-                                    <p class="text-muted">
-                                        <?= $lang["general"]['2fa_enabled_desc'] ?? 'Your account is currently protected with two-factor authentication.'; ?>
-                                    </p>
-                                </div>
-                                <div class="alert alert-warning">
-                                    <i class="fas fa-exclamation-triangle me-2"></i>
-                                    <?= $lang["general"]['disable_warning'] ?? 'Disabling two-factor authentication will make your account less secure.'; ?>
-                                </div>
-                                <div class="d-grid gap-2 col-md-6 mx-auto mt-4">
-                                    <button name="disable" class="btn btn-danger">
-                                        <i class="fas fa-unlock me-2"></i><?= $lang["general"]['disable_two_factor_btn'] ?>
-                                    </button>
-                                </div>
-                            </div>
-                        <?php endif; ?>
-                    </form>
-                </div>
-            </div>
-        </div>
+<div class="account">
+    <div>
+        <a class="back-link" href="<?= $utils->siteUrl('/profile/account.php') ?>"><?= $lang['general']['back_to_account'] ?></a>
+        <h1><?= $title ?></h1>
     </div>
+
+    <?php if ($message) : ?>
+        <?= $utils->alert($message, $color, $color === 'success' ? 'check-circle' : 'x-circle') ?>
+    <?php endif; ?>
+
+    <form class="panel" method="post" action="<?= $utils->siteUrl('/profile/actions/auth.php') ?>">
+        <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+
+        <?php if ($data->otp_status) : ?>
+            <div class="panel-body">
+                <h2 class="h6"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><?= $lang['general']['2fa_enabled'] ?></h2>
+                <p class="mb-0 text-secondary"><?= $lang['general']['disable_warning'] ?></p>
+            </div>
+            <div class="panel-foot">
+                <button class="btn btn-danger" type="submit" name="disable"><?= $lang['general']['disable_two_factor_btn'] ?></button>
+            </div>
+        <?php else : ?>
+            <ol class="steps">
+                <li>
+                    <p><?= $lang['general']['2fa_setup_info'] ?></p>
+                    <img class="qr-code" src="<?= $auth->getQRCodeImageAsDataUri('Uploady: ' . $_SESSION['username'], $secret) ?>" alt="<?= $lang['general']['scan_with_app'] ?>" width="180" height="180">
+                </li>
+                <li>
+                    <p><?= $lang['general']['2fa_backup_note'] ?> <?= $lang['general']['2fa_code_required'] ?></p>
+                    <label class="form-label" for="otp_secret"><?= $lang['general']['backup_key'] ?></label>
+                    <div class="input-row">
+                        <input class="form-control" type="text" id="otp_secret" name="otp_secret" value="<?= $secret ?>" readonly dir="ltr">
+                        <button class="btn btn-default" type="button" data-copy-from="otp_secret" data-copied="<?= $lang['general']['copied'] ?>">
+                            <i class="bi bi-copy me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy'] ?></span>
+                        </button>
+                    </div>
+                </li>
+                <li>
+                    <?= Form::input('otp_code', $lang['general']['enter_2fa_code_msg'], '', ['class' => 'form-control code-input', 'inputmode' => 'numeric', 'pattern' => '[0-9]{6}', 'maxlength' => 6, 'required' => true, 'autocomplete' => 'one-time-code', 'dir' => 'ltr']) ?>
+                </li>
+            </ol>
+            <div class="panel-foot">
+                <button class="btn btn-primary" type="submit" name="enable"><?= $lang['general']['enable_two_factor_btn'] ?></button>
+            </div>
+        <?php endif; ?>
+    </form>
 </div>
 
-<!-- Copy Secret Script -->
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialize tooltips
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-        var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl)
-        })
-
-        // Copy secret key to clipboard
-        var copyButton = document.getElementById('copy-secret');
-        if (copyButton) {
-            copyButton.addEventListener('click', function() {
-                var secretInput = document.getElementById('otp_secret');
-                secretInput.select();
-                document.execCommand('copy');
-                
-                // Update tooltip
-                var tooltip = bootstrap.Tooltip.getInstance(copyButton);
-                copyButton.setAttribute('data-bs-original-title', <?= json_encode($lang["general"]['copied'] ?? 'Copied!', JSON_HEX_TAG); ?>);
-                if (tooltip) tooltip.update();
-                
-                // Reset tooltip after 2 seconds
-                setTimeout(function() {
-                    copyButton.setAttribute('data-bs-original-title', <?= json_encode($lang["general"]['copy_to_clipboard'] ?? 'Copy to clipboard', JSON_HEX_TAG); ?>);
-                    if (tooltip) tooltip.update();
-                }, 2000);
-            });
-        }
-    });
-</script>
-
-<?php include_once '../components/footer.php'; ?>
+<?php include_once APP_PATH . 'components/footer.php'; ?>

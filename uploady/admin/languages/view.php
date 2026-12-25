@@ -6,7 +6,7 @@ $page_title = $lang['admin']['languages'];
 $page_text = $lang['admin']['languages_text'];
 
 include_once '../components/layout-header.php';
-include_once '../components/table-tools.php';
+include_once APP_PATH . 'components/table-tools.php';
 ?>
 
 <div class="panel">

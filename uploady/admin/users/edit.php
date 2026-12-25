@@ -14,7 +14,7 @@ $page_actions = '<a class="btn btn-default" href="' . $utils->siteUrl("/admin/fi
     . '<i class="bi bi-folder2 me-2" aria-hidden="true"></i>' . $lang['admin']['show_files'] . '</a>';
 
 include_once '../components/layout-header.php';
-include_once '../components/table-tools.php';
+include_once APP_PATH . 'components/table-tools.php';
 ?>
 
 <form class="panel form-panel" method="post" action="<?= $utils->siteUrl('/admin/users/actions/update.php') ?>">

@@ -726,6 +726,21 @@ a.tag:hover {
   font-size: 0.8125rem;
 }
 
+.password {
+  position: relative;
+}
+
+.password .form-control {
+  padding-inline-end: 2.75rem;
+}
+
+.password .btn {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  height: auto;
+}
+
 .field-switch:not(:last-child) {
   margin-bottom: 1.125rem;
 }

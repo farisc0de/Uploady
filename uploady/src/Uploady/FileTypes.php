@@ -114,4 +114,20 @@ class FileTypes
     {
         return empty($_FILES) && empty($_POST) && ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
     }
+
+    /**
+     * Get the size of the largest upload as a text
+     *
+     * @param string $size_limit
+     *  The limit of the role, for example 150 MB
+     * @return string
+     *  Return the size, for example 1.5 MB
+     */
+    public static function maxSizeText($size_limit): string
+    {
+        $size = self::maxSize($size_limit);
+        $unit = min(3, (int) floor(log(max(1, $size), 1024)));
+
+        return round($size / 1024 ** $unit, 1) . ' ' . ['B', 'KB', 'MB', 'GB'][$unit];
+    }
 }

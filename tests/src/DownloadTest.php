@@ -56,7 +56,7 @@ final class DownloadTest extends TestCase
 
         self::assertStringEndsWith(self::CONTENT, $this->guest()->get("file.php?id={$id}&download=1")->body);
         self::assertSame(1, $this->downloads());
-        self::assertStringContainsString('Downloads: 1', $this->guest()->get("download.php?file_id={$id}")->body);
+        self::assertMatchesRegularExpression('#<dt>Downloads</dt>\s*<dd class="number"><bdi>1</bdi>#', $this->guest()->get("download.php?file_id={$id}")->body);
     }
 
     public function testDirectLinkFollowsTheDownloadLimit(): void

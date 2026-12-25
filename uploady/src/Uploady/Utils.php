@@ -39,53 +39,18 @@ class Utils
      * @param string $style
      *  The style of the message using bootstrap colors
      * @param string $icon
-     *  The alert icon using font awesome icons
+     *  The alert icon using Bootstrap icons
      * @return string
      *  Return a formatted message as an HTML code
      */
     public function alert($message, $style = "primary", $icon = "info-circle")
     {
-        if ($icon != null) {
-            $icon = sprintf('<span class="fa fa-%s"></span>', $this->sanitize($icon));
-        } else {
-            $icon = "";
-        }
-
         return sprintf(
-            '<div class="alert alert-%s">%s %s</div>',
+            '<div class="alert alert-%s" role="%s"><i class="bi bi-%s me-2" aria-hidden="true"></i>%s</div>',
             $this->sanitize($style),
-            $icon,
+            $style === "danger" ? "alert" : "status",
+            $this->sanitize($icon),
             $this->sanitize($message)
-        );
-    }
-
-    /**
-     * Show dismissible alerts when needed
-     *
-     * @param string $message
-     *  The message you want to show
-     * @param string $style
-     *  The style of the message using bootstrap colors
-     * @param string $icon
-     *  The alert icon using font awesome icons
-     * @return string
-     *  Return a formatted message as an HTML code
-     */
-    public function dismissibleAlert($message, $style = "primary", $icon = "info-circle")
-    {
-        if ($icon != null) {
-            $icon = sprintf('<span class="fa fa-%s"></span>', $this->sanitize($icon));
-        } else {
-            $icon = "";
-        }
-
-        return sprintf(
-            '<div class="alert alert-%s alert-dismissible fade show">
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>%s %s
-             </div>',
-            $this->sanitize($style),
-            $icon,
-            $message
         );
     }
 

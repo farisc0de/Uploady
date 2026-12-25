@@ -6,7 +6,7 @@ $page_title = $lang['admin']['files'];
 $page_text = $lang['admin']['files_text'];
 
 include_once '../components/layout-header.php';
-include_once '../components/table-tools.php';
+include_once APP_PATH . 'components/table-tools.php';
 ?>
 
 <div class="panel" data-table>
@@ -99,7 +99,7 @@ include_once '../components/table-tools.php';
             <?= $delete_dialog($lang['admin']['delete_files'], $lang['admin']['delete_files_text']) ?>
         </form>
 
-        <?php include '../components/pagination.php'; ?>
+        <?php include APP_PATH . 'components/pagination.php'; ?>
     <?php endif; ?>
 </div>
 

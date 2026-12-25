@@ -8,7 +8,7 @@ $page_actions = '<a class="btn btn-primary" href="' . $utils->siteUrl('/admin/ro
     . '<i class="bi bi-plus-lg me-2" aria-hidden="true"></i>' . $lang['admin']['new_role'] . '</a>';
 
 include_once '../components/layout-header.php';
-include_once '../components/table-tools.php';
+include_once APP_PATH . 'components/table-tools.php';
 ?>
 
 <div class="panel" data-table>

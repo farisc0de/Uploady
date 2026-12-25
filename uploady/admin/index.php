@@ -5,7 +5,7 @@ include_once 'logic/homeLogic.php';
 $page_title = $lang['admin']['dashboard'];
 
 include_once 'components/layout-header.php';
-include_once 'components/table-tools.php';
+include_once APP_PATH . 'components/table-tools.php';
 
 $statistics = [
     [$lang['admin']['files'], $count_files, 'folder2', '/admin/files/view.php'],

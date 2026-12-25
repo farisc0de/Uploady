@@ -22,8 +22,8 @@ $utils = new Utils();
 
 $php_alert = "";
 
-if (PHP_VERSION_ID < 80100) {
-    $php_alert = $utils->alert("Please update your PHP to 8.1 or higher", "danger", "times-circle");
+if (PHP_VERSION_ID < 80200) {
+    $php_alert = $utils->alert("Please update your PHP to 8.2 or higher", "danger", "x-circle");
 }
 
 $required_libs = [
@@ -59,7 +59,7 @@ $disabled = "";
 if (
     $utils->findKeyValue($is_installed, "status", "Missing") ||
     $utils->findKeyValue($is_writable, "status", "Not Writable") ||
-    PHP_VERSION_ID < 80100
+    PHP_VERSION_ID < 80200
 ) {
     $disabled = "disabled";
 }

@@ -1,211 +1,110 @@
 <?php
 include_once '../session.php';
 include_once 'logic/myFilesLogic.php';
+include_once APP_PATH . 'components/header.php';
+include_once APP_PATH . 'components/table-tools.php';
 ?>
 
-<?php include_once '../components/header.php'; ?>
-
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-10 col-md-12">
-            <!-- Page Header -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="h3 mb-0"><?= $lang["general"]['my_files_title']; ?></h2>
-                <div>
-                    <button type="button" class="btn btn-outline-primary" id="upload-new-btn">
-                        <i class="fas fa-cloud-upload-alt me-2"></i><?= $lang["general"]['upload_new'] ?? 'Upload New File'; ?>
-                    </button>
-                </div>
-            </div>
-
-            <?php if (isset($_GET['msg'])) : ?>
-                <div class="mb-4">
-                    <?php if ($_GET['msg'] == "file_deleted") : ?>
-                        <?php echo $utils->alert(
-                            $lang["general"]['delete_files_success'],
-                            "success",
-                            "check-circle"
-                        ); ?>
-                    <?php elseif ($_GET['msg'] == "csrf") : ?>
-                        <?php echo $utils->alert(
-                            $lang["general"]['csrf_error'],
-                            "danger",
-                            "times-circle"
-                        ); ?>
-                    <?php endif; ?>
-                </div>
-            <?php endif; ?>
-
-            <form method="POST" action="actions/delete.php">
-                <?= $utils->input('csrf', $_SESSION['csrf']); ?>
-                
-                <!-- Search and Filter Bar -->
-                <div class="card shadow-sm border-0 rounded-3 mb-4">
-                    <div class="card-body p-3">
-                        <div class="row g-2 align-items-center">
-                            <div class="col-md-6 col-lg-4">
-                                <div class="input-group">
-                                    <label for="file-search" class="visually-hidden"><?= $lang["general"]['search_files'] ?? 'Search files...' ?></label>
-                                    <input type="text" class="form-control" id="file-search" placeholder="<?= $lang["general"]['search_files'] ?? 'Search files...' ?>">
-                                    <button class="btn btn-outline-secondary" type="button">
-                                        <i class="fas fa-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-lg-8 text-md-end">
-                                <button type="submit" class="btn btn-danger" id="delete-selected">
-                                    <i class="fas fa-trash-alt me-2"></i><?= $lang["general"]['delete_selected_btn']; ?>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Files List -->
-                <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0" <?= empty($files_info) ? '' : 'id="dataTable"' ?>>
-                                <thead>
-                                    <tr>
-                                        <th style="width: 40px;">
-                                            <div class="form-check">
-                                                <input type="checkbox" class="form-check-input" id="select-all" name="select-all">
-                                                <label class="form-check-label" for="select-all"><span class="visually-hidden"><?= $lang["general"]['select_all'] ?? 'Select all' ?></span></label>
-                                            </div>
-                                        </th>
-                                        <th><?= $lang["general"]['file_name']; ?></th>
-                                        <th><?= $lang["general"]['uploaded_at'] ?></th>
-                                        <th class="text-end"><?= $lang["general"]['settings_title']; ?></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php if (empty($files_info)) : ?>
-                                        <tr>
-                                            <td colspan="4" class="text-center py-5">
-                                                <div class="py-4">
-                                                    <i class="fas fa-folder-open text-muted fa-3x mb-3"></i>
-                                                    <p class="mb-0"><?= $lang["general"]['no_files'] ?? 'No files found' ?></p>
-                                                    <p class="text-muted small"><?= $lang["general"]['upload_first'] ?? 'Upload your first file to get started' ?></p>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php else : ?>
-                                        <?php foreach ($files_info as $file) : ?>
-                                            <?php 
-                                            // Determine file type icon
-                                            $file_extension = pathinfo($file['filename'], PATHINFO_EXTENSION);
-                                            $icon_class = 'fa-file';
-                                            
-                                            // Map extensions to Font Awesome icons
-                                            $icon_map = [
-                                                'pdf' => 'fa-file-pdf',
-                                                'doc' => 'fa-file-word', 'docx' => 'fa-file-word',
-                                                'xls' => 'fa-file-excel', 'xlsx' => 'fa-file-excel',
-                                                'ppt' => 'fa-file-powerpoint', 'pptx' => 'fa-file-powerpoint',
-                                                'jpg' => 'fa-file-image', 'jpeg' => 'fa-file-image', 'png' => 'fa-file-image', 'gif' => 'fa-file-image',
-                                                'zip' => 'fa-file-archive', 'rar' => 'fa-file-archive', '7z' => 'fa-file-archive',
-                                                'mp3' => 'fa-file-audio', 'wav' => 'fa-file-audio',
-                                                'mp4' => 'fa-file-video', 'avi' => 'fa-file-video', 'mov' => 'fa-file-video',
-                                                'html' => 'fa-file-code', 'css' => 'fa-file-code', 'js' => 'fa-file-code', 'php' => 'fa-file-code',
-                                                'txt' => 'fa-file-alt'
-                                            ];
-                                            
-                                            if (isset($icon_map[strtolower($file_extension)])) {
-                                                $icon_class = $icon_map[strtolower($file_extension)];
-                                            }
-                                            ?>
-                                            <tr>
-                                                <td>
-                                                    <div class="form-check">
-                                                        <input type="checkbox" class="form-check-input" id="<?= $file['file_id']; ?>" name="fileid[]" value="<?= $file['file_id']; ?>" />
-                                                        <label class="form-check-label" for="<?= $file['file_id']; ?>"><span class="visually-hidden"><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></span></label>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <div class="d-flex align-items-center">
-                                                        <div class="file-icon me-3">
-                                                            <i class="fas <?= $icon_class ?> fa-lg"></i>
-                                                        </div>
-                                                        <div class="file-info">
-                                                            <a href="<?= htmlspecialchars($file['downloadlink'], ENT_QUOTES, 'UTF-8') ?>" class="text-decoration-none">
-                                                                <span class="d-block text-truncate" style="max-width: 250px;"><?= htmlspecialchars($file['filename'], ENT_QUOTES, 'UTF-8'); ?></span>
-                                                            </a>
-                                                            <?php if (isset($file['filesize'])) : ?>
-                                                                <small><?= $file['filesize']; ?></small>
-                                                            <?php endif; ?>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <div class="d-flex align-items-center">
-                                                        <i class="far fa-calendar-alt me-2"></i>
-                                                        <span><?= $file['uploaddate']; ?></span>
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <div class="d-flex justify-content-end gap-2">
-                                                        <a href="<?= htmlspecialchars($file['downloadlink'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="<?= $lang["general"]['download'] ?? 'Download' ?>">
-                                                            <i class="fas fa-download"></i>
-                                                        </a>
-                                                        <a href="<?= htmlspecialchars($file['editlink'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="<?= $lang["general"]['edit'] ?? 'Edit' ?>">
-                                                            <i class="fas fa-edit"></i>
-                                                        </a>
-                                                        <a href="<?= htmlspecialchars($file['deletelink'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="<?= $lang["general"]['delete'] ?? 'Delete' ?>">
-                                                            <i class="fas fa-trash-alt"></i>
-                                                        </a>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    <?php endif; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+<div class="app-header">
+    <h1><?= $lang['general']['my_files_title'] ?></h1>
+    <a class="btn btn-primary" href="<?= $utils->siteUrl('/index.php') ?>">
+        <i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i><?= $lang['general']['upload_form_card_title'] ?>
+    </a>
 </div>
 
-<!-- Initialize tooltips -->
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialize tooltips
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-        var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl)
-        })
+<?php if (($_GET['msg'] ?? '') === 'file_deleted') : ?>
+    <?= $utils->alert($lang['general']['delete_files_success'], 'success', 'check-circle') ?>
+<?php elseif (($_GET['msg'] ?? '') === 'csrf') : ?>
+    <?= $utils->alert($lang['general']['csrf_error'], 'danger', 'x-circle') ?>
+<?php endif; ?>
 
-        // Handle select all checkbox
-        document.getElementById('select-all').addEventListener('change', function() {
-            var checkboxes = document.querySelectorAll('input[name="fileid[]"]');
-            checkboxes.forEach(function(checkbox) {
-                checkbox.checked = document.getElementById('select-all').checked;
-            });
-        });
+<div class="panel" data-table>
+    <?php if ($files || $has_filters) : ?>
+        <form class="panel-bar" method="get" role="search">
+            <input type="hidden" name="sort" value="<?= $utils->html($filters['sort']) ?>">
+            <input type="hidden" name="order" value="<?= $filters['order'] ?>">
 
-        // Handle search functionality
-        document.getElementById('file-search').addEventListener('keyup', function() {
-            var searchTerm = this.value.toLowerCase();
-            var rows = document.querySelectorAll('#dataTable tbody tr');
-            
-            rows.forEach(function(row) {
-                var fileName = row.querySelector('.file-info span').textContent.toLowerCase();
-                if (fileName.includes(searchTerm)) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-        });
+            <div class="search flex-grow-1">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <label class="visually-hidden" for="search"><?= $lang['admin']['search_files'] ?></label>
+                <input class="form-control" type="search" id="search" name="search" placeholder="<?= $lang['admin']['search_files'] ?>" value="<?= $utils->html($filters['search']) ?>">
+            </div>
 
-        // Redirect to upload page when clicking the upload button
-        document.getElementById('upload-new-btn').addEventListener('click', function() {
-            window.location.href = '../index.php';
-        });
-    });
-</script>
+            <div>
+                <label class="visually-hidden" for="type"><?= $lang['general']['file_type'] ?></label>
+                <select class="form-select" id="type" name="type" data-auto-submit>
+                    <option value=""><?= $lang['admin']['all_types'] ?></option>
+                    <?php foreach (['image', 'video', 'audio', 'document', 'archive'] as $option) : ?>
+                        <option value="<?= $option ?>" <?= $filters['type'] === $option ? 'selected' : '' ?>><?= $lang['admin']["type_{$option}"] ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-<?php include_once '../components/footer.php'; ?>
+            <?php if ($has_filters) : ?>
+                <a class="btn btn-default" href="my_files.php"><?= $lang['admin']['clear_filters'] ?></a>
+            <?php endif; ?>
+        </form>
+    <?php endif; ?>
+
+    <?php if (!$files && $has_filters) : ?>
+        <?= $empty('folder2-open', $lang['admin']['no_files']) ?>
+    <?php elseif (!$files) : ?>
+        <?= $empty('cloud-arrow-up', $lang['general']['upload_first']) ?>
+    <?php else : ?>
+        <form method="post" action="<?= $utils->siteUrl('/profile/actions/delete.php') ?>">
+            <?= $utils->input('csrf', $_SESSION['csrf']); ?>
+            <?= $selection_bar ?>
+
+            <table class="table table-hover data-table">
+                <thead>
+                    <tr>
+                        <?= $check_all ?>
+                        <?= $heading('name', $lang['admin']['file']) ?>
+                        <?= $heading('downloads', $lang['general']['download_count']) ?>
+                        <th scope="col"><?= $lang['general']['expires'] ?></th>
+                        <?= $heading('uploaded', $lang['admin']['uploaded']) ?>
+                        <th class="cell-actions" scope="col"><span class="visually-hidden"><?= $lang['general']['actions'] ?></span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($files as $file) : ?>
+                        <?php
+                        $file_data = json_decode($file->file_data);
+                        $file_name = $file_data->filename;
+                        $file_page = $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id));
+                        $max_downloads = $access->maxDownloads($file);
+                        ?>
+                        <tr>
+                            <?= $row_check('fileid', $file->file_id, $file_name) ?>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $upload->getIcon($file_name) ?>"></i></span>
+                                    <div class="text-break">
+                                        <a class="cell-title" href="<?= $file_page ?>"><?= $utils->html($file_name) ?></a>
+                                        <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="cell-detail number" data-label="<?= $lang['general']['download_count'] ?>"><?= $ltr((int) $file->downloads . ($max_downloads ? " / {$max_downloads}" : '')) ?></td>
+                            <td class="cell-detail number text-nowrap" data-label="<?= $lang['general']['expires'] ?>">
+                                <?= $ltr($access->expiryDate($file)) ?: '<span class="text-secondary">' . $lang['general']['never'] . '</span>' ?>
+                            </td>
+                            <td class="cell-detail number text-nowrap" data-label="<?= $lang['admin']['uploaded'] ?>"><?= $date($file->uploaded_at) ?></td>
+                            <?= $row_menu($file_name, [
+                                [$file_page, 'box-arrow-up-right', $lang['admin']['open_page']],
+                                [$utils->siteUrl('/edit.php?file_id=' . urlencode($file->file_id)), 'gear', $lang['general']['file_settings']],
+                                [$utils->fileUrl($file->file_id, true), 'download', $lang['general']['download']],
+                            ], $file->file_id, '<button class="btn btn-default" type="button" data-copy="' . $file_page . '" data-copied="' . $lang['general']['copied'] . '"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label>' . $lang['general']['copy_link'] . '</span></button>') ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+
+            <?= $delete_dialog($lang['admin']['delete_files'], $lang['admin']['delete_files_text']) ?>
+        </form>
+
+        <?php include APP_PATH . 'components/pagination.php'; ?>
+    <?php endif; ?>
+</div>
+
+<?php include_once APP_PATH . 'components/footer.php'; ?>

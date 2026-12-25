@@ -112,6 +112,21 @@ class FileAccess
     }
 
     /**
+     * Get the last day of a file
+     *
+     * @param object $file
+     *  The row of the file
+     * @return string
+     *  Return the date or an empty string if the file does not expire
+     */
+    public function expiryDate($file): string
+    {
+        $days = (int) (json_decode($file->file_settings, true)['delete_at']['days'] ?? 0);
+
+        return $days > 0 ? date('Y-m-d', strtotime($file->uploaded_at) + $days * 24 * 3600) : '';
+    }
+
+    /**
      * Count a download
      *
      * This is a single query, so parallel downloads can't exceed the limit.

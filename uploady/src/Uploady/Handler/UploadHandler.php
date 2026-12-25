@@ -17,11 +17,11 @@ class UploadHandler
      * The file extensions of the types in the admin panel
      */
     private const TYPES = [
-        'image' => ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff', 'ico', 'psd', 'tga', 'avif'],
-        'video' => ['mp4', 'm4v', 'mov', 'avi', 'mkv', 'webm', 'wmv', 'flv', 'mpg', 'mpeg', '3gp'],
-        'audio' => ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'wma'],
-        'document' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'txt', 'rtf', 'csv', 'md'],
-        'archive' => ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz'],
+        'image' => ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff', 'ico', 'psd', 'tga', 'avif', 'heic', 'heif'],
+        'video' => ['mp4', 'm4v', 'mov', 'avi', 'mkv', 'webm', 'wmv', 'flv', 'mpg', 'mpeg', '3gp', '3g2', 'ogm', 'rm', 'ram'],
+        'audio' => ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'wma', 'oga', '3ga', 'ra'],
+        'document' => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'txt', 'rtf', 'csv', 'md', 'markdown', 'epub', 'mobi', 'pps', 'xml', 'json'],
+        'archive' => ['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'gtar', 'ace', 'iso'],
     ];
 
     /**
@@ -748,6 +748,27 @@ class UploadHandler
     }
 
     /**
+     * Get the type of a file
+     *
+     * @param string $filename
+     *  The name of the file
+     * @return string
+     *  Return image, video, audio, document, archive or other
+     */
+    public function getType($filename): string
+    {
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        foreach (self::TYPES as $type => $extensions) {
+            if (in_array($extension, $extensions, true)) {
+                return $type;
+            }
+        }
+
+        return 'other';
+    }
+
+    /**
      * Get the icon of a file
      *
      * @param string $filename
@@ -757,21 +778,14 @@ class UploadHandler
      */
     public function getIcon($filename): string
     {
-        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-
-        foreach (self::TYPES as $type => $extensions) {
-            if (in_array($extension, $extensions, true)) {
-                return [
-                    'image' => 'file-earmark-image',
-                    'video' => 'file-earmark-play',
-                    'audio' => 'file-earmark-music',
-                    'document' => 'file-earmark-text',
-                    'archive' => 'file-earmark-zip',
-                ][$type];
-            }
-        }
-
-        return 'file-earmark';
+        return [
+            'image' => 'file-earmark-image',
+            'video' => 'file-earmark-play',
+            'audio' => 'file-earmark-music',
+            'document' => 'file-earmark-text',
+            'archive' => 'file-earmark-zip',
+            'other' => 'file-earmark',
+        ][$this->getType($filename)];
     }
 
     /**

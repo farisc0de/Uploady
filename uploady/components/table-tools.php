@@ -1,6 +1,6 @@
 <?php
 
-// Functions for the tables of the admin panel. $filters, $page_url, $lang and $utils
+// Functions for the tables of the website and the admin panel. $filters, $page_url, $lang and $utils
 // have to be set before
 
 // A heading that sorts the table
@@ -34,8 +34,9 @@ $check_all = '<th class="cell-check" scope="col">
     <label class="visually-hidden" for="check-all">' . $lang['general']['select_all'] . '</label>
 </th>';
 
-// The menu of a row. $links: [address, icon, text], $delete_value: value of its checkbox
-$row_menu = function ($title, $links, $delete_value = null) use ($utils, $lang) {
+// The menu of a row. $links: [address, icon, text], $delete_value: value of its checkbox,
+// $button: HTML of a button next to the menu
+$row_menu = function ($title, $links, $delete_value = null, $button = '') use ($utils, $lang) {
     $items = '';
 
     foreach ($links as [$url, $icon, $text]) {
@@ -59,7 +60,8 @@ $row_menu = function ($title, $links, $delete_value = null) use ($utils, $lang) 
 
     return sprintf(
         '<td class="cell-actions">
-            <div class="dropdown">
+            %s
+            <div class="dropdown d-inline-block">
                 <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false">
                     <i class="bi bi-three-dots" aria-hidden="true"></i>
                     <span class="visually-hidden">%s: %s</span>
@@ -67,6 +69,7 @@ $row_menu = function ($title, $links, $delete_value = null) use ($utils, $lang) 
                 <ul class="dropdown-menu dropdown-menu-end">%s</ul>
             </div>
         </td>',
+        $button,
         $lang['general']['actions'],
         $utils->html($title),
         $items
@@ -100,5 +103,5 @@ $delete_dialog = fn($title, $text) => '<div class="modal fade" id="delete-dialog
 $empty = fn($icon, $text) => '<div class="empty"><i class="bi bi-' . $icon . '" aria-hidden="true"></i>' . $text . '</div>';
 
 // Numbers with units and dates have the same order in right-to-left languages
-$ltr = fn($value) => '<span dir="ltr">' . $utils->html($value) . '</span>';
+$ltr = fn($value) => (string) $value === '' ? '' : '<span dir="ltr">' . $utils->html($value) . '</span>';
 $date = fn($value) => $value ? $ltr(date('Y-m-d H:i', strtotime($value))) : '';
