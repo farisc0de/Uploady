@@ -61,6 +61,16 @@ include_once '../components/layout-header.php';
                     <?php endforeach; ?>
                 </div>
 
+                <?php $brand_color = $st['brand_color'] ?? '' ?: Uploady\BrandColor::DEFAULT; ?>
+                <div class="field">
+                    <label class="form-label" for="brand_color"><?= $text['brand_color'] ?></label>
+                    <div class="input-row">
+                        <input class="form-control form-control-color" type="color" id="brand_color" name="brand_color" value="<?= $utils->html($brand_color) ?>" aria-describedby="brand_color-help">
+                        <button class="btn btn-default" type="button" data-set="#brand_color" data-value="<?= Uploady\BrandColor::DEFAULT ?>"><?= $text['default_color'] ?></button>
+                    </div>
+                    <div class="form-text" id="brand_color-help"><?= $text['brand_color_help'] ?></div>
+                </div>
+
                 <div class="field-row">
                     <?= Form::input('owner_name', $text['owner_name'], $st['owner_name'] ?? '', ['maxlength' => 225]) ?>
                     <?= Form::input('owner_email', $text['owner_email'], $st['owner_email'] ?? '', ['type' => 'email', 'required' => true, 'maxlength' => 225], $text['owner_email_help']) ?>

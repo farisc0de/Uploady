@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $log_changes = function () use ($db, $st, $settings, $data) {
         $new_settings = $settings->getSettings();
         $hidden = array_filter(array_keys($new_settings), fn($key) => !str_ends_with($key, '_status') && !in_array($key, [
-            'public_upload', 'disable_signup', 'virus_scanner', 'maintenance_mode', 'log_days'
+            'public_upload', 'disable_signup', 'virus_scanner', 'maintenance_mode', 'log_days', 'brand_color'
         ], true));
         $changes = Uploady\ActivityLog::compare($st, $new_settings, $hidden);
 
@@ -149,6 +149,17 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         }
 
         $sanitizable = $utils->esc($sanitizable) ?: [];
+
+        if (isset($_POST['brand_color'])) {
+            if (!Uploady\BrandColor::isValid($_POST['brand_color'])) {
+                $log_changes();
+                $utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=error'));
+            }
+
+            // An empty value follows the design if its color is changed in a later version
+            $color = strtolower($_POST['brand_color']);
+            $sanitizable['brand_color'] = $color === Uploady\BrandColor::DEFAULT ? '' : $color;
+        }
 
         if (isset($_POST['owner_email']) && !filter_var($_POST['owner_email'], FILTER_VALIDATE_EMAIL)) {
             $log_changes();

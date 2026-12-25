@@ -28,7 +28,7 @@ Free and open source under the MIT license.
 - **Account Security** - Two-factor authentication, trusted devices, login lockout, and reCAPTCHA
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
-- **Customization** - Custom CSS/JS, logo, favicon, AdSense, and Google Analytics
+- **Customization** - Brand color, logo, favicon, custom CSS/JS, AdSense, and Google Analytics
 - **File Passwords** - Visitors have to enter a password before they can see or download a file
 - **Blocked Files** - Admins can block a file, so nobody can open it or upload it again
 - **File Management** - Files expire after X days or X downloads, also when someone uses the direct link. Downloads can be resumed

@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 7;
+    private const VERSION = 8;
 
     /**
      * Seconds until visitors cause another attempt after a failed one
@@ -262,6 +262,11 @@ class DatabaseUpgrade
             $this->saveSetting('log_days', 365);
         }
 
+        if ($version < 8) {
+            // Empty for the color of the design
+            $this->saveSetting('brand_color', '');
+        }
+
         if ($version < 7) {
             // Older files only have a text like 1.50 MB
             $size = "CASE WHEN JSON_VALID(file_data) THEN JSON_UNQUOTE(JSON_EXTRACT(file_data, '$.filesize')) END";
@@ -276,11 +281,11 @@ class DatabaseUpgrade
      *
      * @param string $key
      *  The name of the setting
-     * @param int $value
-     *  The value
+     * @param string|int $value
+     *  The value. It must not come from a visitor
      * @return void
      */
-    private function saveSetting($key, int $value): void
+    private function saveSetting($key, string|int $value): void
     {
         $this->db->exec("DELETE FROM settings WHERE setting_key = '{$key}'");
         $this->db->exec("INSERT INTO settings (setting_key, setting_value) VALUES ('{$key}', '{$value}')");

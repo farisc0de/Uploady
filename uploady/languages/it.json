@@ -572,6 +572,9 @@
     "db_update_error": "Messaggio del database:",
     "db_update_permissions": "Se un comando è stato negato, conceda all'utente del database i permessi CREATE, ALTER e INDEX. Oppure esegua il codice SQL con un altro utente, ad esempio in phpMyAdmin. Poi verifichi di nuovo.",
     "db_update_sql": "Codice SQL per il database {database}",
-    "check_again": "Verifica di nuovo"
+    "check_again": "Verifica di nuovo",
+    "brand_color": "Colore del marchio",
+    "brand_color_help": "Per pulsanti, link e aree scure. Se il testo fosse difficile da leggere, viene usata una tonalità più scura o più chiara.",
+    "default_color": "Usa il colore predefinito"
   }
 }

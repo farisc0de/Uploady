@@ -51,6 +51,7 @@ $site_links = array_filter([
     $utils->style('css/app.css');
     $utils->style('css/website.css');
     array_map([$utils, 'style'], $page_styles ?? []);
+    echo Uploady\BrandColor::style($st['brand_color'] ?? '');
     $utils->style($utils->siteUrl(Uploady\CustomFiles::codeUrl('css')));
     ?>
 </head>

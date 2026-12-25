@@ -47,6 +47,7 @@
   --brand-rgb: 11, 111, 174;
   --brand-hover: #095c91;
   --brand-active: #084d79;
+  --brand-text: #ffffff;
   --brand-soft: #e8f3fa;
   --accent: #ff6000;
 
@@ -90,6 +91,8 @@
   --brand-rgb: 47, 143, 207;
   --brand-hover: #4aa3de;
   --brand-active: #63b3e8;
+  /* White text is hard to read on the lighter blue */
+  --brand-text: #06131d;
   --brand-soft: #12304a;
 
   --bs-body-color: #e3e8ed;
@@ -148,6 +151,10 @@ h1,
 }
 
 .btn-primary {
+  --bs-btn-color: var(--brand-text);
+  --bs-btn-hover-color: var(--brand-text);
+  --bs-btn-active-color: var(--brand-text);
+  --bs-btn-disabled-color: var(--brand-text);
   --bs-btn-bg: var(--brand);
   --bs-btn-border-color: var(--brand);
   --bs-btn-hover-bg: var(--brand-hover);
@@ -157,14 +164,6 @@ h1,
   --bs-btn-disabled-bg: var(--brand);
   --bs-btn-disabled-border-color: var(--brand);
   --bs-btn-focus-shadow-rgb: var(--brand-rgb);
-}
-
-/* White text is hard to read on the lighter blue */
-[data-bs-theme="dark"] .btn-primary {
-  --bs-btn-color: #06131d;
-  --bs-btn-hover-color: #06131d;
-  --bs-btn-active-color: #06131d;
-  --bs-btn-disabled-color: #06131d;
 }
 
 .btn-default {
@@ -815,6 +814,16 @@ code {
 .settings .panel {
   margin-bottom: 1.5rem;
   scroll-margin-top: 5rem;
+}
+
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.form-control-color {
+  width: 3.5rem;
 }
 
 .image-setting {

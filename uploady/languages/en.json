@@ -572,6 +572,9 @@
     "db_update_error": "Message of the database:",
     "db_update_permissions": "If a command was denied, give the database user the permissions CREATE, ALTER and INDEX. Or run the SQL code below with another database user, for example in phpMyAdmin. Then check again.",
     "db_update_sql": "SQL code for the database {database}",
-    "check_again": "Check again"
+    "check_again": "Check again",
+    "brand_color": "Brand color",
+    "brand_color_help": "For buttons, links and dark areas. If text would be hard to read, a darker or lighter shade is used.",
+    "default_color": "Use the default color"
   }
 }

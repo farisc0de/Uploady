@@ -6,6 +6,7 @@
   --night-end: #0d4472;
   --night-text: #ffffff;
   --night-muted: #b9cde0;
+  --night-accent: #ff8a47;
 }
 
 [data-bs-theme="dark"] {
@@ -672,7 +673,7 @@
 }
 
 .auth-side .bi {
-  color: #ff8a47;
+  color: var(--night-accent);
 }
 
 .auth-main {

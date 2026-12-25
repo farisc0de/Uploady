@@ -54,6 +54,7 @@ $is_success = preg_match('/_(created|published|blocked|unblocked|updated|deleted
     $utils->style('vendor/bootstrap-icons/bootstrap-icons.min.css');
     $utils->style('css/app.css');
     array_map([$utils, 'style'], $page_styles ?? []);
+    echo Uploady\BrandColor::style($st['brand_color'] ?? '');
     ?>
 </head>
 
