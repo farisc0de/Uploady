@@ -37,6 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
             throw new \RuntimeException($lang["general"]['file_is_empty']);
         }
 
+        $_FILES['file']['name'] = Uploady\FileTypes::cleanFilename($_FILES['file']['name']);
+
         if ((new Uploady\BlockedFiles($db, $utils))->isBlocked($_FILES['file']['tmp_name'])) {
             throw new \RuntimeException($lang["general"]['file_blocked']);
         }

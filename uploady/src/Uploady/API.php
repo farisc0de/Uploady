@@ -111,6 +111,8 @@ class API
             return;
         }
 
+        $_FILES['file']['name'] = FileTypes::cleanFilename($_FILES['file']['name']);
+
         $this->gateway->setSiteUrl(SITE_URL);
         $this->gateway->generateUserID();
         $this->gateway->createUserCloud("../" . UPLOAD_FOLDER);

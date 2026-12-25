@@ -20,7 +20,10 @@ if (ENVIRONMENT != "installation") {
     $st = $settings->getSettings();
 
     $database_upgrade = new Uploady\DatabaseUpgrade($db);
-    $is_database_ready = $database_upgrade->run($st, str_starts_with($current_script, 'admin/'));
+    $is_database_ready = $database_upgrade->run(
+        $st,
+        str_starts_with($current_script, 'admin/') && ($_SESSION['user_role'] ?? 0) == 3
+    );
 
     if (ENVIRONMENT == 'development' || ENVIRONMENT == 'testing') {
         $whoops = new \Whoops\Run();

@@ -142,4 +142,24 @@ class FileTypes
 
         return round($bytes / 1024 ** $unit, 1) . ' ' . ['B', 'KB', 'MB', 'GB', 'TB'][$unit];
     }
+
+    /**
+     * Get the name of an upload in a form that can be stored
+     *
+     * Programs can send names in any encoding. JSON only supports UTF-8, so the file
+     * could be saved without its name and its links.
+     *
+     * @param string $filename
+     *  The name from the request
+     * @return string
+     *  Return the name in UTF-8 and without control characters
+     */
+    public static function cleanFilename($filename): string
+    {
+        if (!mb_check_encoding($filename, 'UTF-8')) {
+            $filename = mb_convert_encoding($filename, 'UTF-8', 'Windows-1252');
+        }
+
+        return preg_replace('/[\x00-\x1F\x7F]/', '', $filename);
+    }
 }

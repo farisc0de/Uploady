@@ -100,14 +100,17 @@ include_once 'components/header.php';
             </div>
             <ul class="item-list">
                 <?php foreach ($recent_files as $file) : ?>
-                    <?php $file_data = json_decode($file->file_data); ?>
+                    <?php
+                    $file_data = json_decode($file->file_data);
+                    $file_page = $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id));
+                    ?>
                     <li>
                         <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $handler->getIcon($file_data->filename) ?>"></i></span>
                         <div class="item-text">
-                            <a class="cell-title" href="<?= htmlspecialchars($file_data->downloadlink, ENT_QUOTES, 'UTF-8') ?>"><?= $utils->html($file_data->filename) ?></a>
+                            <a class="cell-title" href="<?= $file_page ?>"><?= $utils->html($file_data->filename) ?></a>
                             <div class="text-secondary number"><span dir="ltr"><?= $utils->html($file_data->filesize) ?></span></div>
                         </div>
-                        <button class="btn btn-default" type="button" data-copy="<?= htmlspecialchars($file_data->downloadlink, ENT_QUOTES, 'UTF-8') ?>" data-copied="<?= $lang['general']['copied'] ?>">
+                        <button class="btn btn-default" type="button" data-copy="<?= $file_page ?>" data-copied="<?= $lang['general']['copied'] ?>">
                             <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                         </button>
                     </li>

@@ -265,6 +265,11 @@ class DatabaseUpgrade
         if ($version < 8) {
             // Empty for the color of the design
             $this->saveSetting('brand_color', '');
+
+            // Files whose name was not UTF-8 were stored without any data. Nobody could
+            // open them, but now they can be seen and deleted
+            $this->db->exec("UPDATE files SET file_data = JSON_OBJECT('filename', '?', 'filehash', '', 'filesize', '0 B', 'filetype', '')
+                WHERE file_data IS NULL OR NOT JSON_VALID(file_data)");
         }
 
         if ($version < 7) {

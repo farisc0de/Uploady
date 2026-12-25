@@ -3,6 +3,10 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^uploads/(?!settings/)[^/]+/[^/]+$ file.php [L]
+
+    # These files are only parts of other pages
+    RewriteRule ^(admin/([^/]+/)?|profile/)?(components|logic)/ - [F,L]
+    RewriteRule ^(src|modules|template|bin)/ - [F,L]
 </IfModule>
 
 # Uploaded files can contain scripts (for example SVG, XML or HTML with another

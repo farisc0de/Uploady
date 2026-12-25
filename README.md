@@ -74,9 +74,11 @@ uploady/
 
 ## Screenshots
 
-![](https://i.imgur.com/jALS2DN.png)
-
-![](https://i.imgur.com/fTe1FCZ.png)
+| Home page | Download page |
+| --- | --- |
+| ![Home page with the upload box](docs/screenshots/home.png) | ![Download page with a preview](docs/screenshots/download.png) |
+| **My Files** | **Admin panel** |
+| ![List of the files of a user](docs/screenshots/my-files.png) | ![Dashboard of the admin panel](docs/screenshots/admin.png) |
 
 ## Architecture Diagram
 
@@ -138,6 +140,11 @@ location ^~ /uploads/settings/ {
 # Uploady checks and sends the uploaded files
 location ^~ /uploads/ {
     rewrite ^ /file.php last;
+}
+
+# These files are only parts of other pages
+location ~ ^/((admin/([^/]+/)?|profile/)?(components|logic)|src|modules|template|bin)/ {
+    deny all;
 }
 
 # Logs can contain email addresses and server details
@@ -205,12 +212,14 @@ The size and storage limits of the roles are in the admin panel. All guests shar
 
 1. Read the [release notes](https://github.com/farisc0de/Uploady/releases) of all versions after yours
 2. **Back up your files and your database.** Uploady updates the database, and an older version may not work with it any more
-3. Replace the files, but **keep** these:
+3. **If you update from v3.1.9 or earlier**, copy your own code and the languages that you changed, because they moved:
+   - `assets/css/custom.css` and `assets/js/custom.js` to `uploads/settings/`
+   - The changed files of `languages/` to `uploads/settings/languages/`
+4. Delete the old files and upload the new ones, so no outdated files stay on the server. **Keep** these:
    - `config/config.php`, and `config/environment.php` if you changed it
    - `uploads/`. It also has your logo, your custom code and your changes to the translations, in `uploads/settings/`
-   - `assets/css/custom.css`, `assets/js/custom.js` and `languages/`, if you changed them with a version before v3.1.10
-4. If you changed the `.htaccess` file, add your changes to the new one
-5. Open the admin panel. This updates the database, which can take a few minutes on large websites
+5. If you changed the `.htaccess` file, add your changes to the new one
+6. Open the admin panel. This updates the database, which can take a few minutes on large websites
 
 If the database user is not allowed to change tables, the admin panel shows the missing permission and the SQL code that you can run yourself. Visitors can use the website in the meantime.
 
