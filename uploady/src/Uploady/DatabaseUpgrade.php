@@ -19,7 +19,22 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 11;
+    private const VERSION = 12;
+
+    /**
+     * The first version with all texts in UTF-8
+     */
+    public const UTF8_VERSION = 12;
+
+    /**
+     * Tables that the installer creates
+     */
+    private const FIRST_TABLES = ['users', 'files', 'settings', 'pages', 'languages', 'pages_translation', 'roles'];
+
+    /**
+     * JSON data that has no special characters
+     */
+    private const ASCII_COLUMNS = ['file_data', 'file_settings', 'user_data'];
 
     /**
      * Seconds until visitors cause another attempt after a failed one
@@ -129,8 +144,15 @@ class DatabaseUpgrade
             return false;
         }
 
+        // The upgrade needs UTF-8. If it fails, the texts are still in the old encoding
+        $is_utf8 = ($settings['db_version'] ?? 0) >= self::UTF8_VERSION;
+        $old_charset = $this->value('SELECT @@character_set_client');
+        $is_utf8 || $this->db->connect(true);
+
         // Only one request does the upgrade
         if ($this->value("SELECT GET_LOCK('uploady_upgrade', " . ($is_admin ? 30 : 0) . ")") != 1) {
+            $is_utf8 || $this->db->connect(false);
+
             return false;
         }
 
@@ -147,13 +169,20 @@ class DatabaseUpgrade
 
                 array_map([$this->db, 'exec'], $this->getTableChanges());
                 $this->addIndexes();
-                $this->updateRows($version);
+
+                // Other visitors must not see texts in both encodings
+                $this->db->exec('START TRANSACTION');
+                $this->updateRows($version, $old_charset);
                 $this->saveSetting('db_version', self::VERSION);
                 $this->db->exec("DELETE FROM settings WHERE setting_key = 'db_upgrade_failed'");
+                $this->db->exec('COMMIT');
             }
+
+            $is_utf8 = true;
 
             return true;
         } catch (\PDOException $e) {
+            $this->db->exec('ROLLBACK');
             $this->error = $e->getMessage();
             error_log("Uploady could not upgrade the database: {$this->error}");
             $this->saveSetting('db_upgrade_failed', time());
@@ -161,6 +190,7 @@ class DatabaseUpgrade
             return false;
         } finally {
             $this->value("SELECT RELEASE_LOCK('uploady_upgrade')");
+            $is_utf8 || $this->db->connect(false);
         }
     }
 
@@ -214,6 +244,33 @@ class DatabaseUpgrade
             }
         }
 
+        return [...$queries, ...$this->getCharsetChanges()];
+    }
+
+    /**
+     * Get the queries for tables that can't store every character
+     *
+     * They exist if the database was created with an old default of the server. All of
+     * them are changed together, because MySQL can't compare different collations.
+     *
+     * @return array
+     */
+    private function getCharsetChanges(): array
+    {
+        $tables = "'" . implode("', '", self::FIRST_TABLES) . "'";
+        $is_old = $this->exists('columns', "table_name IN ({$tables}) AND character_set_name <> 'utf8mb4' AND column_name <> 'short_code'");
+
+        $queries = $is_old
+            ? array_map(fn($table) => "ALTER TABLE {$table} CONVERT TO CHARACTER SET utf8mb4", self::FIRST_TABLES)
+            : [];
+
+        // The first queries also change these columns, but capital letters matter in them
+        foreach (['short_code' => 'ascii_bin', 'tags' => 'utf8mb4_bin'] as $column => $collation) {
+            if ($is_old || $this->exists('columns', "table_name = 'files' AND column_name = '{$column}' AND collation_name <> '{$collation}'")) {
+                $queries[] = "ALTER TABLE files MODIFY {$column} " . str_replace(' UNIQUE', '', self::COLUMNS['files'][$column]);
+            }
+        }
+
         return $queries;
     }
 
@@ -259,10 +316,16 @@ class DatabaseUpgrade
      *
      * @param int $version
      *  The version of the database before the upgrade
+     * @param string $old_charset
+     *  The encoding that older versions used for the connection
      * @return void
      */
-    private function updateRows($version): void
+    private function updateRows($version, $old_charset): void
     {
+        if ($version < self::UTF8_VERSION && !str_starts_with($old_charset, 'utf8')) {
+            $this->convertTexts($old_charset);
+        }
+
         if ($version < 3) {
             // Terms, privacy and about were always in the footer
             $this->db->exec("UPDATE pages SET in_menu = 1 WHERE deletable = 0");
@@ -299,6 +362,105 @@ class DatabaseUpgrade
             $this->db->exec("UPDATE files SET size = ROUND(CAST(SUBSTRING_INDEX({$size}, ' ', 1) AS DECIMAL(20, 4)) * CASE SUBSTRING_INDEX({$size}, ' ', -1)
                 WHEN 'KB' THEN 1024 WHEN 'MB' THEN 1048576 WHEN 'GB' THEN 1073741824 WHEN 'TB' THEN 1099511627776 ELSE 1 END)
                 WHERE size = 0 AND {$size} REGEXP '^[0-9]+([.][0-9]+)? [KMGT]?B$'");
+        }
+    }
+
+    /**
+     * Repair texts that were stored with the wrong encoding
+     *
+     * Uploady sent UTF-8, but the database expected the encoding of the server. So every
+     * byte was stored as its own character. The installer always used UTF-8, so there can
+     * also be correct texts. They are not valid UTF-8 in the old encoding, or they can't be
+     * written in it.
+     *
+     * @param string $charset
+     *  The name of the encoding
+     * @return void
+     */
+    private function convertTexts($charset): void
+    {
+        $charset = preg_replace('/\W/', '', $charset);
+
+        foreach ([...self::FIRST_TABLES, ...array_keys(self::TABLES)] as $table) {
+            $this->db->query(
+                "SELECT column_name AS name FROM information_schema.columns WHERE table_schema = DATABASE()
+                 AND table_name = '{$table}' AND character_set_name = 'utf8mb4'"
+            );
+
+            foreach (array_diff(array_column($this->db->resultset(), 'name'), self::ASCII_COLUMNS) as $column) {
+                $this->convertColumn($table, $column, $charset);
+            }
+        }
+    }
+
+    /**
+     * Repair the texts of a column
+     *
+     * @param string $table
+     *  The name of the table
+     * @param string $column
+     *  The name of the column
+     * @param string $charset
+     *  The name of the encoding
+     * @return void
+     */
+    private function convertColumn($table, $column, $charset): void
+    {
+        $this->db->query(
+            "SELECT CAST(`{$column}` AS BINARY) AS old_text, CAST(CONVERT(`{$column}` USING {$charset}) AS BINARY) AS new_text
+             FROM {$table} WHERE LENGTH(`{$column}`) <> CHAR_LENGTH(`{$column}`)
+             AND CAST(CONVERT(CONVERT(`{$column}` USING {$charset}) USING utf8mb4) AS BINARY) = CAST(`{$column}` AS BINARY)"
+        );
+
+        foreach (array_column($this->db->resultset(), 'new_text', 'old_text') as $stored => $original) {
+            if (!mb_check_encoding($original, 'UTF-8')) {
+                continue;
+            }
+
+            $name = $original;
+
+            // The users "müller" and "muller" can't have the same name any more, so the
+            // second one gets a number
+            for ($number = 2; !$this->replaceText($table, $column, $stored, $original); $number++) {
+                if ($table !== 'users' || $column !== 'username') {
+                    error_log("Uploady could not convert a value of {$table}.{$column}, because a similar one exists");
+                    break;
+                }
+
+                $original = mb_substr($name, 0, 20) . $number;
+                error_log("Uploady renamed a user to {$original}, because a similar name exists");
+            }
+        }
+    }
+
+    /**
+     * Replace a text
+     *
+     * @param string $table
+     *  The name of the table
+     * @param string $column
+     *  The name of the column
+     * @param string $old
+     *  The text in the database
+     * @param string $new
+     *  The new text
+     * @return bool
+     *  Return false if the text has to be unique and exists already
+     */
+    private function replaceText($table, $column, $old, $new): bool
+    {
+        try {
+            $this->db->prepare("UPDATE {$table} SET `{$column}` = :new WHERE CAST(`{$column}` AS BINARY) = CAST(:old AS BINARY)");
+            $this->db->bind(":new", $new, \PDO::PARAM_STR);
+            $this->db->bind(":old", $old, \PDO::PARAM_STR);
+
+            return $this->db->execute();
+        } catch (\PDOException $e) {
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+
+            return false;
         }
     }
 
