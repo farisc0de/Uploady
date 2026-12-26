@@ -258,7 +258,10 @@
     "comment_limit": "You wrote too many comments. Try again in a few minutes.",
     "delete_comment_question": "Delete this comment?",
     "newer_comments": "Newer comments",
-    "older_comments": "Older comments"
+    "older_comments": "Older comments",
+    "replace_api_key": "Replace the key",
+    "replace_api_key_question": "Create a new key? The old one stops working at once, also in your programs.",
+    "api_key_replaced": "You have a new API key. The old one no longer works."
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -607,6 +610,7 @@
     "sharing_status_help": "Let people share the link of a file with other apps and websites",
     "log_comment_deleted": "Comment deleted",
     "comments_status": "Comments",
-    "comments_status_help": "Users can comment on files. Owners can turn this off for their files"
+    "comments_status_help": "Users can comment on files. Owners can turn this off for their files",
+    "log_account_api_key_replaced": "Replaced their API key"
   }
 }
