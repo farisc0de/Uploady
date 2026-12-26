@@ -218,8 +218,16 @@ class UploadHandler
 
         $this->db->bind(":id", $file_id, \PDO::PARAM_STR);
         $this->db->bind(":uid", $user_id, \PDO::PARAM_STR);
+        $this->db->execute();
 
-        return $this->db->execute();
+        // The file can belong to someone else
+        if ($this->db->rowCount() === 0) {
+            return false;
+        }
+
+        (new \Uploady\Comments($this->db))->deleteByFile($file_id);
+
+        return true;
     }
 
     /**
@@ -232,6 +240,8 @@ class UploadHandler
      */
     public function deleteFileAsAdmin($file_id)
     {
+        (new \Uploady\Comments($this->db))->deleteByFile($file_id);
+
         $this->db->prepare("DELETE FROM files WHERE file_id = :id");
 
         $this->db->bind(":id", $file_id, \PDO::PARAM_STR);
@@ -711,6 +721,11 @@ class UploadHandler
             $conditions[] = 'files.is_banned = 1';
         } elseif (($filters['status'] ?? '') === 'protected') {
             $conditions[] = "files.file_settings LIKE '%\"password\":%'";
+        }
+
+        if (($filters['tag'] ?? '') !== '') {
+            $conditions[] = 'files.tags LIKE :tag';
+            $values[':tag'] = \Uploady\Tags::pattern($filters['tag']);
         }
 
         if ($filters['user_id'] !== '') {

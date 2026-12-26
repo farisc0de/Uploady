@@ -27,11 +27,16 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
         exit;
     }
 
-    if (in_array($_GET['action'] ?? '', ['delete_settings', 'password'], true)) {
+    if (in_array($_GET['action'] ?? '', ['delete_settings', 'password', 'tags', 'comments'], true)) {
         $file = is_string($_POST['file_id'] ?? null) ? $handler->getFile($_POST['file_id']) : null;
 
         if (!$file || $file->user_id !== $_SESSION['user_id']) {
             $utils->redirect($utils->siteUrl('/index.php'));
+        }
+
+        if ($_GET['action'] === 'tags') {
+            $isSaved = (new Uploady\Tags($db))->set($file, Uploady\Tags::parse($_POST['tags'] ?? ''));
+            $utils->redirect($utils->siteUrl('/edit.php?file_id=' . urlencode($file->file_id) . '&msg=' . ($isSaved ? 'tags_saved' : 'tags_limit')));
         }
 
         $settings = json_decode($file->file_settings, true) ?: [];
@@ -45,6 +50,12 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
                 "days" => max(0, (int) $_POST['days']),
                 "downloads" => max(0, (int) $_POST['downloads']),
             ];
+        } elseif ($_GET['action'] === 'comments') {
+            unset($settings['comments_off']);
+
+            if (empty($_POST['comments'])) {
+                $settings['comments_off'] = true;
+            }
         } elseif (isset($_POST['remove'])) {
             unset($settings['password']);
             $msg = 'password_removed';

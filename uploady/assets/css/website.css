@@ -1291,3 +1291,71 @@
     margin: 0 !important;
   }
 }
+
+/* ---- Comments ---- */
+
+.comments {
+  width: 100%;
+  max-width: 62rem;
+  margin: 2rem auto 0;
+}
+
+.download-wide + .comments {
+  max-width: 76rem;
+}
+
+.comments h2 {
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+}
+
+.comment-form {
+  padding: 1rem;
+}
+
+.comment-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.comment-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment-list li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.comment-list li:not(:last-child) {
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.comment-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.comment-text p {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.comment-pages {
+  display: flex;
+  margin-top: 1rem;
+}

@@ -8,12 +8,19 @@ $band = [
         . $lang['general']['upload_form_card_title'] . '</a>',
 ];
 
+$selection_buttons = '<button class="btn btn-default" type="button" data-bs-toggle="modal" data-bs-target="#tag-dialog">'
+    . '<i class="bi bi-tag me-2" aria-hidden="true"></i>' . $lang['general']['tags'] . '</button>';
+
 include_once APP_PATH . 'components/header.php';
 include_once APP_PATH . 'components/table-tools.php';
 ?>
 
 <?php if (($_GET['msg'] ?? '') === 'file_deleted') : ?>
     <?= $utils->alert($lang['general']['delete_files_success'], 'success', 'check-circle') ?>
+<?php elseif (($_GET['msg'] ?? '') === 'tags_saved') : ?>
+    <?= $utils->alert($lang['general']['tags_saved'], 'success', 'check-circle') ?>
+<?php elseif (($_GET['msg'] ?? '') === 'tags_limit') : ?>
+    <?= $utils->alert($lang['general']['tags_limit'], 'danger', 'x-circle') ?>
 <?php elseif (($_GET['msg'] ?? '') === 'csrf') : ?>
     <?= $utils->alert($lang['general']['csrf_error'], 'danger', 'x-circle') ?>
 <?php endif; ?>
@@ -44,6 +51,19 @@ include_once APP_PATH . 'components/table-tools.php';
                 </select>
             </div>
 
+            <?php if ($all_tags) : ?>
+                <div>
+                    <label class="visually-hidden" for="tag"><?= $lang['general']['tags'] ?></label>
+                    <select class="form-select" id="tag" name="tag" data-auto-submit>
+                        <option value=""><?= $lang['general']['all_tags'] ?></option>
+                        <?php foreach ($all_tags as $tag) : ?>
+                            <?php $tag_html = htmlspecialchars($tag, ENT_QUOTES, 'UTF-8'); ?>
+                            <option value="<?= $tag_html ?>" <?= $filters['tag'] === $tag ? 'selected' : '' ?>><?= $tag_html ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            <?php endif; ?>
+
             <?php if ($has_filters) : ?>
                 <a class="btn btn-default" href="my_files.php"><?= $lang['admin']['clear_filters'] ?></a>
             <?php endif; ?>
@@ -58,6 +78,27 @@ include_once APP_PATH . 'components/table-tools.php';
         <form method="post" action="<?= $utils->siteUrl('/profile/actions/delete.php') ?>">
             <?= $utils->input('csrf', $_SESSION['csrf']); ?>
             <?= $selection_bar ?>
+
+            <?php // This dialog is before the one that deletes, because Enter uses the first button of a form ?>
+            <div class="modal fade" id="tag-dialog" tabindex="-1" aria-labelledby="tag-dialog-title" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-body p-4">
+                            <h2 class="h5" id="tag-dialog-title"><?= $lang['general']['tag_selected'] ?></h2>
+                            <label class="form-label" for="dialog-tags"><?= $lang['general']['tags'] ?></label>
+                            <input class="form-control" type="text" id="dialog-tags" name="tags" maxlength="400" autocomplete="off" dir="auto" aria-describedby="dialog-tags-help">
+                            <div class="form-text" id="dialog-tags-help"><?= $lang['general']['tags_help'] ?></div>
+                            <?php $tag_field = 'dialog-tags'; ?>
+                            <?php include_once APP_PATH . 'components/tag-suggestions.php'; ?>
+                        </div>
+                        <div class="modal-footer">
+                            <?php $tag_url = $utils->siteUrl('/profile/actions/tag.php'); ?>
+                            <button class="btn btn-primary order-last" type="submit" formaction="<?= $tag_url ?>"><?= $lang['general']['add_tags'] ?></button>
+                            <button class="btn btn-default" type="submit" name="remove" value="1" formaction="<?= $tag_url ?>"><?= $lang['general']['remove_tags'] ?></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <table class="table table-hover data-table">
                 <thead>
@@ -90,7 +131,10 @@ include_once APP_PATH . 'components/table-tools.php';
                                     <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $upload->getIcon($file_name) ?>"></i></span>
                                     <div class="text-break">
                                         <a class="cell-title" href="<?= $file_page ?>"><?= $utils->html($file_name) ?></a><?= $file_tags($file) ?>
-                                        <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?></div>
+                                        <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?><?= $comment_link($file, $file_page) ?></div>
+                                        <?php if (Uploady\Tags::get($file)) : ?>
+                                            <div class="tag-list"><?= $tag_links($file) ?></div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </td>

@@ -87,6 +87,7 @@ include_once '../components/layout-header.php';
                     <div class="alert alert-danger" role="alert"><?= $text['notice_scanner'] ?></div>
                 <?php endif; ?>
                 <?= Form::switch('maintenance_mode', $text['maintenance_mode'], $st['maintenance_mode'] ?? 0, $text['maintenance_mode_help']) ?>
+                <?= Form::switch('comments_status', $text['comments_status'], $st['comments_status'] ?? 1, $text['comments_status_help']) ?>
                 <?= Form::switch('sharing_status', $text['sharing_status'], $st['sharing_status'] ?? 1, $text['sharing_status_help']) ?>
                 <?= Form::select('log_days', $text['log_days'], array_combine(Uploady\ActivityLog::DAYS, array_map(
                     fn($days) => $days ? str_replace('{days}', $days, $text['days']) : $text['forever'],

@@ -116,6 +116,11 @@ include_once 'components/header.php';
         </div>
     </article>
 
+    <?php if (Uploady\Comments::isEnabled($file, $st)) : ?>
+        <?php $comments = new Uploady\Comments($db); ?>
+        <?php include_once 'components/comments.php'; ?>
+    <?php endif; ?>
+
     <?php if (!$is_logged_in) : ?>
         <p class="after-panel"><?= $lang['general']['share_own_file'] ?> <a href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang['general']['upload_form_card_title'] ?></a></p>
     <?php endif; ?>

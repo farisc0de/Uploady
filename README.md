@@ -39,6 +39,8 @@ Free and open source under the MIT license.
 - **Activity Log** - See who logged in, changed settings, or blocked and deleted files, and from which IP address
 - **Maintenance Mode** - Close the site for visitors while you work on it
 - **Sharing** - Share a file with the menu of your device, WhatsApp, Telegram, social media or by email, without scripts from other websites
+- **Tags** - Organize your files with private tags, also several files at once
+- **Comments** - Users can comment on a file. The owner can delete comments or turn them off
 - **API Access** - RESTful API with API key authentication
 
 ## Project Structure
@@ -401,12 +403,12 @@ This does not need an API key. The response has the status `200` and the same fi
 - [x] Preview of PDF files on the download page
 - [x] Short URL generation
 - [x] Share files by email, with messengers and on social media
+- [x] File tagging system
+- [x] File comments
 
 ### Later versions
 
 - [ ] S3 Bucket integration
-- [ ] File tagging system
-- [ ] File comments/notes
 
 ## Tests
 

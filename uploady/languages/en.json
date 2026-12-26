@@ -234,7 +234,31 @@
     "open_in_browser": "Open in the browser",
     "share": "Share",
     "share_default_text": "A file for you",
-    "email_short": "Email"
+    "email_short": "Email",
+    "tags": "Tags",
+    "tags_text": "Tags help you find your files. Only you and administrators can see them.",
+    "tags_help": "Separate them with commas. A file can have up to 10 tags.",
+    "tags_saved": "The tags were saved.",
+    "tags_limit": "Not all tags could be saved. A file can have up to 10 tags.",
+    "all_tags": "All tags",
+    "tag_selected": "Tags of the selected files",
+    "add_tags": "Add",
+    "remove_tags": "Remove",
+    "comments": "Comments",
+    "comments_text": "Everyone who can open the file can read the comments. Only logged-in users can write them.",
+    "allow_comments": "Allow comments",
+    "allow_comments_help": "If you turn this off, existing comments are hidden but not deleted.",
+    "write_comment": "Write a comment",
+    "comment_help": "Everyone who can open this file sees your comment and your username.",
+    "send_comment": "Comment",
+    "login_to_comment": "Log in to write a comment",
+    "comment_added": "Your comment was added.",
+    "comment_deleted": "The comment was deleted.",
+    "comment_length": "A comment needs 1 to 1000 characters.",
+    "comment_limit": "You wrote too many comments. Try again in a few minutes.",
+    "delete_comment_question": "Delete this comment?",
+    "newer_comments": "Newer comments",
+    "older_comments": "Older comments"
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -580,6 +604,9 @@
     "brand_color_help": "For buttons, links and dark areas. If text would be hard to read, a darker or lighter shade is used.",
     "default_color": "Use the default color",
     "sharing_status": "Share buttons",
-    "sharing_status_help": "Let people share the link of a file with other apps and websites"
+    "sharing_status_help": "Let people share the link of a file with other apps and websites",
+    "log_comment_deleted": "Comment deleted",
+    "comments_status": "Comments",
+    "comments_status_help": "Users can comment on files. Owners can turn this off for their files"
   }
 }

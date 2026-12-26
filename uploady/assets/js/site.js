@@ -30,6 +30,16 @@ document.querySelectorAll("[data-table]").forEach((table) => {
   });
   rows.forEach((row) => row.addEventListener("change", update));
 
+  // Enter would press the first button of the form, which can delete the rows without a
+  // question
+  [all, ...rows].forEach((box) =>
+    box.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+      }
+    })
+  );
+
   // The browser can restore the selection after going back
   window.addEventListener("pageshow", update);
 
@@ -171,6 +181,45 @@ document.querySelectorAll("[data-same-as]").forEach((field) => {
 
   field.addEventListener("input", check);
   other.addEventListener("input", check);
+});
+
+// Ask before the form is sent
+document.querySelectorAll("form[data-confirm]").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (!window.confirm(form.dataset.confirm)) {
+      event.preventDefault();
+    }
+  });
+});
+
+// Tags that were used before can be added and removed with one click
+document.querySelectorAll("[data-tag-suggestions]").forEach((list) => {
+  const field = document.getElementById(list.dataset.tagSuggestions);
+  const buttons = [...list.querySelectorAll("button")];
+  const read = () => field.value.split(/[,،]/).map((tag) => tag.trim()).filter(Boolean);
+  const isSame = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+  const update = () => {
+    const tags = read();
+
+    buttons.forEach((button) =>
+      button.setAttribute("aria-pressed", tags.some((tag) => isSame(tag, button.textContent)))
+    );
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const tags = read();
+      const others = tags.filter((tag) => !isSame(tag, button.textContent));
+
+      field.value = (others.length < tags.length ? others : [...tags, button.textContent]).join(", ");
+      update();
+    });
+  });
+
+  field.addEventListener("input", update);
+  list.hidden = false;
+  update();
 });
 
 // Hide items that do not contain the text

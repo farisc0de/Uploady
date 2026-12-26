@@ -14,6 +14,7 @@ $per_page = 25;
 $filters = [
     'search' => $text('search'),
     'type' => $text('type'),
+    'tag' => \Uploady\Tags::parse($text('tag'))[0] ?? '',
     'user_id' => $_SESSION['user_id'],
     'sort' => $text('sort') ?: 'uploaded',
     // The latest files are first if nothing is selected
@@ -23,7 +24,9 @@ $filters = [
 $total = $upload->countFiltered($filters);
 $page_number = min(max(1, (int) $text('page')), max(1, (int) ceil($total / $per_page)));
 $files = $upload->getFiltered($filters, $per_page, ($page_number - 1) * $per_page);
-$has_filters = $filters['search'] !== '' || $filters['type'] !== '';
+$comment_counts = (new \Uploady\Comments($db))->count($files);
+$all_tags = (new \Uploady\Tags($db))->getAll($_SESSION['user_id']);
+$has_filters = $filters['search'] !== '' || $filters['type'] !== '' || $filters['tag'] !== '';
 
 $page = 'myFiles';
 $title = $lang["general"]['my_files_title'];

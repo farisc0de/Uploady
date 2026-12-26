@@ -52,6 +52,11 @@ include_once APP_PATH . 'components/table-tools.php';
             <span class="tag tag-brand"><i class="bi bi-person" aria-hidden="true"></i><?= $utils->html($owner->username) ?></span>
         <?php endif; ?>
 
+        <?php if ($filters['tag'] !== '') : ?>
+            <input type="hidden" name="tag" value="<?= htmlspecialchars($filters['tag'], ENT_QUOTES, 'UTF-8') ?>">
+            <span class="tag tag-brand"><i class="bi bi-tag" aria-hidden="true"></i><bdi><?= htmlspecialchars($filters['tag'], ENT_QUOTES, 'UTF-8') ?></bdi></span>
+        <?php endif; ?>
+
         <?php if ($has_filters) : ?>
             <a class="btn btn-default" href="view.php"><?= $lang['admin']['clear_filters'] ?></a>
         <?php endif; ?>
@@ -89,7 +94,10 @@ include_once APP_PATH . 'components/table-tools.php';
                                     <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $upload->getIcon($file_name) ?>"></i></span>
                                     <div class="text-break">
                                         <a class="cell-title" href="<?= $file_page ?>" target="_blank"><?= $utils->html($file_name) ?></a><?= $file_tags($file) ?>
-                                        <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?></div>
+                                        <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?><?= $comment_link($file, $file_page) ?></div>
+                                        <?php if (Uploady\Tags::get($file)) : ?>
+                                            <div class="tag-list"><?= $tag_links($file) ?></div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </td>

@@ -113,4 +113,20 @@ $file_tags = fn($file) => ($file->is_banned ? '<span class="tag tag-danger ms-1"
         ? '<i class="bi bi-lock ms-2 text-secondary" title="' . $lang['general']['has_password'] . '" aria-hidden="true"></i><span class="visually-hidden">' . $lang['general']['has_password'] . '</span>'
         : '');
 
+// The tags of a file. They are links that filter the table
+$tag_links = fn($file) => implode('', array_map(
+    fn($tag) => '<a class="tag" href="' . $page_url(['tag' => $tag, 'page' => 1, 'msg' => '']) . '"><bdi>' . htmlspecialchars($tag, ENT_QUOTES, 'UTF-8') . '</bdi></a>',
+    Uploady\Tags::get($file)
+));
+
+// The number of comments with a link to them. $comment_counts: result of Comments::count
+$comment_link = fn($file, $file_page) => isset($comment_counts[$file->file_id]) && Uploady\Comments::isEnabled($file, $st)
+    ? sprintf(
+        '<a class="comment-count number" href="%1$s#comments" title="%2$s"><i class="bi bi-chat-left-text" aria-hidden="true"></i>%3$d<span class="visually-hidden"> %2$s</span></a>',
+        $file_page,
+        $lang['general']['comments'],
+        $comment_counts[$file->file_id]
+    )
+    : '';
+
 $date = fn($value) => $value ? $ltr(date('Y-m-d H:i', strtotime($value))) : '';

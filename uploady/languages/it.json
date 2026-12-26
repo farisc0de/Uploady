@@ -234,7 +234,31 @@
     "open_in_browser": "Apri nel browser",
     "share": "Condividi",
     "share_default_text": "Un file per lei",
-    "email_short": "Email"
+    "email_short": "Email",
+    "tags": "Etichette",
+    "tags_text": "Le etichette aiutano a trovare i file. Solo lei e gli amministratori possono vederle.",
+    "tags_help": "Le separi con virgole. Un file può avere fino a 10 etichette.",
+    "tags_saved": "Le etichette sono state salvate.",
+    "tags_limit": "Non è stato possibile salvare tutte le etichette. Un file può averne fino a 10.",
+    "all_tags": "Tutte le etichette",
+    "tag_selected": "Etichette dei file selezionati",
+    "add_tags": "Aggiungi",
+    "remove_tags": "Rimuovi",
+    "comments": "Commenti",
+    "comments_text": "Chiunque possa aprire il file può leggere i commenti. Solo gli utenti connessi possono scriverli.",
+    "allow_comments": "Consenti commenti",
+    "allow_comments_help": "Se lo disattiva, i commenti esistenti vengono nascosti ma non eliminati.",
+    "write_comment": "Scriva un commento",
+    "comment_help": "Chiunque possa aprire questo file vede il suo commento e il suo nome utente.",
+    "send_comment": "Commenta",
+    "login_to_comment": "Acceda per scrivere un commento",
+    "comment_added": "Il suo commento è stato aggiunto.",
+    "comment_deleted": "Il commento è stato eliminato.",
+    "comment_length": "Un commento deve avere da 1 a 1000 caratteri.",
+    "comment_limit": "Ha scritto troppi commenti. Riprovi tra qualche minuto.",
+    "delete_comment_question": "Eliminare questo commento?",
+    "newer_comments": "Commenti più recenti",
+    "older_comments": "Commenti precedenti"
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -580,6 +604,9 @@
     "brand_color_help": "Per pulsanti, link e aree scure. Se il testo fosse difficile da leggere, viene usata una tonalità più scura o più chiara.",
     "default_color": "Usa il colore predefinito",
     "sharing_status": "Pulsanti di condivisione",
-    "sharing_status_help": "Permette di condividere il link di un file con altre app e siti web"
+    "sharing_status_help": "Permette di condividere il link di un file con altre app e siti web",
+    "log_comment_deleted": "Commento eliminato",
+    "comments_status": "Commenti",
+    "comments_status_help": "Gli utenti possono commentare i file. I proprietari possono disattivarlo per i propri file"
   }
 }
