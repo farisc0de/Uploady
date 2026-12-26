@@ -70,20 +70,59 @@ class Database
      */
     public function __construct()
     {
-
-        // Set PDO Connection
-        $dsn = 'mysql:host=' . $this->host . ';dbname=' . $this->dbname;
-        $options = array(
-            \PDO::ATTR_PERSISTENT => true,
-            \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
-        );
-
-        // Create a new PDO instanace
         try {
-            $this->connection = new \PDO($dsn, $this->user, $this->pass, $options);
+            $this->connect(true);
+
+            if ($this->hasOldEncoding()) {
+                $this->connect(false);
+            }
+
             $this->dbconnected = true;
         } catch (\PDOException $e) {
             $this->error = $e->errorInfo[1];
+        }
+    }
+
+    /**
+     * Connect to the database
+     *
+     * @param bool $is_utf8
+     *  False for a database that is not converted yet. Older versions of Uploady used the
+     *  encoding of the server, and the texts are only readable in the same way
+     * @return void
+     */
+    public function connect(bool $is_utf8): void
+    {
+        $this->connection = new \PDO(
+            "mysql:host={$this->host};dbname={$this->dbname}" . ($is_utf8 ? ';charset=utf8mb4' : ''),
+            $this->user,
+            $this->pass,
+            [
+                \PDO::ATTR_PERSISTENT => true,
+                \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+            ]
+        );
+
+        if ($is_utf8) {
+            // Some servers ignore the encoding of the connection
+            $this->connection->exec('SET NAMES utf8mb4');
+        }
+    }
+
+    /**
+     * Check if the texts still have the encoding of the server
+     *
+     * @return bool
+     */
+    private function hasOldEncoding(): bool
+    {
+        try {
+            $version = $this->connection->query("SELECT setting_value FROM settings WHERE setting_key = 'db_version'")->fetchColumn();
+
+            return (int) $version < DatabaseUpgrade::UTF8_VERSION;
+        } catch (\PDOException) {
+            // Uploady is not installed yet
+            return false;
         }
     }
 

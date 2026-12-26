@@ -94,4 +94,31 @@ final class ApiTest extends TestCase
 
         self::assertSame([], $this->filesOnDisk('bob'));
     }
+
+    public function testKeyCanBeReplaced(): void
+    {
+        $bob = $this->loggedInUser('bob');
+        $this->createUser('eve');
+        $old = $this->user('bob', 'api_key');
+
+        self::assertStringContainsString('msg=csrf', $bob->post('profile/actions/api_key.php', ['csrf' => 'x'])->location);
+        $bob->get('profile/actions/api_key.php');
+        self::assertSame($old, $this->user('bob', 'api_key'));
+
+        self::assertStringContainsString('msg=api_key_replaced', $bob->submit('profile/actions/api_key.php', [], 'profile/account.php')->location);
+        $new = $this->user('bob', 'api_key');
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $new);
+        self::assertStringContainsString($new, $bob->get('profile/account.php?msg=api_key_replaced')->body);
+        self::assertSame(401, $this->upload($old)->status);
+        self::assertSame(201, $this->upload($new)->status);
+        self::assertSame('key-eve', $this->user('eve', 'api_key'), 'Other users keep their key');
+        self::assertSame('login.php', $this->guest()->submit('profile/actions/api_key.php')->location);
+
+        // The keys themselves are not recorded
+        $entries = $this->app->query("SELECT * FROM activity_log WHERE action = 'account_api_key_replaced'");
+        self::assertCount(1, $entries);
+        self::assertStringNotContainsString($new, json_encode($entries));
+        self::assertStringNotContainsString($old, json_encode($entries));
+        $this->app->query("DELETE FROM activity_log WHERE action = 'account_api_key_replaced'");
+    }
 }

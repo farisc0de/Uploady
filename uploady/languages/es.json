@@ -258,7 +258,12 @@
     "comment_limit": "Has escrito demasiados comentarios. Inténtalo de nuevo en unos minutos.",
     "delete_comment_question": "¿Eliminar este comentario?",
     "newer_comments": "Comentarios más recientes",
-    "older_comments": "Comentarios anteriores"
+    "older_comments": "Comentarios anteriores",
+    "replace_api_key": "Reemplazar la clave",
+    "replace_api_key_question": "¿Crear una clave nueva? La anterior dejará de funcionar de inmediato, también en tus programas.",
+    "api_key_replaced": "Tienes una nueva clave de API. La anterior ya no funciona.",
+    "safe_mode": "Modo seguro: el código propio está desactivado para ti.",
+    "safe_mode_end": "Volver a activarlo"
   },
   "features": {
     "expiry": "Archivos que se eliminan solos",
@@ -607,6 +612,9 @@
     "sharing_status_help": "Permite compartir el enlace de un archivo con otras aplicaciones y sitios web",
     "log_comment_deleted": "Comentario eliminado",
     "comments_status": "Comentarios",
-    "comments_status_help": "Los usuarios pueden comentar archivos. Los propietarios pueden desactivarlo en sus archivos"
+    "comments_status_help": "Los usuarios pueden comentar archivos. Los propietarios pueden desactivarlo en sus archivos",
+    "log_account_api_key_replaced": "Reemplazó su clave de API",
+    "custom_code_private": "JavaScript no se ejecuta en páginas donde se introduce una contraseña o un código de seguridad. El panel de administración nunca usa tu código.",
+    "custom_code_safe": "Si tu código rompe el sitio, esta dirección lo desactiva para ti:"
   }
 }

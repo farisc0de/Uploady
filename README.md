@@ -212,6 +212,15 @@ Uploady reads these environment variables. If you don't use them, change the val
 
 The size and storage limits of the roles are in the admin panel. All guests share the storage limit of their role. PHP must allow them too, so check `upload_max_filesize` and `post_max_size` in your `php.ini`.
 
+## Custom CSS and JavaScript
+
+Add your own code in the admin panel under **Custom code**. It is saved in `uploads/settings/`, so updates keep it. Do not change the files in `assets/`, because an update replaces them.
+
+- For the main color, use the brand color in the settings. For other changes of the design, use the variables in `assets/css/app.css`. They are less likely to change in an update than the structure of a page
+- JavaScript does not run on pages where people enter a password or a security code, for example the login and the account page. CSS is used on every public page
+- The admin panel never uses your code
+- If your code breaks the website, open `/login.php?safe=1`. It turns your code off, but only for you
+
 ## Updating
 
 1. Read the [release notes](https://github.com/farisc0de/Uploady/releases) of all versions after yours
@@ -325,7 +334,7 @@ The script only lists files. Review the list and make a backup before you delete
 
 ## API Usage
 
-Your API key is on your account page. The API is at the root of the domain, for example `https://yourdomain.com/api/`.
+Your API key is on your account page. If somebody else learns it, replace it there. The API is at the root of the domain, for example `https://yourdomain.com/api/`.
 
 ### Upload a File
 

@@ -27,5 +27,12 @@ if ($theme == 'dark') {
     $theme = 'light';
 }
 
+// Shows the website without custom code, for example if a mistake in it hides the login form
+if (isset($_GET['safe'])) {
+    $_SESSION['safe_mode'] = $_GET['safe'] === '1';
+}
+
+$is_safe_mode = !empty($_SESSION['safe_mode']);
+
 $localization->setLanguage($language);
 $lang = $localization->loadLangauge($localization->getLanguage());

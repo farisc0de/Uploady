@@ -8,6 +8,7 @@ $title = $lang['general']['account_settings'];
 
 [$message, $color] = [
     'profile_updated' => [$lang['general']['edit_account_success'], 'success'],
+    'api_key_replaced' => [$lang['general']['api_key_replaced'], 'success'],
     'csrf' => [$lang['general']['csrf_error'], 'danger'],
     'error' => [$lang['general']['edit_account_error'], 'danger'],
     'already_exists' => [$lang['general']['user_already_exist'], 'danger'],
@@ -66,14 +67,19 @@ include_once APP_PATH . 'components/header.php';
             <h2><label for="api_key"><?= $lang['general']['api_key'] ?></label></h2>
             <p><?= $lang['general']['api_key_help'] ?></p>
         </div>
-        <div class="panel panel-body">
-            <div class="input-row">
+        <form class="panel" method="post" action="<?= $utils->siteUrl('/profile/actions/api_key.php') ?>" data-confirm="<?= $lang['general']['replace_api_key_question'] ?>">
+            <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+
+            <div class="panel-body input-row">
                 <input class="form-control" type="text" id="api_key" value="<?= $utils->html($data->api_key) ?>" readonly dir="ltr">
                 <button class="btn btn-default" type="button" data-copy-from="api_key" data-copied="<?= $lang['general']['copied'] ?>">
                     <i class="bi bi-copy me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy'] ?></span>
                 </button>
             </div>
-        </div>
+            <div class="panel-foot">
+                <button class="btn btn-default" type="submit"><?= $lang['general']['replace_api_key'] ?></button>
+            </div>
+        </form>
     </section>
 
     <?php if ($data->role != 3) : ?>

@@ -303,7 +303,7 @@ final class AdminTest extends TestCase
         self::assertSame('error', $save('php'));
         self::assertSame($before, file_get_contents($default), 'An update replaces this file');
 
-        preg_match("#{$this->app->url}/(uploads/settings/custom\.{$type}\?v=\d+)\"#", $this->guest()->get('login.php')->body, $link);
+        preg_match("#{$this->app->url}/(uploads/settings/custom\.{$type}\?v=\d+)\"#", $this->guest()->get('supported.php')->body, $link);
         self::assertSame($code, $this->guest()->get($link[1])->body);
         self::assertStringContainsString(htmlspecialchars($code, ENT_QUOTES), $admin->get('admin/custom/view.php')->body);
     }
@@ -311,6 +311,55 @@ final class AdminTest extends TestCase
     public static function customCode(): array
     {
         return [['js', 'if (1 < 2) { document.title += "</div><b>&amp;"; }'], ['css', 'body > p::before { content: "<"; }']];
+    }
+
+    /**
+     * Custom scripts could read passwords, or stop the admin from logging in
+     */
+    public function testCustomScriptsDoNotRunOnPagesWithPasswords(): void
+    {
+        $bob = $this->loggedInUser('bob');
+        $id = $bob->upload()->json('file_id');
+        $this->createUser('carl', ['otp_status' => 1, 'otp_secret' => 'JBSWY3DPEHPK3PXP']);
+        $carl = $this->guest();
+        $carl->login('carl');
+        $guest = $this->guest();
+        $private = [
+            [$guest, 'login.php'], [$guest, 'signup.php'], [$guest, 'forgot-password.php'], [$guest, 'resend-activation.php'],
+            [$carl, 'auth.php'], [$bob, 'profile/account.php'], [$bob, 'profile/auth.php'],
+        ];
+
+        foreach ($private as [$browser, $page]) {
+            $response = $browser->get($page);
+            self::assertSame(200, $response->status, $page);
+            self::assertStringNotContainsString('custom.js', $response->body, $page);
+            self::assertStringContainsString('custom.css', $response->body, $page);
+        }
+
+        foreach ([[$guest, 'supported.php'], [$guest, "download.php?file_id={$id}"], [$bob, 'index.php'], [$bob, 'profile/my_files.php']] as [$browser, $page]) {
+            self::assertStringContainsString('custom.js', $browser->get($page)->body, $page);
+        }
+
+        $bob->submit('actions/update_file.php?action=password', ['file_id' => $id, 'password' => 'secret123'], 'index.php');
+        self::assertStringNotContainsString('custom.js', $guest->get("download.php?file_id={$id}")->body, 'The password of a file');
+    }
+
+    public function testSafeModeTurnsCustomCodeOff(): void
+    {
+        $this->createUser('bob');
+        $browser = $this->guest();
+        $body = $browser->get('login.php?safe=1')->body;
+        self::assertStringNotContainsString('custom.css', $body);
+        self::assertStringContainsString('class="safe-mode"', $body);
+
+        // It stays on after the login, but only for this visitor
+        $browser->login('bob');
+        self::assertDoesNotMatchRegularExpression('/custom\.(css|js)/', $browser->get('index.php')->body);
+        self::assertStringContainsString('custom.css', $this->guest()->get('login.php')->body);
+
+        self::assertStringContainsString('custom.js', $browser->get('index.php?safe=0')->body);
+        self::assertStringContainsString('custom.css', $browser->get('index.php')->body);
+        self::assertStringContainsString('custom.css', $browser->get('index.php?safe[]=1')->body);
     }
 
     public function testCustomCodeOfOldVersionsIsStillUsed(): void

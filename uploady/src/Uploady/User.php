@@ -551,13 +551,25 @@ class User
         $this->db->execute();
 
         if ($this->db->single()) {
-            $this->db->prepare("UPDATE users SET api_key = :api_key WHERE id = :id");
-
-            $this->db->bind(":api_key", bin2hex(random_bytes(16)), \PDO::PARAM_STR);
-            $this->db->bind(":id", $account->id, \PDO::PARAM_INT);
-
-            $this->db->execute();
+            $this->replaceApiKey((int) $account->id);
         }
+    }
+
+    /**
+     * Give an account a new API key. The old one stops working at once
+     *
+     * @param int $id
+     *  The id of the account
+     * @return void
+     */
+    public function replaceApiKey(int $id): void
+    {
+        $this->db->prepare("UPDATE users SET api_key = :api_key WHERE id = :id");
+
+        $this->db->bind(":api_key", bin2hex(random_bytes(16)), \PDO::PARAM_STR);
+        $this->db->bind(":id", $id, \PDO::PARAM_INT);
+
+        $this->db->execute();
     }
 
     /**

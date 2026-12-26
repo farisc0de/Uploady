@@ -22,7 +22,7 @@ class ActivityLog
         'logins' => ['login_success', 'login_failed', 'login_code_failed', 'login_locked'],
         'accounts' => [
             'account_created', 'account_updated', 'account_deleted', 'account_password_reset',
-            'account_2fa_enabled', 'account_2fa_disabled',
+            'account_2fa_enabled', 'account_2fa_disabled', 'account_api_key_replaced',
         ],
         'users' => ['user_created', 'user_updated', 'user_deleted', 'role_created', 'role_updated', 'role_deleted'],
         'files' => ['file_deleted', 'file_blocked', 'file_unblocked', 'comment_deleted', 'report_dismissed', 'report_reopened', 'report_deleted'],

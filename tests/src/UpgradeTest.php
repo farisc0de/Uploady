@@ -37,7 +37,7 @@ final class UpgradeTest extends TestCase
     private function downgrade(): void
     {
         $this->app->query('DROP TABLE IF EXISTS blocked_files, reports, activity_log, comments');
-        $this->app->query('ALTER TABLE files DROP COLUMN size, DROP COLUMN short_code, DROP COLUMN tags');
+        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP COLUMN size, DROP COLUMN short_code, DROP COLUMN tags, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN country');
         $this->app->query('ALTER TABLE roles DROP COLUMN storage_limit');
         $this->app->query('ALTER TABLE pages DROP COLUMN in_menu');
         $this->app->query("DELETE FROM settings WHERE setting_key IN ('db_version', 'log_days', 'db_upgrade_failed')");
@@ -82,7 +82,7 @@ final class UpgradeTest extends TestCase
         $this->downgrade();
 
         self::assertSame(200, $this->guest()->get("download.php?file_id={$id}")->status);
-        self::assertSame('11', $this->version());
+        self::assertSame('13', $this->version());
         self::assertSame(3, (int) $this->app->value('SELECT size FROM files'));
         self::assertSame('365', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'log_days'"));
         self::assertSame(3, (int) $this->app->value('SELECT COUNT(*) FROM pages WHERE in_menu = 1'));
@@ -122,7 +122,7 @@ final class UpgradeTest extends TestCase
         array_map(fn($query) => $this->app->query(rtrim($query, ';')), $queries);
 
         self::assertSame(200, $admin->get('admin/users/view.php')->status, 'No permission is needed after that');
-        self::assertSame('11', $this->version());
+        self::assertSame('13', $this->version());
         self::assertSame(3, (int) $this->app->value('SELECT size FROM files'));
         self::assertSame(3, (int) $this->app->value('SELECT COUNT(*) FROM pages WHERE in_menu = 1'));
         self::assertNull($this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_upgrade_failed'") ?: null);
@@ -135,7 +135,7 @@ final class UpgradeTest extends TestCase
         $this->setDatabaseUser('SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX');
 
         self::assertSame(200, $this->admin()->get('admin/index.php')->status);
-        self::assertSame('11', $this->version());
+        self::assertSame('13', $this->version());
     }
 
     public function testNewPermissionsWorkAtOnce(): void
@@ -163,7 +163,7 @@ final class UpgradeTest extends TestCase
 
         $this->app->query("UPDATE settings SET setting_value = ? WHERE setting_key = 'db_upgrade_failed'", [time() - 400]);
         $this->guest()->get('login.php');
-        self::assertSame('11', $this->version());
+        self::assertSame('13', $this->version());
         $this->app->ignoreErrors();
     }
 }

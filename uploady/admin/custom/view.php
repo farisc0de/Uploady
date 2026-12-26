@@ -10,6 +10,12 @@ include_once '../components/layout-header.php';
 
 <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
+<div class="alert alert-info" role="note">
+    <p class="mb-1"><?= $lang['admin']['custom_code_private'] ?></p>
+    <?php $safe_url = $utils->siteUrl('/login.php?safe=1'); ?>
+    <?= $lang['admin']['custom_code_safe'] ?> <a class="alert-link text-break" href="<?= $safe_url ?>" target="_blank" dir="ltr"><?= $safe_url ?></a>
+</div>
+
 <?php foreach (['css' => 'CSS', 'js' => 'JavaScript'] as $type => $title) : ?>
     <section class="panel mb-4" data-code="<?= $type ?>" data-url="<?= $utils->siteUrl('/admin/custom/actions/save.php') ?>">
         <div class="panel-bar"><h2 class="h6 mb-0" id="title-<?= $type ?>"><?= $title ?></h2></div>

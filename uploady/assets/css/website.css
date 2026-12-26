@@ -1359,3 +1359,22 @@
   display: flex;
   margin-top: 1rem;
 }
+
+/* ---- Safe mode ---- */
+
+.safe-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  color: var(--app-warning);
+  background: var(--app-warning-soft);
+}
+
+.safe-mode a {
+  color: inherit;
+  font-weight: 550;
+}

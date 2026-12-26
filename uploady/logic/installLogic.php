@@ -79,6 +79,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             'charset' => 'utf8mb4',
         ]);
 
+        // Tables get the encoding of the database, which is latin1 on some servers
+        try {
+            $connection->exec('ALTER DATABASE `' . str_replace('`', '``', DB_NAME) . '` CHARACTER SET utf8mb4');
+        } catch (\PDOException $ex) {
+            // The database user is not allowed to do this. The tables are converted later
+            error_log($ex->getMessage() . "\n", 3, LOGS_PATH);
+        }
+
         // Create schema builder with MySQL grammar
         $grammar = new MySqlGrammar();
         $schema = new SchemaBuilder($connection, $grammar);
