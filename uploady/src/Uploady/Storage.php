@@ -213,17 +213,41 @@ class Storage
      */
     public function deleteExpired($user_id, $is_guest = false): int
     {
-        $this->db->prepare(
-            "SELECT file_id, user_id, file_data, file_settings, is_banned, downloads, uploaded_at FROM files
-             WHERE " . ($is_guest ? self::GUEST_FILES : "user_id = :user_id") . "
-             AND (file_settings NOT LIKE '%\"days\":0%' OR file_settings LIKE '%\"limit_reached_at\"%')"
-        );
-        $is_guest || $this->db->bind(":user_id", $user_id, \PDO::PARAM_STR);
-        $this->db->execute();
+        $query = fn($can_expire) => "SELECT file_id, user_id, file_data, file_settings, is_banned, downloads, uploaded_at FROM files
+             WHERE " . ($is_guest ? self::GUEST_FILES : "user_id = :user_id") . " AND {$can_expire}";
+
+        try {
+            $this->runForOwner($query('can_expire = 1'), $user_id, $is_guest);
+        } catch (\PDOException) {
+            // The column is missing if the database could not be upgraded
+            $this->runForOwner(
+                $query("(file_settings NOT LIKE '%\"days\":0%' OR file_settings LIKE '%\"limit_reached_at\"%')"),
+                $user_id,
+                $is_guest
+            );
+        }
 
         $access = new FileAccess($this->db, new Handler\UploadHandler($this->db), $this->utils);
 
         return count(array_filter($this->db->resultset(), fn($file) => $access->deleteIfExpired($file)));
+    }
+
+    /**
+     * Run a query for the files of an owner
+     *
+     * @param string $query
+     *  The SQL code
+     * @param string $user_id
+     *  The id of the owner
+     * @param bool $is_guest
+     *  The query is for all guests and has no id
+     * @return void
+     */
+    private function runForOwner($query, $user_id, $is_guest): void
+    {
+        $this->db->prepare($query);
+        $is_guest || $this->db->bind(":user_id", $user_id, \PDO::PARAM_STR);
+        $this->db->execute();
     }
 
     /**

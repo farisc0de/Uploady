@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 12;
+    private const VERSION = 13;
 
     /**
      * The first version with all texts in UTF-8
@@ -52,6 +52,14 @@ class DatabaseUpgrade
             // Capital letters are different codes
             'short_code' => "CHAR(10) CHARACTER SET ascii COLLATE ascii_bin NULL UNIQUE",
             'tags' => "TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL",
+            // The database fills these from the JSON data, so lists do not have to read all of it
+            'filename' => "VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+                AS (LEFT(IF(JSON_VALID(file_data), JSON_UNQUOTE(JSON_EXTRACT(file_data, '$.filename')), ''), 255)) VIRTUAL",
+            'has_password' => "TINYINT(1) AS (file_settings LIKE '%\"password\":%') VIRTUAL",
+            'can_expire' => "TINYINT(1)
+                AS (file_settings NOT LIKE '%\"days\":0%' OR file_settings LIKE '%\"limit_reached_at\"%') VIRTUAL",
+            'country' => "VARCHAR(10) CHARACTER SET utf8mb4
+                AS (LEFT(IF(JSON_VALID(user_data), JSON_UNQUOTE(JSON_EXTRACT(user_data, '$.country')), ''), 10)) VIRTUAL",
         ],
         'roles' => ['storage_limit' => "VARCHAR(150) NOT NULL DEFAULT ''"],
     ];
@@ -101,8 +109,12 @@ class DatabaseUpgrade
     private const INDEXES = [
         ['files', ['file_id']],
         ['files', ['user_id', 'size']],
-        ['files', ['uploaded_at']],
+        ['files', ['uploaded_at', 'country']],
         ['files', ['downloads']],
+        ['files', ['can_expire', 'user_id']],
+        ['files', ['tags(20)', 'user_id'], 'file_tags'],
+        // Searches and filters only have to read this index
+        ['files', ['user_id', 'uploaded_at', 'filename', 'downloads', 'is_banned', 'has_password'], 'file_list'],
     ];
 
     /**
@@ -228,7 +240,11 @@ class DatabaseUpgrade
      */
     private function getTableChanges(): array
     {
-        $queries = [];
+        // This comes first, because some of the new columns depend on the encoding
+        $is_old = $this->hasOldCharset();
+        $queries = $is_old
+            ? array_map(fn($table) => "ALTER TABLE {$table} CONVERT TO CHARACTER SET utf8mb4", self::FIRST_TABLES)
+            : [];
 
         foreach (self::COLUMNS as $table => $columns) {
             foreach ($columns as $column => $type) {
@@ -244,34 +260,29 @@ class DatabaseUpgrade
             }
         }
 
-        return [...$queries, ...$this->getCharsetChanges()];
-    }
-
-    /**
-     * Get the queries for tables that can't store every character
-     *
-     * They exist if the database was created with an old default of the server. All of
-     * them are changed together, because MySQL can't compare different collations.
-     *
-     * @return array
-     */
-    private function getCharsetChanges(): array
-    {
-        $tables = "'" . implode("', '", self::FIRST_TABLES) . "'";
-        $is_old = $this->exists('columns', "table_name IN ({$tables}) AND character_set_name <> 'utf8mb4' AND column_name <> 'short_code'");
-
-        $queries = $is_old
-            ? array_map(fn($table) => "ALTER TABLE {$table} CONVERT TO CHARACTER SET utf8mb4", self::FIRST_TABLES)
-            : [];
-
         // The first queries also change these columns, but capital letters matter in them
         foreach (['short_code' => 'ascii_bin', 'tags' => 'utf8mb4_bin'] as $column => $collation) {
-            if ($is_old || $this->exists('columns', "table_name = 'files' AND column_name = '{$column}' AND collation_name <> '{$collation}'")) {
+            if ($this->exists('columns', "table_name = 'files' AND column_name = '{$column}'" . ($is_old ? '' : " AND collation_name <> '{$collation}'"))) {
                 $queries[] = "ALTER TABLE files MODIFY {$column} " . str_replace(' UNIQUE', '', self::COLUMNS['files'][$column]);
             }
         }
 
         return $queries;
+    }
+
+    /**
+     * Check if there are tables that can't store every character
+     *
+     * They exist if the database was created with an old default of the server. All of
+     * them are changed together, because MySQL can't compare different collations.
+     *
+     * @return bool
+     */
+    private function hasOldCharset(): bool
+    {
+        $tables = "'" . implode("', '", self::FIRST_TABLES) . "'";
+
+        return $this->exists('columns', "table_name IN ({$tables}) AND character_set_name <> 'utf8mb4' AND column_name <> 'short_code'");
     }
 
     /**
@@ -283,12 +294,15 @@ class DatabaseUpgrade
     {
         $queries = [];
 
-        foreach (self::INDEXES as [$table, $columns]) {
-            $last = end($columns);
+        foreach (self::INDEXES as $index) {
+            [$table, $columns] = $index;
+            $name = $index[2] ?? '';
+            // Without the length of a prefix
+            $last = strtok(end($columns), '(');
             $position = count($columns);
 
             if (!$this->exists('statistics', "table_name = '{$table}' AND column_name = '{$last}' AND seq_in_index = {$position}")) {
-                $queries[] = "ALTER TABLE {$table} ADD INDEX (" . implode(', ', $columns) . ")";
+                $queries[] = "ALTER TABLE {$table} ADD INDEX {$name}(" . implode(', ', $columns) . ")";
             }
         }
 
@@ -384,7 +398,7 @@ class DatabaseUpgrade
         foreach ([...self::FIRST_TABLES, ...array_keys(self::TABLES)] as $table) {
             $this->db->query(
                 "SELECT column_name AS name FROM information_schema.columns WHERE table_schema = DATABASE()
-                 AND table_name = '{$table}' AND character_set_name = 'utf8mb4'"
+                 AND table_name = '{$table}' AND character_set_name = 'utf8mb4' AND extra NOT LIKE '%GENERATED%'"
             );
 
             foreach (array_diff(array_column($this->db->resultset(), 'name'), self::ASCII_COLUMNS) as $column) {

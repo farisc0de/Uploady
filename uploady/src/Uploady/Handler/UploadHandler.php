@@ -30,6 +30,20 @@ class UploadHandler
     private const FILENAME = "CONVERT(IF(JSON_VALID(files.file_data), JSON_UNQUOTE(JSON_EXTRACT(files.file_data, '$.filename')), '') USING utf8mb4) COLLATE utf8mb4_unicode_ci";
 
     /**
+     * If the database has the columns that make lists fast. Null if this is not known yet
+     *
+     * @var bool|null
+     */
+    private $has_list_columns = null;
+
+    /**
+     * The names of the indexes for lists. Null if they are not known yet
+     *
+     * @var array|null
+     */
+    private $list_indexes = null;
+
+    /**
      * Database Object
      *
      * @var \Uploady\Database
@@ -652,7 +666,7 @@ class UploadHandler
     public function getFiltered(array $filters, int $limit, int $offset): array
     {
         $columns = [
-            'name' => self::FILENAME,
+            'name' => $this->listColumn('filename', self::FILENAME),
             'owner' => 'users.username',
             'downloads' => 'COALESCE(files.downloads, 0)',
             'uploaded' => 'files.uploaded_at',
@@ -662,13 +676,22 @@ class UploadHandler
         $column = $columns[$filters['sort']] ?? $columns['uploaded'];
 
         $order = "ORDER BY {$column} {$direction}, files.id {$direction}";
+        $page = "LIMIT {$limit} OFFSET {$offset}";
+
+        // Databases read the large rows to sort them, although everything is in the index.
+        // The LIMIT of the inner query stops this, and the list is sorted afterwards
+        [$start, $end] = $this->isWholeList($filters)
+            ? ["SELECT files.id", "{$order} {$page}"]
+            : [
+                "SELECT list.id FROM (SELECT files.id, {$column} AS sort_value",
+                "LIMIT 1000000000) AS list ORDER BY list.sort_value {$direction}, list.id {$direction} {$page}",
+            ];
 
         // The rows have QR codes and are large, so they are only read for this page
         $this->runFiltered(
-            "SELECT files.*, users.id AS owner_id, users.username AS owner FROM (SELECT files.id",
+            "SELECT files.*, users.id AS owner_id, users.username AS owner FROM ({$start}",
             $filters,
-            "{$order} LIMIT {$limit} OFFSET {$offset}) AS page JOIN files ON files.id = page.id
-             LEFT JOIN users ON users.user_id = files.user_id {$order}"
+            "{$end}) AS page JOIN files ON files.id = page.id LEFT JOIN users ON users.user_id = files.user_id {$order}"
         );
 
         return $this->db->resultset();
@@ -690,6 +713,59 @@ class UploadHandler
     }
 
     /**
+     * Check if a list has all files in an order that the database can read directly
+     *
+     * This is not fast with a filter. If there are few results, the database would have to
+     * read nearly all files to find them.
+     *
+     * @param array $filters
+     *  The filters of the list
+     * @return bool
+     */
+    private function isWholeList(array $filters): bool
+    {
+        return in_array($filters['sort'], ['uploaded', 'owner'], true)
+            && $filters['search'] . $filters['type'] . $filters['user_id'] . ($filters['status'] ?? '') . ($filters['tag'] ?? '') === '';
+    }
+
+    /**
+     * Get the name of a column that makes lists fast
+     *
+     * @param string $column
+     *  The name of the column
+     * @param string $fallback
+     *  The SQL code that is used if the database could not be upgraded
+     * @return string
+     */
+    private function listColumn($column, $fallback): string
+    {
+        if ($this->has_list_columns === null) {
+            // The upgrade adds this one after the others
+            $this->db->query("SHOW COLUMNS FROM files LIKE 'country'");
+            $this->has_list_columns = $this->db->resultset() !== [];
+        }
+
+        return $this->has_list_columns ? "files.{$column}" : "({$fallback})";
+    }
+
+    /**
+     * Check if an index for lists exists
+     *
+     * @param string $name
+     *  The name of the index
+     * @return bool
+     */
+    private function hasIndex($name): bool
+    {
+        if ($this->list_indexes === null) {
+            $this->db->query("SHOW INDEX FROM files WHERE Key_name IN ('file_list', 'file_tags')");
+            $this->list_indexes = array_column($this->db->resultset(), 'Key_name');
+        }
+
+        return in_array($name, $this->list_indexes, true);
+    }
+
+    /**
      * Run a query for the files that match the filters
      *
      * @param string $select
@@ -704,27 +780,36 @@ class UploadHandler
     {
         $conditions = ['1 = 1'];
         $values = [];
+        $name = $this->listColumn('filename', self::FILENAME);
+
+        $index = $this->isWholeList($filters) ? '' : 'file_list';
 
         if ($filters['search'] !== '') {
-            // Reports have the id of a file
-            $conditions[] = '(' . self::FILENAME . ' LIKE :search OR files.file_id = :id)';
-            $values[':id'] = $filters['search'];
+            $conditions['search'] = "{$name} LIKE :search";
+
+            // Reports have the id of a file. This condition is slow, so it is only used for ids
+            if (preg_match('/^[0-9a-f]{64}$/D', $filters['search'])) {
+                $conditions['search'] = "({$name} LIKE :search OR files.file_id = :id)";
+                $values[':id'] = $filters['search'];
+            }
+
             $values[':search'] = '%' . addcslashes($filters['search'], '%_\\') . '%';
         }
 
         if (isset(self::TYPES[$filters['type']])) {
-            $conditions[] = self::FILENAME . ' REGEXP :type';
+            $conditions[] = "{$name} REGEXP :type";
             $values[':type'] = '[.](' . implode('|', self::TYPES[$filters['type']]) . ')$';
         }
 
         if (($filters['status'] ?? '') === 'blocked') {
             $conditions[] = 'files.is_banned = 1';
         } elseif (($filters['status'] ?? '') === 'protected') {
-            $conditions[] = "files.file_settings LIKE '%\"password\":%'";
+            $conditions[] = $this->listColumn('has_password', "files.file_settings LIKE '%\"password\":%'") . ' = 1';
         }
 
         if (($filters['tag'] ?? '') !== '') {
-            $conditions[] = 'files.tags LIKE :tag';
+            $conditions[] = 'files.tags IS NOT NULL AND files.tags LIKE :tag';
+            $index = 'file_tags';
             $values[':tag'] = \Uploady\Tags::pattern($filters['tag']);
         }
 
@@ -734,7 +819,9 @@ class UploadHandler
         }
 
         $this->db->prepare(
-            "{$select} FROM files LEFT JOIN users ON users.user_id = files.user_id WHERE " . implode(' AND ', $conditions) . " {$end}"
+            "{$select} FROM files" . ($this->hasIndex($index) ? " FORCE INDEX ({$index})" : '')
+                . ($filters['sort'] === 'owner' ? ' LEFT JOIN users ON users.user_id = files.user_id' : '')
+                . ' WHERE ' . implode(' AND ', $conditions) . " {$end}"
         );
 
         foreach ($values as $key => $value) {
@@ -843,9 +930,10 @@ class UploadHandler
      */
     public function countPerCountry(int $days): array
     {
+        $country = $this->listColumn('country', "IF(JSON_VALID(user_data), JSON_UNQUOTE(JSON_EXTRACT(user_data, '$.country')), '')");
+
         $this->db->prepare(
-            "SELECT IF(JSON_VALID(user_data), JSON_UNQUOTE(JSON_EXTRACT(user_data, '$.country')), '') AS country, COUNT(*) AS total
-             FROM files WHERE uploaded_at >= :start GROUP BY country ORDER BY total DESC"
+            "SELECT {$country} AS code, COUNT(*) AS total FROM files WHERE uploaded_at >= :start GROUP BY code ORDER BY total DESC"
         );
         $this->db->bind(":start", date('Y-m-d H:i:s', time() - $days * 24 * 3600), \PDO::PARAM_STR);
         $this->db->execute();
@@ -854,8 +942,8 @@ class UploadHandler
 
         // The country of local addresses is not known
         foreach ($this->db->resultset() as $row) {
-            if (isset($this->getCountries()[$row->country])) {
-                $countries[$row->country] = (int) $row->total;
+            if (isset($this->getCountries()[$row->code])) {
+                $countries[$row->code] = (int) $row->total;
             }
         }
 

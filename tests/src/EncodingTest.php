@@ -101,7 +101,7 @@ final class EncodingTest extends TestCase
 
         self::assertSame([$text], $this->comments());
         self::assertStringContainsString($text, $this->guest()->get("download.php?file_id={$id}")->body);
-        self::assertSame('12', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('13', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
     }
 
     public function testBrokenTextsAreRepaired(): void
@@ -175,6 +175,8 @@ final class EncodingTest extends TestCase
         $bob = $this->loggedInUser('bob');
         $id = $bob->upload()->json('file_id');
 
+        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN country');
+
         foreach (['users', 'files', 'settings', 'pages', 'languages', 'pages_translation', 'roles'] as $table) {
             $this->app->query("ALTER TABLE {$table} CONVERT TO CHARACTER SET latin1");
         }
@@ -213,7 +215,7 @@ final class EncodingTest extends TestCase
         $this->useOldServer('ALL', 'utf8mb4');
         $this->guest()->get('login.php');
 
-        self::assertSame('12', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('13', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertSame($texts, $this->comments());
     }
 
@@ -227,7 +229,7 @@ final class EncodingTest extends TestCase
         $this->useOldServer();
         $this->guest()->get('login.php');
 
-        self::assertSame('12', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('13', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertSame([self::ARABIC], $this->comments());
         self::assertSame("müller2", $this->app->value("SELECT username FROM users WHERE email = 'other@example.com'"));
         self::assertSame('index.php', $this->guest()->login("müller2")->location);
