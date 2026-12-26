@@ -261,7 +261,9 @@
     "older_comments": "Older comments",
     "replace_api_key": "Replace the key",
     "replace_api_key_question": "Create a new key? The old one stops working at once, also in your programs.",
-    "api_key_replaced": "You have a new API key. The old one no longer works."
+    "api_key_replaced": "You have a new API key. The old one no longer works.",
+    "safe_mode": "Safe mode: custom code is turned off for you.",
+    "safe_mode_end": "Turn it on again"
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -611,6 +613,8 @@
     "log_comment_deleted": "Comment deleted",
     "comments_status": "Comments",
     "comments_status_help": "Users can comment on files. Owners can turn this off for their files",
-    "log_account_api_key_replaced": "Replaced their API key"
+    "log_account_api_key_replaced": "Replaced their API key",
+    "custom_code_private": "JavaScript does not run on pages where people enter a password or a security code. The admin panel never uses your code.",
+    "custom_code_safe": "If your code breaks the website, this address turns it off for you:"
   }
 }

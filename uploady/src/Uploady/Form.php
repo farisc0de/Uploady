@@ -16,6 +16,23 @@ namespace Uploady;
 class Form
 {
     /**
+     * If this page has a field for a password
+     *
+     * @var bool
+     */
+    private static $has_password = false;
+
+    /**
+     * Check if a field for a password was created on this page
+     *
+     * @return bool
+     */
+    public static function hasPassword(): bool
+    {
+        return self::$has_password;
+    }
+
+    /**
      * Create an input
      *
      * @param string $name
@@ -60,6 +77,8 @@ class Form
      */
     public static function password($name, $label, array $texts, array $attributes = [], $aside = '', $help = ''): string
     {
+        self::$has_password = true;
+
         return sprintf(
             '<div class="field">
                 <div class="field-head"><label class="form-label" for="%1$s">%2$s</label>%3$s</div>

@@ -8,7 +8,7 @@
 
 // The address of this page with other parameters
 $page_url = fn($changes) => '?' . $utils->html(http_build_query(
-    $changes + array_diff_key($_GET, ['msg' => 1, 'success' => 1, 'theme' => 1, 'lang' => 1])
+    $changes + array_diff_key($_GET, ['msg' => 1, 'success' => 1, 'theme' => 1, 'lang' => 1, 'safe' => 1])
 ));
 
 // The account is not known before the 2FA code is entered
@@ -62,7 +62,10 @@ $site_links = array_filter([
     $utils->style('css/website.css');
     array_map([$utils, 'style'], $page_styles ?? []);
     echo Uploady\BrandColor::style($st['brand_color'] ?? '');
-    $utils->style($utils->siteUrl(Uploady\CustomFiles::codeUrl('css')));
+
+    if (!$is_safe_mode) {
+        $utils->style($utils->siteUrl(Uploady\CustomFiles::codeUrl('css')));
+    }
     ?>
 </head>
 
@@ -142,6 +145,13 @@ $site_links = array_filter([
     </header>
 
     <main id="content">
+        <?php if ($is_safe_mode) : ?>
+            <div class="safe-mode" role="status">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <span><?= $lang['general']['safe_mode'] ?></span>
+                <a href="<?= $page_url(['safe' => 0]) ?>"><?= $lang['general']['safe_mode_end'] ?></a>
+            </div>
+        <?php endif; ?>
         <?php if (isset($band)) : ?>
             <div class="band <?= empty($band['is_dark']) ? '' : 'band-dark' ?>">
                 <div class="site-width">

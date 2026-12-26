@@ -36,7 +36,14 @@
     $utils->script('vendor/bootstrap/bootstrap.bundle.min.js');
     $utils->script('js/site.js');
     array_map([$utils, 'script'], $page_scripts ?? []);
-    $utils->script($utils->siteUrl(Uploady\CustomFiles::codeUrl('js')));
+
+    // Custom scripts must not see passwords and codes, or stop somebody from logging in
+    $is_private_page = Uploady\Form::hasPassword()
+        || in_array($current_script, ['auth.php', 'profile/auth.php', 'forgot-password.php', 'resend-activation.php'], true);
+
+    if (!$is_safe_mode && !$is_private_page) {
+        $utils->script($utils->siteUrl(Uploady\CustomFiles::codeUrl('js')));
+    }
 
     include_once APP_PATH . 'modules/adsense/main.php';
     include_once APP_PATH . 'modules/analytics/main.php';
