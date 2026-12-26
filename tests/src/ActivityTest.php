@@ -230,6 +230,9 @@ final class ActivityTest extends TestCase
 
     public function testOldEntriesAreDeleted(): void
     {
+        // Every entry can delete old ones, also the one of the login below
+        $this->setting('log_days', '0');
+
         foreach ([400, 100, 10] as $days) {
             $this->app->query("INSERT INTO activity_log (action, username, subject, ip_address, created_at) VALUES ('login_success', ?, '', '', ?)", ["d{$days}", date('Y-m-d H:i:s', time() - $days * 86400)]);
         }

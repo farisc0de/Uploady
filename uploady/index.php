@@ -1,4 +1,14 @@
 <?php
+// Short links also work for visitors who are not allowed to upload, so this is before
+// the session is checked
+if (isset($_GET['f'])) {
+    require_once __DIR__ . '/config/config.php';
+
+    $utils->redirect($utils->siteUrl('/download.php?file_id=' . urlencode(
+        (string) (new Uploady\ShortLinks($db, $utils))->findFile($_GET['f'])
+    )));
+}
+
 include_once 'session.php';
 include_once APP_PATH . 'logic/indexLogic.php';
 
@@ -103,6 +113,7 @@ include_once 'components/header.php';
                     <?php
                     $file_data = json_decode($file->file_data);
                     $file_page = $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id));
+                    $short_link = $short_links->getLink($file);
                     ?>
                     <li>
                         <span class="file-icon" aria-hidden="true"><i class="bi bi-<?= $handler->getIcon($file_data->filename) ?>"></i></span>
@@ -110,7 +121,7 @@ include_once 'components/header.php';
                             <a class="cell-title" href="<?= $file_page ?>"><?= $utils->html($file_data->filename) ?></a>
                             <div class="text-secondary number"><span dir="ltr"><?= $utils->html($file_data->filesize) ?></span></div>
                         </div>
-                        <button class="btn btn-default" type="button" data-copy="<?= $file_page ?>" data-copied="<?= $lang['general']['copied'] ?>">
+                        <button class="btn btn-default" type="button" data-copy="<?= $short_link ?>" data-copied="<?= $lang['general']['copied'] ?>">
                             <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                         </button>
                     </li>

@@ -29,6 +29,8 @@ Free and open source under the MIT license.
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
 - **Customization** - Brand color, logo, favicon, custom CSS/JS, AdSense, and Google Analytics
+- **Short Links** - Every file has a link like `https://yourdomain.com/?f=Kx7mQ2pR9b`
+- **Preview** - Images, videos, music and PDF files open on the download page
 - **File Passwords** - Visitors have to enter a password before they can see or download a file
 - **Blocked Files** - Admins can block a file, so nobody can open it or upload it again
 - **File Management** - Files expire after X days or X downloads, also when someone uses the direct link. Downloads can be resumed
@@ -343,6 +345,7 @@ The response has the status `201`:
   "user_id": "xyz789...",
   "file_id": "abc123...",
   "qrcode": "https://quickchart.io/qr?text=...",
+  "shortlink": "https://yourdomain.com/?f=Kx7mQ2pR9b",
   "downloadlink": "https://yourdomain.com/download.php?file_id=abc123...",
   "directlink": "https://yourdomain.com/uploads/xyz789.../stored_filename.jpg",
   "deletelink": "https://yourdomain.com/delete.php?file_id=abc123...&user_id=xyz789...",
@@ -374,17 +377,34 @@ This does not need an API key. The response has the status `200` and the same fi
 - [How to install on shared hosting](https://github.com/farisc0de/Uploady/wiki/How-to-Install-on-a-shared-hosting)
 - [How to install with Docker](https://github.com/farisc0de/Uploady/wiki/How-to-install-using-Docker)
 
-## Roadmap (v4.0)
+## Roadmap
 
+### v4.0
+
+- [x] New design for the website, the admin panel and the installer, with Bootstrap 5.3.9
+- [x] Dark mode, right-to-left languages and phones on every page
+- [x] No files from other servers, except for optional services like reCAPTCHA
 - [x] PhpFileUpload refactor
-- [x] Upgrade Bootstrap to 5.3.3
-- [x] Modernize the UI
 - [x] ClamAV malware scanning support
-- [ ] Report abuse dashboard
+- [x] Upload page with progress for every file, cancel and try again
+- [x] Preview of images, videos and music on the download page
+- [x] File passwords
+- [x] Blocked files
+- [x] Report abuse dashboard
+- [x] Activity log
+- [x] Storage limits for each role
+- [x] Brand color
+- [x] Automatic database updates
+
+### v4.1
+
+- [x] Preview of PDF files on the download page
+- [x] Short URL generation
+
+### Later versions
+
 - [ ] S3 Bucket integration
-- [ ] File tagging system (In Progress)
-- [ ] Short URL generation (In Progress)
-- [ ] File preview (PDF, video, audio players)
+- [ ] File tagging system
 - [ ] File comments/notes
 - [ ] Email file sharing
 

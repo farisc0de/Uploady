@@ -35,9 +35,9 @@ include_once 'components/header.php';
         <?= $utils->alert($lang['general']['file_blocked'], 'warning', 'slash-circle') ?>
     <?php endif; ?>
 
-    <article class="download panel">
+    <article class="download panel <?= $preview === 'pdf' ? 'download-wide' : '' ?>">
         <div class="download-body">
-            <div class="download-view <?= $preview ? "file-preview file-preview-{$preview}" : '' ?>">
+            <div class="download-view <?= $preview ? "file-preview file-preview-{$preview}" : '' ?>" <?= $preview === 'pdf' ? 'data-pdf="' . $utils->fileUrl($file->file_id) . '" data-title="' . $utils->html($file_data->filename) . '"' : '' ?>>
                 <?php if ($preview === 'image') : ?>
                     <img src="<?= $utils->fileUrl($file->file_id) ?>" alt="<?= $utils->html($file_data->filename) ?>">
                 <?php elseif ($preview === 'video') : ?>
@@ -49,6 +49,11 @@ include_once 'components/header.php';
                             <span><?= $utils->html($extension) ?></span>
                         <?php endif; ?>
                     </div>
+                    <?php if ($preview === 'pdf') : ?>
+                        <a class="btn btn-default" href="<?= $utils->fileUrl($file->file_id) ?>" target="_blank">
+                            <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i><?= $lang['general']['open_in_browser'] ?>
+                        </a>
+                    <?php endif; ?>
                     <?php if ($preview === 'audio') : ?>
                         <audio src="<?= $utils->fileUrl($file->file_id) ?>" controls preload="metadata"></audio>
                     <?php endif; ?>
@@ -69,7 +74,7 @@ include_once 'components/header.php';
                         <i class="bi bi-download me-2" aria-hidden="true"></i><?= $lang['general']['download_button'] ?>
                     </a>
                     <div class="download-actions">
-                        <button class="btn btn-default" type="button" data-copy="<?= $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id)) ?>" data-copied="<?= $lang['general']['copied'] ?>">
+                        <button class="btn btn-default" type="button" data-copy="<?= $short_link ?>" data-copied="<?= $lang['general']['copied'] ?>">
                             <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                         </button>
                         <?php if ($is_owner) : ?>

@@ -230,7 +230,8 @@
     "storage_used": "{used} de {limit} en uso",
     "storage_used_unlimited": "{used} en uso",
     "storage_full": "No hay suficiente espacio. Te quedan {free}. Elimina archivos para hacer sitio.",
-    "storage_full_guests": "El espacio para invitados está lleno. Inicia sesión o inténtalo más tarde."
+    "storage_full_guests": "El espacio para invitados está lleno. Inicia sesión o inténtalo más tarde.",
+    "open_in_browser": "Abrir en el navegador"
   },
   "features": {
     "expiry": "Archivos que se eliminan solos",

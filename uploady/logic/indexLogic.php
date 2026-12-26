@@ -1,6 +1,7 @@
 <?php
 
 $handler = new Uploady\Handler\UploadHandler($db);
+$short_links = new Uploady\ShortLinks($db, $utils);
 
 // The server uses the limit of the role too. Guests have their own role
 $size_limit = $role->get($_SESSION['user_role'])->size_limit ?? MAX_SIZE;

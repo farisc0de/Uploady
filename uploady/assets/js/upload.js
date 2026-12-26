@@ -155,8 +155,8 @@ function upload({ file, row }) {
 function finish(row, response) {
   const link = row.querySelector("[data-link]");
 
-  link.href = link.textContent = response.downloadlink;
-  row.querySelector("[data-copy]").dataset.copy = response.downloadlink;
+  link.href = link.textContent = response.shortlink;
+  row.querySelector("[data-copy]").dataset.copy = response.shortlink;
   row.querySelector("[data-settings]").href = response.editlink;
   setState(row, "done", response.filesize);
 

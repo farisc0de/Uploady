@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 8;
+    private const VERSION = 9;
 
     /**
      * Seconds until visitors cause another attempt after a failed one
@@ -34,6 +34,8 @@ class DatabaseUpgrade
         'files' => [
             'is_banned' => "TINYINT(1) NOT NULL DEFAULT 0",
             'size' => "BIGINT UNSIGNED NOT NULL DEFAULT 0",
+            // Capital letters are different codes
+            'short_code' => "CHAR(10) CHARACTER SET ascii COLLATE ascii_bin NULL UNIQUE",
         ],
         'roles' => ['storage_limit' => "VARCHAR(150) NOT NULL DEFAULT ''"],
     ];

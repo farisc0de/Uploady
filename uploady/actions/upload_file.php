@@ -164,7 +164,9 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
 
             $reservedPath = null;
             http_response_code(200);
-            echo json_encode($fileData + (isset($_SESSION['loggedin']) ? ['storage' => $storage->getSummary($userId, $lang)] : []));
+            echo json_encode($fileData + [
+                'shortlink' => (new Uploady\ShortLinks($db, $utils))->getLink((object) ['file_id' => $fileId]),
+            ] + (isset($_SESSION['loggedin']) ? ['storage' => $storage->getSummary($userId, $lang)] : []));
         } else {
             http_response_code(400);
             echo json_encode([
