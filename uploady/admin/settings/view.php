@@ -20,7 +20,6 @@ $sections = [
 $services = array_filter([
     'adsense' => ['adsense_status', 'Google AdSense', 'adsense_client_code', $text['adsense_code']],
     'analytics' => ['analytics_status', 'Google Analytics', 'analytics_code', $text['analytics_code']],
-    'sharethis' => ['sharethis_status', 'ShareThis', 'sharethis_code', $text['sharethis_code']],
 ], fn($module) => $utils->module_exist($module), ARRAY_FILTER_USE_KEY);
 
 $is_scanner_down = ($st['virus_scanner'] ?? 0) == 1 && !(new Uploady\VirusScanner())->isAvailable();
@@ -88,6 +87,7 @@ include_once '../components/layout-header.php';
                     <div class="alert alert-danger" role="alert"><?= $text['notice_scanner'] ?></div>
                 <?php endif; ?>
                 <?= Form::switch('maintenance_mode', $text['maintenance_mode'], $st['maintenance_mode'] ?? 0, $text['maintenance_mode_help']) ?>
+                <?= Form::switch('sharing_status', $text['sharing_status'], $st['sharing_status'] ?? 1, $text['sharing_status_help']) ?>
                 <?= Form::select('log_days', $text['log_days'], array_combine(Uploady\ActivityLog::DAYS, array_map(
                     fn($days) => $days ? str_replace('{days}', $days, $text['days']) : $text['forever'],
                     Uploady\ActivityLog::DAYS

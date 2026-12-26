@@ -231,7 +231,10 @@
     "storage_used_unlimited": "{used} utilizzati",
     "storage_full": "Spazio insufficiente. Le restano {free}. Elimini dei file per fare spazio.",
     "storage_full_guests": "Lo spazio per gli ospiti è pieno. Acceda o riprovi più tardi.",
-    "open_in_browser": "Apri nel browser"
+    "open_in_browser": "Apri nel browser",
+    "share": "Condividi",
+    "share_default_text": "Un file per lei",
+    "email_short": "Email"
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -440,7 +443,6 @@
     "recaptcha_secret_key": "Chiave segreta",
     "adsense_code": "Codice cliente",
     "analytics_code": "ID misurazione",
-    "sharethis_code": "Codice ShareThis",
     "msg_already_exists_pages": "Esiste già una pagina con questo indirizzo.",
     "msg_already_exists_translations": "Questa pagina ha già una traduzione in questa lingua.",
     "msg_forbidden_pages": "Le pagine predefinite non possono essere eliminate.",
@@ -576,6 +578,8 @@
     "check_again": "Verifica di nuovo",
     "brand_color": "Colore del marchio",
     "brand_color_help": "Per pulsanti, link e aree scure. Se il testo fosse difficile da leggere, viene usata una tonalità più scura o più chiara.",
-    "default_color": "Usa il colore predefinito"
+    "default_color": "Usa il colore predefinito",
+    "sharing_status": "Pulsanti di condivisione",
+    "sharing_status_help": "Permette di condividere il link di un file con altre app e siti web"
   }
 }

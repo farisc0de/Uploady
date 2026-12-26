@@ -77,6 +77,11 @@ include_once APP_PATH . 'components/table-tools.php';
                         $file_name = $file_data->filename;
                         $file_page = $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id));
                         $max_downloads = $access->maxDownloads($file);
+                        $short_link = $short_links->getLink($file);
+                        $share_item = $can_share && !$file->is_banned
+                            ? '<li><button class="dropdown-item" type="button" ' . $share($short_link, $access->hasPassword($file) ? '' : $file_name)
+                                . '><i class="bi bi-share" aria-hidden="true"></i>' . $lang['general']['share'] . '</button></li>'
+                            : '';
                         ?>
                         <tr>
                             <?= $row_check('fileid', $file->file_id, $file_name) ?>
@@ -98,7 +103,7 @@ include_once APP_PATH . 'components/table-tools.php';
                                 [$file_page, 'box-arrow-up-right', $lang['admin']['open_page']],
                                 [$utils->siteUrl('/edit.php?file_id=' . urlencode($file->file_id)), 'gear', $lang['general']['file_settings']],
                                 [$utils->fileUrl($file->file_id, true), 'download', $lang['general']['download']],
-                            ], $file->file_id, '<button class="btn btn-default" type="button" data-copy="' . $short_links->getLink($file) . '" data-copied="' . $lang['general']['copied'] . '"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label>' . $lang['general']['copy_link'] . '</span></button>') ?>
+                            ], $file->file_id, '<button class="btn btn-default" type="button" data-copy="' . $short_link . '" data-copied="' . $lang['general']['copied'] . '"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label>' . $lang['general']['copy_link'] . '</span></button>', $share_item) ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

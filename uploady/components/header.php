@@ -26,6 +26,16 @@ $password_texts = [$lang['general']['show_password'], $lang['general']['hide_pas
 $menu_pages = (new Uploady\Page($db, $localization))->getMenu($language);
 $page_link = fn($slug) => $utils->siteUrl('/page.php?s=' . urlencode(html_entity_decode($slug, ENT_QUOTES)));
 
+// The attributes of a share button, or an empty text if sharing is turned off.
+// The name of a file with a password is not shared, because it is secret
+$can_share = ($st['sharing_status'] ?? 1) == 1;
+$needs_share_dialog = false;
+$share = function ($link, $name) use ($utils, $can_share, &$needs_share_dialog) {
+    $needs_share_dialog = $can_share;
+
+    return $can_share ? "data-share=\"{$link}\" data-share-title=\"{$utils->html($name)}\"" : '';
+};
+
 $site_links = array_filter([
     'index' => [$utils->siteUrl('/index.php'), $lang['navbar']['upload']],
     'myFiles' => $is_logged_in ? [$utils->siteUrl('/profile/my_files.php'), $lang['navbar']['my_files']] : null,

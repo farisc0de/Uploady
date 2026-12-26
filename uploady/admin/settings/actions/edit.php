@@ -130,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $verbatim_keys = [
             'smtp_host', 'smtp_username', 'smtp_password', 'smtp_port', 'smtp_security',
             'recaptcha_site_key', 'recaptcha_secret_key',
-            'adsense_client_code', 'analytics_code', 'sharethis_code',
+            'adsense_client_code', 'analytics_code',
             'twitter_link', 'instagram_link', 'linkedin_link', 'github_link',
         ];
 

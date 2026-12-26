@@ -80,6 +80,11 @@ include_once 'components/header.php';
                     <button class="btn btn-primary" type="button" data-copy="" data-copied="<?= $lang['general']['copied'] ?>">
                         <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                     </button>
+                    <?php if ($can_share) : ?>
+                        <button class="btn btn-icon" type="button" <?= $share('', '') ?> title="<?= $lang['general']['share'] ?>">
+                            <i class="bi bi-share" aria-hidden="true"></i><span class="visually-hidden"><?= $lang['general']['share'] ?></span>
+                        </button>
+                    <?php endif; ?>
                     <a class="btn btn-icon" data-settings title="<?= $lang['general']['file_settings'] ?>">
                         <i class="bi bi-gear" aria-hidden="true"></i><span class="visually-hidden"><?= $lang['general']['file_settings'] ?></span>
                     </a>

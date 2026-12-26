@@ -82,7 +82,7 @@ final class UpgradeTest extends TestCase
         $this->downgrade();
 
         self::assertSame(200, $this->guest()->get("download.php?file_id={$id}")->status);
-        self::assertSame('9', $this->version());
+        self::assertSame('10', $this->version());
         self::assertSame(3, (int) $this->app->value('SELECT size FROM files'));
         self::assertSame('365', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'log_days'"));
         self::assertSame(3, (int) $this->app->value('SELECT COUNT(*) FROM pages WHERE in_menu = 1'));
@@ -122,7 +122,7 @@ final class UpgradeTest extends TestCase
         array_map(fn($query) => $this->app->query(rtrim($query, ';')), $queries);
 
         self::assertSame(200, $admin->get('admin/users/view.php')->status, 'No permission is needed after that');
-        self::assertSame('9', $this->version());
+        self::assertSame('10', $this->version());
         self::assertSame(3, (int) $this->app->value('SELECT size FROM files'));
         self::assertSame(3, (int) $this->app->value('SELECT COUNT(*) FROM pages WHERE in_menu = 1'));
         self::assertNull($this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_upgrade_failed'") ?: null);
@@ -135,7 +135,7 @@ final class UpgradeTest extends TestCase
         $this->setDatabaseUser('SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX');
 
         self::assertSame(200, $this->admin()->get('admin/index.php')->status);
-        self::assertSame('9', $this->version());
+        self::assertSame('10', $this->version());
     }
 
     public function testNewPermissionsWorkAtOnce(): void
@@ -163,7 +163,7 @@ final class UpgradeTest extends TestCase
 
         $this->app->query("UPDATE settings SET setting_value = ? WHERE setting_key = 'db_upgrade_failed'", [time() - 400]);
         $this->guest()->get('login.php');
-        self::assertSame('9', $this->version());
+        self::assertSame('10', $this->version());
         $this->app->ignoreErrors();
     }
 }

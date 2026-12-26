@@ -38,6 +38,11 @@ include_once 'components/header.php';
                 <button class="btn btn-primary" type="button" data-copy-from="file_link" data-copied="<?= $lang['general']['copied'] ?>">
                     <i class="bi bi-copy me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                 </button>
+                <?php if ($can_share) : ?>
+                    <button class="btn btn-default" type="button" <?= $share($short_link, $has_password ? '' : $file_data['filename']) ?>>
+                        <i class="bi bi-share me-1" aria-hidden="true"></i><?= $lang['general']['share'] ?>
+                    </button>
+                <?php endif; ?>
             </div>
         </div>
     </section>

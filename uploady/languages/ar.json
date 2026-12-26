@@ -231,7 +231,10 @@
     "storage_used_unlimited": "تم استخدام {used}",
     "storage_full": "مساحة التخزين غير كافية. المتبقي {free}. احذف بعض الملفات لتوفير مساحة.",
     "storage_full_guests": "امتلأت مساحة التخزين المخصصة للزوار. سجّل الدخول أو حاول لاحقًا.",
-    "open_in_browser": "فتح في المتصفح"
+    "open_in_browser": "فتح في المتصفح",
+    "share": "مشاركة",
+    "share_default_text": "ملف لك",
+    "email_short": "البريد الإلكتروني"
   },
   "features": {
     "expiry": "ملفات تُحذف تلقائيًا",
@@ -440,7 +443,6 @@
     "recaptcha_secret_key": "المفتاح السري",
     "adsense_code": "رمز العميل",
     "analytics_code": "معرّف القياس",
-    "sharethis_code": "رمز ShareThis",
     "msg_already_exists_pages": "توجد صفحة بهذا العنوان بالفعل.",
     "msg_already_exists_translations": "توجد ترجمة لهذه الصفحة بهذه اللغة بالفعل.",
     "msg_forbidden_pages": "لا يمكن حذف الصفحات الأساسية.",
@@ -576,6 +578,8 @@
     "check_again": "التحقق مرة أخرى",
     "brand_color": "لون العلامة التجارية",
     "brand_color_help": "للأزرار والروابط والمناطق الداكنة. إذا كانت قراءة النص صعبة، تُستخدم درجة أغمق أو أفتح.",
-    "default_color": "استخدام اللون الافتراضي"
+    "default_color": "استخدام اللون الافتراضي",
+    "sharing_status": "أزرار المشاركة",
+    "sharing_status_help": "السماح بمشاركة رابط الملف مع التطبيقات والمواقع الأخرى"
   }
 }

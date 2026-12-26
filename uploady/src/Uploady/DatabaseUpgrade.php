@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 9;
+    private const VERSION = 10;
 
     /**
      * Seconds until visitors cause another attempt after a failed one
@@ -262,6 +262,13 @@ class DatabaseUpgrade
 
         if ($version < 6) {
             $this->saveSetting('log_days', 365);
+        }
+
+        if ($version < 10) {
+            // The share buttons of Uploady replace ShareThis, which collected data about
+            // visitors
+            $this->db->exec("DELETE FROM settings WHERE setting_key IN ('sharethis_status', 'sharethis_code')");
+            $this->saveSetting('sharing_status', 1);
         }
 
         if ($version < 8) {

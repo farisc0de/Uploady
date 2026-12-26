@@ -206,8 +206,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             ['adsense_client_code', ''],
             ['analytics_status', '0'],
             ['analytics_code', ''],
-            ['sharethis_status', '0'],
-            ['sharethis_code', ''],
         ];
 
         foreach ($defaultSettings as $setting) {

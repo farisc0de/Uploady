@@ -231,7 +231,10 @@
     "storage_used_unlimited": "{used} used",
     "storage_full": "Not enough storage. You have {free} left. Delete files to make room.",
     "storage_full_guests": "The storage for guests is full. Log in or try again later.",
-    "open_in_browser": "Open in the browser"
+    "open_in_browser": "Open in the browser",
+    "share": "Share",
+    "share_default_text": "A file for you",
+    "email_short": "Email"
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -440,7 +443,6 @@
     "recaptcha_secret_key": "Secret key",
     "adsense_code": "Client code",
     "analytics_code": "Measurement ID",
-    "sharethis_code": "ShareThis code",
     "msg_already_exists_pages": "A page with this address already exists.",
     "msg_already_exists_translations": "This page already has a translation in this language.",
     "msg_forbidden_pages": "Built-in pages can't be deleted.",
@@ -576,6 +578,8 @@
     "check_again": "Check again",
     "brand_color": "Brand color",
     "brand_color_help": "For buttons, links and dark areas. If text would be hard to read, a darker or lighter shade is used.",
-    "default_color": "Use the default color"
+    "default_color": "Use the default color",
+    "sharing_status": "Share buttons",
+    "sharing_status_help": "Let people share the link of a file with other apps and websites"
   }
 }
