@@ -158,6 +158,15 @@ function finish(row, response) {
   link.href = link.textContent = response.shortlink;
   row.querySelector("[data-copy]").dataset.copy = response.shortlink;
   row.querySelector("[data-settings]").href = response.editlink;
+
+  // It is missing if sharing is turned off
+  const share = row.querySelector("[data-share]");
+
+  if (share) {
+    share.dataset.share = response.shortlink;
+    share.dataset.shareTitle = response.filename;
+  }
+
   setState(row, "done", response.filesize);
 
   row.querySelector("[data-delete]").addEventListener("click", async ({ currentTarget }) => {

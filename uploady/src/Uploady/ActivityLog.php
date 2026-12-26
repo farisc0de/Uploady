@@ -25,7 +25,7 @@ class ActivityLog
             'account_2fa_enabled', 'account_2fa_disabled',
         ],
         'users' => ['user_created', 'user_updated', 'user_deleted', 'role_created', 'role_updated', 'role_deleted'],
-        'files' => ['file_deleted', 'file_blocked', 'file_unblocked', 'report_dismissed', 'report_reopened', 'report_deleted'],
+        'files' => ['file_deleted', 'file_blocked', 'file_unblocked', 'comment_deleted', 'report_dismissed', 'report_reopened', 'report_deleted'],
         'settings' => ['settings_updated', 'custom_code_updated'],
         'content' => [
             'page_created', 'page_updated', 'page_deleted', 'translation_added', 'translation_updated',

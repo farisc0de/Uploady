@@ -30,6 +30,16 @@ document.querySelectorAll("[data-table]").forEach((table) => {
   });
   rows.forEach((row) => row.addEventListener("change", update));
 
+  // Enter would press the first button of the form, which can delete the rows without a
+  // question
+  [all, ...rows].forEach((box) =>
+    box.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+      }
+    })
+  );
+
   // The browser can restore the selection after going back
   window.addEventListener("pageshow", update);
 
@@ -86,6 +96,41 @@ document.addEventListener("click", async (event) => {
   }, 2000);
 });
 
+// Share buttons open the menu of the device, or a dialog if the browser has none
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-share]");
+
+  if (!button) {
+    return;
+  }
+
+  const { share: link, shareTitle: name } = button.dataset;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ url: link, ...(name && { title: name }) });
+      return;
+    } catch (error) {
+      // The visitor closed the menu
+      if (error.name === "AbortError") {
+        return;
+      }
+    }
+  }
+
+  const dialog = document.getElementById("share-dialog");
+  const text = name || dialog.dataset.defaultText;
+  const values = { "{link}": link, "{text}": text };
+
+  dialog.querySelector("[data-share-name]").textContent = name;
+  dialog.querySelector("#share-link").value = link;
+  dialog.querySelectorAll("[data-share-url]").forEach((target) => {
+    target.href = target.dataset.shareUrl.replace(/\{\w+\}/g, (key) => encodeURIComponent(values[key]));
+  });
+
+  bootstrap.Modal.getOrCreateInstance(dialog).show();
+});
+
 document.querySelectorAll("[data-show-password]").forEach((button) => {
   const field = document.getElementById(button.getAttribute("aria-controls"));
   const { showPassword, hidePassword } = button.dataset;
@@ -136,6 +181,45 @@ document.querySelectorAll("[data-same-as]").forEach((field) => {
 
   field.addEventListener("input", check);
   other.addEventListener("input", check);
+});
+
+// Ask before the form is sent
+document.querySelectorAll("form[data-confirm]").forEach((form) => {
+  form.addEventListener("submit", (event) => {
+    if (!window.confirm(form.dataset.confirm)) {
+      event.preventDefault();
+    }
+  });
+});
+
+// Tags that were used before can be added and removed with one click
+document.querySelectorAll("[data-tag-suggestions]").forEach((list) => {
+  const field = document.getElementById(list.dataset.tagSuggestions);
+  const buttons = [...list.querySelectorAll("button")];
+  const read = () => field.value.split(/[,،]/).map((tag) => tag.trim()).filter(Boolean);
+  const isSame = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+  const update = () => {
+    const tags = read();
+
+    buttons.forEach((button) =>
+      button.setAttribute("aria-pressed", tags.some((tag) => isSame(tag, button.textContent)))
+    );
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const tags = read();
+      const others = tags.filter((tag) => !isSame(tag, button.textContent));
+
+      field.value = (others.length < tags.length ? others : [...tags, button.textContent]).join(", ");
+      update();
+    });
+  });
+
+  field.addEventListener("input", update);
+  list.hidden = false;
+  update();
 });
 
 // Hide items that do not contain the text

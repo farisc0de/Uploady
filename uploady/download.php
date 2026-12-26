@@ -77,6 +77,11 @@ include_once 'components/header.php';
                         <button class="btn btn-default" type="button" data-copy="<?= $short_link ?>" data-copied="<?= $lang['general']['copied'] ?>">
                             <i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                         </button>
+                        <?php if ($can_share) : ?>
+                            <button class="btn btn-default" type="button" <?= $share($short_link, $access->hasPassword($file) ? '' : $file_data->filename) ?>>
+                                <i class="bi bi-share me-1" aria-hidden="true"></i><?= $lang['general']['share'] ?>
+                            </button>
+                        <?php endif; ?>
                         <?php if ($is_owner) : ?>
                             <a class="btn btn-default" href="<?= $utils->siteUrl('/edit.php?file_id=' . urlencode($file->file_id)) ?>">
                                 <i class="bi bi-gear me-1" aria-hidden="true"></i><?= $lang['general']['file_settings'] ?>
@@ -101,10 +106,6 @@ include_once 'components/header.php';
             </div>
         </div>
 
-        <?php if ($settings->getSettingValue('sharethis_status')) : ?>
-            <div class="download-foot"><div class="sharethis-inline-share-buttons"></div></div>
-        <?php endif; ?>
-
         <div class="download-foot">
             <?php if (!empty($file_data->hash)) : ?>
                 <span class="checksum">SHA-256 <code title="<?= $utils->html($file_data->hash) ?>"><?= $utils->html($file_data->hash) ?></code></span>
@@ -114,6 +115,11 @@ include_once 'components/header.php';
             </a>
         </div>
     </article>
+
+    <?php if (Uploady\Comments::isEnabled($file, $st)) : ?>
+        <?php $comments = new Uploady\Comments($db); ?>
+        <?php include_once 'components/comments.php'; ?>
+    <?php endif; ?>
 
     <?php if (!$is_logged_in) : ?>
         <p class="after-panel"><?= $lang['general']['share_own_file'] ?> <a href="<?= $utils->siteUrl('/index.php') ?>"><?= $lang['general']['upload_form_card_title'] ?></a></p>

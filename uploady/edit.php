@@ -21,10 +21,10 @@ include_once 'components/header.php';
 ?>
 
 <div class="sections">
-    <?php if (in_array($_GET['msg'] ?? '', ['file_settings_saved', 'password_saved', 'password_removed'], true)) : ?>
+    <?php if (in_array($_GET['msg'] ?? '', ['file_settings_saved', 'password_saved', 'password_removed', 'tags_saved'], true)) : ?>
         <?= $utils->alert($lang['general'][$_GET['msg']], 'success', 'check-circle') ?>
-    <?php elseif (($_GET['msg'] ?? '') === 'password_length') : ?>
-        <?= $utils->alert($lang['general']['password_length'], 'danger', 'x-circle') ?>
+    <?php elseif (in_array($_GET['msg'] ?? '', ['password_length', 'tags_limit'], true)) : ?>
+        <?= $utils->alert($lang['general'][$_GET['msg']], 'danger', 'x-circle') ?>
     <?php endif; ?>
 
     <section class="section">
@@ -38,6 +38,11 @@ include_once 'components/header.php';
                 <button class="btn btn-primary" type="button" data-copy-from="file_link" data-copied="<?= $lang['general']['copied'] ?>">
                     <i class="bi bi-copy me-1" aria-hidden="true"></i><span data-label><?= $lang['general']['copy_link'] ?></span>
                 </button>
+                <?php if ($can_share) : ?>
+                    <button class="btn btn-default" type="button" <?= $share($short_link, $has_password ? '' : $file_data['filename']) ?>>
+                        <i class="bi bi-share me-1" aria-hidden="true"></i><?= $lang['general']['share'] ?>
+                    </button>
+                <?php endif; ?>
             </div>
         </div>
     </section>
@@ -81,6 +86,49 @@ include_once 'components/header.php';
             </div>
         </form>
     </section>
+
+    <?php if ($data) : ?>
+        <section class="section">
+            <div class="section-text">
+                <h2><?= $lang['general']['tags'] ?></h2>
+                <p><?= $lang['general']['tags_text'] ?></p>
+            </div>
+            <form class="panel" method="post" action="<?= $utils->siteUrl('/actions/update_file.php?action=tags') ?>">
+                <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+                <input type="hidden" name="file_id" value="<?= $utils->html($file->file_id) ?>">
+
+                <div class="panel-body">
+                    <?= Form::input('tags', $lang['general']['tags'], implode(', ', Uploady\Tags::get($file)), ['maxlength' => 400, 'autocomplete' => 'off', 'dir' => 'auto'], $lang['general']['tags_help']) ?>
+                    <?php $all_tags = (new Uploady\Tags($db))->getAll($file->user_id); ?>
+                    <?php $tag_field = 'tags'; ?>
+                    <?php include_once 'components/tag-suggestions.php'; ?>
+                </div>
+                <div class="panel-foot">
+                    <button class="btn btn-primary" type="submit"><?= $lang['admin']['save'] ?></button>
+                </div>
+            </form>
+        </section>
+    <?php endif; ?>
+
+    <?php if (($st['comments_status'] ?? 0) == 1) : ?>
+        <section class="section">
+            <div class="section-text">
+                <h2><?= $lang['general']['comments'] ?></h2>
+                <p><?= $lang['general']['comments_text'] ?></p>
+            </div>
+            <form class="panel" method="post" action="<?= $utils->siteUrl('/actions/update_file.php?action=comments') ?>">
+                <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+                <input type="hidden" name="file_id" value="<?= $utils->html($file->file_id) ?>">
+
+                <div class="panel-body">
+                    <?= Form::switch('comments', $lang['general']['allow_comments'], empty($file_settings['comments_off']), $lang['general']['allow_comments_help']) ?>
+                </div>
+                <div class="panel-foot">
+                    <button class="btn btn-primary" type="submit"><?= $lang['admin']['save'] ?></button>
+                </div>
+            </form>
+        </section>
+    <?php endif; ?>
 
     <?php if ($is_image) : ?>
         <section class="panel" data-image-editor data-type="<?= $utils->html($file_data['filetype']) ?>" data-name="<?= htmlspecialchars($file_data['filehash'], ENT_QUOTES, 'UTF-8') ?>" data-url="<?= $utils->siteUrl('/actions/update_file.php?action=edit_image') ?>" data-error="<?= $lang['general']['upload_failed'] ?>">

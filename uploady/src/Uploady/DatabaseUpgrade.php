@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 9;
+    private const VERSION = 11;
 
     /**
      * Seconds until visitors cause another attempt after a failed one
@@ -36,6 +36,7 @@ class DatabaseUpgrade
             'size' => "BIGINT UNSIGNED NOT NULL DEFAULT 0",
             // Capital letters are different codes
             'short_code' => "CHAR(10) CHARACTER SET ascii COLLATE ascii_bin NULL UNIQUE",
+            'tags' => "TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL",
         ],
         'roles' => ['storage_limit' => "VARCHAR(150) NOT NULL DEFAULT ''"],
     ];
@@ -59,6 +60,13 @@ class DatabaseUpgrade
             closed_at TIMESTAMP NULL,
             INDEX (file_id),
             INDEX (closed_at)",
+        'comments' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            file_id VARCHAR(100) NOT NULL,
+            user_id INT NOT NULL,
+            text TEXT NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX (file_id),
+            INDEX (user_id)",
         'activity_log' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             action VARCHAR(50) NOT NULL,
             user_id INT NULL,
@@ -262,6 +270,17 @@ class DatabaseUpgrade
 
         if ($version < 6) {
             $this->saveSetting('log_days', 365);
+        }
+
+        if ($version < 11) {
+            $this->saveSetting('comments_status', 1);
+        }
+
+        if ($version < 10) {
+            // The share buttons of Uploady replace ShareThis, which collected data about
+            // visitors
+            $this->db->exec("DELETE FROM settings WHERE setting_key IN ('sharethis_status', 'sharethis_code')");
+            $this->saveSetting('sharing_status', 1);
         }
 
         if ($version < 8) {

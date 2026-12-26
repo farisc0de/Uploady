@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
         if ($account) {
             $handler->deleteUserFiles($account, $user, $utils);
+            (new Uploady\Comments($db))->deleteByUser((int) $id);
             $user->delete((int) $id);
             (new Uploady\ActivityLog($db))->add('user_deleted', $data, $account->username);
         }

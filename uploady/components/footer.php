@@ -28,6 +28,10 @@
         </div>
     </footer>
 
+    <?php if ($needs_share_dialog) : ?>
+        <?php include_once APP_PATH . 'components/share-dialog.php'; ?>
+    <?php endif; ?>
+
     <?php
     $utils->script('vendor/bootstrap/bootstrap.bundle.min.js');
     $utils->script('js/site.js');
@@ -36,7 +40,6 @@
 
     include_once APP_PATH . 'modules/adsense/main.php';
     include_once APP_PATH . 'modules/analytics/main.php';
-    include_once APP_PATH . 'modules/sharethis/main.php';
     ?>
 </body>
 

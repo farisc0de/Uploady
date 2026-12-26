@@ -90,7 +90,7 @@ final class App
         $this->query('DROP TABLE IF EXISTS rate_limits');
         array_map('unlink', glob("{$this->folder}/mails/*"));
         $this->query("UPDATE settings SET setting_value = '0' WHERE setting_key IN
-            ('public_upload', 'maintenance_mode', 'disable_signup', 'virus_scanner', 'smtp_status', 'sharethis_status',
+            ('public_upload', 'maintenance_mode', 'disable_signup', 'virus_scanner', 'smtp_status',
             'recaptcha_status')");
         $this->query("UPDATE languages SET is_active = (language_code IN ('en', 'ar', 'it'))");
 
