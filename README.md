@@ -62,7 +62,7 @@ It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and
 
 ### Administration
 
-- **Dashboard** with uploads, downloads, storage and countries
+- **Dashboard** with interactive charts of uploads, storage and countries for the last 7 days to 12 months
 - **Roles** with limits for the file size, the storage and the days until deletion
 - **Reports** of visitors about files, with spam protection. Admins can block or delete the file, or dismiss the report
 - **Blocked files** can't be opened or uploaded again

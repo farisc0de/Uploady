@@ -57,6 +57,18 @@ include_once APP_PATH . 'components/table-tools.php';
             <span class="tag tag-brand"><i class="bi bi-tag" aria-hidden="true"></i><bdi><?= htmlspecialchars($filters['tag'], ENT_QUOTES, 'UTF-8') ?></bdi></span>
         <?php endif; ?>
 
+        <?php foreach (array_filter(array_intersect_key($filters, ['country' => 1, 'from' => 1, 'to' => 1])) as $name => $value) : ?>
+            <input type="hidden" name="<?= $name ?>" value="<?= $value ?>">
+        <?php endforeach; ?>
+
+        <?php if ($country_name !== null) : ?>
+            <span class="tag tag-brand"><i class="bi bi-geo-alt" aria-hidden="true"></i><?= $utils->html($country_name) ?></span>
+        <?php endif; ?>
+
+        <?php if ($filters['from'] . $filters['to'] !== '') : ?>
+            <span class="tag tag-brand"><i class="bi bi-calendar3" aria-hidden="true"></i><span dir="ltr"><?= implode(' – ', array_unique([$filters['from'] ?: '…', $filters['to'] ?: '…'])) ?></span></span>
+        <?php endif; ?>
+
         <?php if ($has_filters) : ?>
             <a class="btn btn-default" href="view.php"><?= $lang['admin']['clear_filters'] ?></a>
         <?php endif; ?>

@@ -58,7 +58,7 @@ final class AdminPanelTest extends TestCase
 
         self::assertStringContainsString('1,234', $page);
         self::assertStringContainsString('Egypt', $page);
-        self::assertStringContainsString('title="' . date('Y-m-d') . ': 1"', $page);
+        self::assertStringContainsString('data-dates="' . date('Y-m-d') . '" data-files="Files: 1"', $page);
         self::assertStringNotContainsString('alert-warning', $page);
 
         $this->setting('maintenance_mode', '1');

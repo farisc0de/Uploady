@@ -155,7 +155,8 @@ class DatabaseUpgrade
     private const INDEXES = [
         ['files', ['file_id']],
         ['files', ['user_id', 'size']],
-        ['files', ['uploaded_at', 'country']],
+        // The charts of the dashboard only have to read this index
+        ['files', ['uploaded_at', 'country', 'size'], 'file_chart'],
         ['files', ['downloads']],
         ['files', ['request_id']],
         ['files', ['can_expire', 'user_id']],

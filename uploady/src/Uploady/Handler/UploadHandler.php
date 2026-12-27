@@ -30,6 +30,11 @@ class UploadHandler
     private const FILENAME = "CONVERT(IF(JSON_VALID(files.file_data), JSON_UNQUOTE(JSON_EXTRACT(files.file_data, '$.filename')), '') USING utf8mb4) COLLATE utf8mb4_unicode_ci";
 
     /**
+     * The country of a file, if the database could not be upgraded
+     */
+    private const COUNTRY = "IF(JSON_VALID(user_data), JSON_UNQUOTE(JSON_EXTRACT(user_data, '$.country')), '')";
+
+    /**
      * If the database has the columns that make lists fast. Null if this is not known yet
      *
      * @var bool|null
@@ -725,7 +730,8 @@ class UploadHandler
     private function isWholeList(array $filters): bool
     {
         return in_array($filters['sort'], ['uploaded', 'owner'], true)
-            && $filters['search'] . $filters['type'] . $filters['user_id'] . ($filters['status'] ?? '') . ($filters['tag'] ?? '') === '';
+            && $filters['search'] . $filters['type'] . $filters['user_id'] . ($filters['status'] ?? '') . ($filters['tag'] ?? '')
+                . ($filters['country'] ?? '') . ($filters['from'] ?? '') . ($filters['to'] ?? '') === '';
     }
 
     /**
@@ -820,6 +826,24 @@ class UploadHandler
             $index = '';
         }
 
+        if (($filters['country'] ?? '') !== '') {
+            $conditions[] = $this->listColumn('country', self::COUNTRY) . ' = :country';
+            $values[':country'] = $filters['country'];
+            $index = '';
+        }
+
+        if (($filters['from'] ?? '') !== '') {
+            $conditions[] = 'files.uploaded_at >= :from';
+            $values[':from'] = $filters['from'];
+            $index = '';
+        }
+
+        if (($filters['to'] ?? '') !== '') {
+            $conditions[] = 'files.uploaded_at < :to';
+            $values[':to'] = date('Y-m-d', strtotime("{$filters['to']} +1 day"));
+            $index = '';
+        }
+
         if ($filters['user_id'] !== '') {
             $conditions[] = 'files.user_id = :user_id';
             $values[':user_id'] = $filters['user_id'];
@@ -899,51 +923,61 @@ class UploadHandler
     /**
      * Count the files of every day
      *
-     * @param int $days
-     *  The number of days, with today
+     * @param string $start
+     *  The first day
      * @return array
-     *  Return the number of files with the dates as keys
+     *  Return the number of files and their bytes with the dates as keys. Days without files
+     *  are missing
      */
-    public function countPerDay(int $days): array
+    public function countPerDay(string $start): array
     {
-        $dates = [];
+        $query = "SELECT DATE(uploaded_at) AS day, COUNT(*) AS total, %s AS bytes FROM files WHERE uploaded_at >= :start GROUP BY DATE(uploaded_at)";
 
-        for ($i = $days - 1; $i >= 0; $i--) {
-            $dates[date('Y-m-d', strtotime("-{$i} days"))] = 0;
+        try {
+            $this->runSince(sprintf($query, 'SUM(size)'), $start);
+        } catch (\PDOException) {
+            // The column is missing if the database could not be upgraded
+            $this->runSince(sprintf($query, '0'), $start);
         }
 
-        $this->db->prepare(
-            "SELECT DATE(uploaded_at) AS day, COUNT(*) AS total FROM files WHERE uploaded_at >= :start GROUP BY DATE(uploaded_at)"
-        );
-        $this->db->bind(":start", array_key_first($dates), \PDO::PARAM_STR);
-        $this->db->execute();
+        $days = [];
 
         foreach ($this->db->resultset() as $row) {
-            if (isset($dates[$row->day])) {
-                $dates[$row->day] = (int) $row->total;
-            }
+            $days[$row->day] = [(int) $row->total, (int) $row->bytes];
         }
 
-        return $dates;
+        return $days;
+    }
+
+    /**
+     * Run a query for the files since a day
+     *
+     * @param string $query
+     *  The SQL code
+     * @param string $start
+     *  The first day
+     * @return void
+     */
+    private function runSince(string $query, string $start): void
+    {
+        $this->db->prepare($query);
+        $this->db->bind(":start", $start, \PDO::PARAM_STR);
+        $this->db->execute();
     }
 
     /**
      * Count the files of every country
      *
-     * @param int $days
-     *  The number of days
+     * @param string $start
+     *  The first day
      * @return array
      *  Return the number of files with the country codes as keys, the highest first
      */
-    public function countPerCountry(int $days): array
+    public function countPerCountry(string $start): array
     {
-        $country = $this->listColumn('country', "IF(JSON_VALID(user_data), JSON_UNQUOTE(JSON_EXTRACT(user_data, '$.country')), '')");
+        $country = $this->listColumn('country', self::COUNTRY);
 
-        $this->db->prepare(
-            "SELECT {$country} AS code, COUNT(*) AS total FROM files WHERE uploaded_at >= :start GROUP BY code ORDER BY total DESC"
-        );
-        $this->db->bind(":start", date('Y-m-d H:i:s', time() - $days * 24 * 3600), \PDO::PARAM_STR);
-        $this->db->execute();
+        $this->runSince("SELECT {$country} AS code, COUNT(*) AS total FROM files WHERE uploaded_at >= :start GROUP BY code ORDER BY total DESC", $start);
 
         $countries = [];
 

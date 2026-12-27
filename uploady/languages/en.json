@@ -427,8 +427,6 @@
     "open_page": "Open page",
     "open_settings": "Open settings",
     "new_files_week": "Uploads in the last 7 days",
-    "uploads_30_days": "Uploads in the last 30 days",
-    "top_countries": "Countries in the last 30 days",
     "no_countries": "No countries are known yet.",
     "latest_files": "Latest files",
     "latest_users": "Latest users",
@@ -721,6 +719,15 @@
     "msg_code_published": "The version was published.",
     "msg_draft_deleted": "The changes were discarded.",
     "msg_code_too_long": "The code is too long. At most 500 KB are possible.",
-    "log_custom_code_restored": "Restored custom code"
+    "log_custom_code_restored": "Restored custom code",
+    "statistics": "Statistics",
+    "chart_period": "Period",
+    "chart_months": "12 months",
+    "chart_uploads": "Uploads",
+    "chart_show": "Show in the chart",
+    "chart_size": "Size",
+    "chart_files": "Files: {count}",
+    "chart_empty": "No uploads in this period.",
+    "chart_countries": "Countries"
   }
 }
