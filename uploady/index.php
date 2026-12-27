@@ -51,6 +51,9 @@ include_once 'components/header.php';
                 <strong><?= $lang['general']['drop_files'] ?></strong>
                 <span class="btn btn-primary"><?= $lang['general']['upload_select_title'] ?></span>
                 <span class="text-secondary small"><?= str_replace('{size}', $utils->html($max_size), $lang['general']['upload_limit']) ?></span>
+                <?php if ($max_days) : ?>
+                    <span class="text-secondary small"><?= str_replace('{days}', $max_days, $lang['general']['files_deleted_after']) ?></span>
+                <?php endif; ?>
             </label>
             <noscript><button class="btn btn-primary m-3" type="submit"><?= $lang['general']['upload_button_text'] ?></button></noscript>
         </form>

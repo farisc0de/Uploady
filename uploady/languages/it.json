@@ -287,7 +287,10 @@
     "enter_backup_code": "Inserisca uno dei codici salvati quando ha attivato la 2FA.",
     "use_backup_code": "Non ha accesso al telefono? Usi un codice di riserva",
     "use_phone": "Usa il codice del telefono",
-    "manage_2fa": "Gestisci"
+    "manage_2fa": "Gestisci",
+    "expiry_max": "Da 1 a {days} giorni dopo il caricamento",
+    "expiry_too_long": "Scelga un periodo tra 1 e {days} giorni. Non è stato modificato nulla.",
+    "files_deleted_after": "Eliminazione automatica dopo {days} giorno/i"
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -645,6 +648,9 @@
     "msg_too_many_passwords": "Troppe password errate. Riprovi più tardi.",
     "log_account_password_wrong": "Ha inserito una password attuale errata",
     "log_login_backup_code": "Accesso con un codice di riserva",
-    "log_account_backup_codes_created": "Ha creato nuovi codici di riserva"
+    "log_account_backup_codes_created": "Ha creato nuovi codici di riserva",
+    "max_days": "Giorni fino all'eliminazione",
+    "max_days_help": "I nuovi file vengono eliminati dopo questo numero di giorni dal caricamento. Gli utenti possono scegliere un periodo più breve, ma non più lungo. Lasci vuoto per nessun limite. I file esistenti non cambiano.",
+    "msg_invalid_days": "I giorni devono essere un numero intero fino a 9999."
   }
 }

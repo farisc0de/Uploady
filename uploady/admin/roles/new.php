@@ -17,6 +17,7 @@ include_once '../components/layout-header.php';
         <?= Form::input('role_name', $lang['admin']['role_name'], '', ['required' => true, 'maxlength' => 75]) ?>
         <?= Form::input('size_limit', $lang['admin']['size_limit'], '', ['required' => true, 'placeholder' => '150 MB'], $lang['admin']['size_limit_help']) ?>
         <?= Form::input('storage_limit', $lang['admin']['storage_limit'], '', ['placeholder' => $lang['admin']['no_limit']], $lang['admin']['storage_limit_help']) ?>
+        <?= Form::input('max_days', $lang['admin']['max_days'], '', ['type' => 'number', 'min' => 1, 'max' => 9999, 'placeholder' => $lang['admin']['no_limit']], $lang['admin']['max_days_help']) ?>
     </div>
 
     <div class="panel-foot">

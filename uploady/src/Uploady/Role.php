@@ -149,6 +149,38 @@ class Role
     }
 
     /**
+     * Read the number of days from a form
+     *
+     * @param mixed $days
+     *  The text of the field. An empty text means that there is no limit
+     * @return int|null
+     *  Return the days, 0 for no limit, or null if the text is not valid
+     */
+    public function parseMaxDays($days): ?int
+    {
+        $days = is_scalar($days) ? trim((string) $days) : 'invalid';
+
+        if ($days === '') {
+            return 0;
+        }
+
+        return preg_match('/^\d{1,4}$/D', $days) ? (int) $days : null;
+    }
+
+    /**
+     * Get the days after which the files of a role are deleted
+     *
+     * @param mixed $id
+     *  The role id
+     * @return int
+     *  Return 0 if there is no limit
+     */
+    public function getMaxDays($id): int
+    {
+        return (int) ($this->get($id)->max_days ?? 0);
+    }
+
+    /**
      * Create a new role
      *
      * @param mixed $title
@@ -157,14 +189,17 @@ class Role
      *  The largest file
      * @param string $storage_limit
      *  The space for all files of a user, or an empty text
+     * @param int $max_days
+     *  The days after which files are deleted, or 0
      * @return bool
      *  No return value
      */
-    public function createRole($title, $size_limit, $storage_limit = '')
+    public function createRole($title, $size_limit, $storage_limit = '', $max_days = 0)
     {
         $this->db->prepare("INSERT INTO roles 
-        (title, size_limit, storage_limit) VALUES (:title, :limit, :storage)");
+        (title, size_limit, storage_limit, max_days) VALUES (:title, :limit, :storage, :days)");
 
+        $this->db->bind(":days", $max_days, \PDO::PARAM_INT);
         $this->db->bind(":title", $title, \PDO::PARAM_STR);
         $this->db->bind(":storage", $storage_limit, \PDO::PARAM_STR);
         $this->db->bind(":limit", $size_limit, \PDO::PARAM_STR);
@@ -181,16 +216,19 @@ class Role
      *  The largest file
      * @param string $storage_limit
      *  The space for all files of a user, or an empty text
+     * @param int $max_days
+     *  The days after which files are deleted, or 0
      * @param mixed $id
      *  The role id
      * @return bool
      *  return true if the role is updated
      */
-    public function updateRole($title, $size_limit, $storage_limit, $id)
+    public function updateRole($title, $size_limit, $storage_limit, $max_days, $id)
     {
         $this->db->prepare("UPDATE roles SET
-         title = :title, size_limit = :limit, storage_limit = :storage WHERE id = :id");
+         title = :title, size_limit = :limit, storage_limit = :storage, max_days = :days WHERE id = :id");
 
+        $this->db->bind(":days", $max_days, \PDO::PARAM_INT);
         $this->db->bind(":title", $title, \PDO::PARAM_STR);
         $this->db->bind(":storage", $storage_limit, \PDO::PARAM_STR);
         $this->db->bind(":limit", $size_limit, \PDO::PARAM_STR);

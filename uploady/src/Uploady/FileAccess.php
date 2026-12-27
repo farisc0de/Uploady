@@ -16,7 +16,7 @@ class FileAccess
     /**
      * Seconds in which a visitor can resume a download without counting it again
      */
-    private const RESUME_TIME = 24 * 3600;
+    public const RESUME_TIME = 24 * 3600;
 
     /**
      * Wrong passwords that a visitor can enter in 15 minutes
@@ -137,6 +137,25 @@ class FileAccess
     public function maxDownloads($file): int
     {
         return (int) (json_decode($file->file_settings, true)['delete_at']['downloads'] ?? 0);
+    }
+
+    /**
+     * Get the longest time that the owner can keep a file
+     *
+     * A new limit of the role does not change files that already have more time.
+     *
+     * @param array $settings
+     *  The settings of the file
+     * @param int $role_days
+     *  The limit of the role
+     * @return int
+     *  Return the days after the upload or 0 if there is no limit
+     */
+    public static function maxDays(array $settings, int $role_days): int
+    {
+        $days = (int) ($settings['delete_at']['days'] ?? 0);
+
+        return $role_days > 0 && $days > 0 ? max($role_days, $days) : 0;
     }
 
     /**

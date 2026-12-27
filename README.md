@@ -316,6 +316,24 @@ ls -la /var/run/clamav/clamd.sock
 echo 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' | clamdscan -
 ```
 
+## Deleting Expired Files
+
+Files that reached their last day or their download limit can't be opened any more. Uploady deletes them about once an hour while people visit the website, so you do not have to set anything up.
+
+If they must be deleted on time without visitors, run this script in a scheduled task. Use the user of the web server, for example with `sudo crontab -u www-data -e`:
+
+```
+*/15 * * * * php /path/to/uploady/bin/delete-expired-files.php > /dev/null
+```
+
+With Docker, add this to the crontab of the host:
+
+```
+*/15 * * * * docker exec uploady php /var/www/html/bin/delete-expired-files.php > /dev/null
+```
+
+In the admin panel, you can choose for each role after how many days new files are deleted, for example 7 days for guests. Users can choose a shorter time, but not a longer one. Files that were uploaded before are not changed.
+
 ## Finding Leftover Files
 
 Versions before v3.1.5 removed a deleted file from the database but could leave it on disk, still reachable by its direct link. To list those files, run this in the `uploady/` directory:

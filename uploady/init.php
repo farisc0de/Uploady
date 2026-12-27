@@ -37,13 +37,13 @@ if (ENVIRONMENT != "installation") {
         'login.php',
         'auth.php',
         'logout.php',
-        'bin/list-orphaned-files.php',
     );
 
     if (
         $st['maintenance_mode'] == 1 &&
         !in_array($current_script, $maintenance_pages) &&
-        !str_starts_with($current_script, 'admin/')
+        !str_starts_with($current_script, 'admin/') &&
+        !str_starts_with($current_script, 'bin/')
     ) {
         $utils->redirect($utils->siteUrl('/maintenance.php'));
     }

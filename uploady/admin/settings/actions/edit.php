@@ -9,6 +9,7 @@ $upload = new \Farisc0de\PhpFileUploading\Upload(new \Farisc0de\PhpFileUploading
 // Only switches are recorded with their value, because other settings can be secret
 $log_changes = function () use ($db, $st, $settings, $data) {
     $new_settings = $settings->getSettings();
+    unset($new_settings['last_cleanup'], $new_settings['php_timezone']);
     $hidden = array_filter(array_keys($new_settings), fn($key) => !str_ends_with($key, '_status') && !in_array($key, [
         'public_upload', 'disable_signup', 'virus_scanner', 'maintenance_mode', 'log_days', 'brand_color'
     ], true));

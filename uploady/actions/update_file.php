@@ -33,11 +33,18 @@ if (in_array($_GET['action'] ?? '', ['delete_settings', 'password', 'tags', 'com
     $msg = 'file_settings_saved';
 
     if ($_GET['action'] === 'delete_settings') {
+        $days = max(0, (int) ($_POST['days'] ?? 0));
+        $max_days = Uploady\FileAccess::maxDays($settings, $role->getMaxDays($_SESSION['user_role']));
+
+        if ($max_days && ($days === 0 || $days > $max_days)) {
+            $utils->redirect($utils->siteUrl('/edit.php?file_id=' . urlencode($file->file_id) . '&msg=expiry_too_long'));
+        }
+
         // The new limit is not reached yet
         unset($settings['limit_reached_at']);
 
         $settings['delete_at'] = [
-            "days" => max(0, (int) $_POST['days']),
+            "days" => $days,
             "downloads" => max(0, (int) $_POST['downloads']),
         ];
     } elseif ($_GET['action'] === 'comments') {

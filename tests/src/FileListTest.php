@@ -111,9 +111,9 @@ final class FileListTest extends TestCase
     {
         $bob = $this->addFiles();
         $admin = $this->admin();
-        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags');
+        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry');
         $this->assertLists($bob, $admin);
-        $this->app->query('ALTER TABLE files DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN country');
+        $this->app->query('ALTER TABLE files DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
         $this->assertLists($bob, $admin);
         self::assertSame(200, $admin->get('admin/index.php')->status);
     }
@@ -137,7 +137,7 @@ final class FileListTest extends TestCase
     public function testStrangeDataDoesNotStopTheUpgrade(): void
     {
         $this->addFiles();
-        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN country');
+        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
         $rows = ['not json', '{"filename":null}', '{"filename":123}', '{}', '{"filename":"' . str_repeat('x', 400) . '.txt"}', '{"filename":"\ud83d\udc4d.txt"}'];
 
         foreach (array_values($this->files) as $i => $id) {
@@ -147,7 +147,7 @@ final class FileListTest extends TestCase
         $this->app->query("UPDATE settings SET setting_value = '12' WHERE setting_key = 'db_version'");
         $this->guest()->get('login.php');
 
-        self::assertSame('15', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('16', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertSame(255, mb_strlen($this->app->value('SELECT filename FROM files WHERE file_id = ?', [array_values($this->files)[4]])));
         self::assertStringContainsString('United States', $this->admin()->get('admin/index.php')->body);
     }

@@ -143,7 +143,7 @@ try {
         $fileSettings = [
             'delete_at' => [
                 'downloads' => 0,
-                'days' => 0,
+                'days' => $role->getMaxDays($_SESSION['user_role']),
             ],
         ];
 
