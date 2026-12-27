@@ -23,7 +23,7 @@ It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation): [web server](#standard-installation), [Nginx](#nginx), [Docker](#docker-deployment), [first steps](#first-steps)
-- [Configuration](#configuration)
+- [Configuration](#configuration): [proxies](#proxies)
 - [Updating](#updating)
 - [Guides](#guides): [upload requests](#upload-requests), [large files](#large-files), [deleting expired files](#deleting-expired-files), [two-factor authentication](#two-factor-authentication), [custom code](#custom-css-and-javascript), [languages](#languages), [virus scanner](#clamav-integration-optional), [leftover files](#finding-leftover-files)
 - [API](#api-usage)
@@ -180,11 +180,11 @@ These settings of the `.env` file are optional:
 | `UPLOADY_UPLOADS_PATH` | a Docker volume | Directory of the host for the uploaded files |
 | `UPLOADY_MYSQL_DB` | `uploady` | Name of the database |
 | `UPLOADY_UID`, `UPLOADY_GID` | `33` | User and group that own the uploaded files |
-| `UPLOADY_HASH_FILENAMES`, `UPLOADY_CLAMAV_SOCKET` | | See [Configuration](#configuration) |
+| `UPLOADY_HASH_FILENAMES`, `UPLOADY_CLAMAV_SOCKET`, `UPLOADY_TRUSTED_PROXIES` | | See [Configuration](#configuration) |
 
 The image is also published as [`ghcr.io/farisc0de/uploady`](https://github.com/farisc0de/Uploady/pkgs/container/uploady). It is configured with the variables in [Configuration](#configuration).
 
-If a proxy handles HTTPS for the container, it must send the header `X-Forwarded-Proto: https`. Then the session cookie is only sent over HTTPS.
+If there is a proxy in front of the container, see [Proxies](#proxies).
 
 ### First Steps
 
@@ -213,8 +213,37 @@ Uploady reads these environment variables. If you don't use them, change the val
 | `UPLOADY_HASH_FILENAMES` | `true` | Set it to `false` to keep the original filenames in the direct links |
 | `UPLOADY_MAX_SIZE` | `1 GB` | Largest file if the role of a user does not exist any more. The normal limits are in the roles |
 | `UPLOADY_CLAMAV_SOCKET` | `/var/run/clamav/clamd.sock` | [Socket or address of ClamAV](#configure-uploady-for-clamav). It is not in `config/config.php` |
+| `UPLOADY_TRUSTED_PROXIES` | private addresses and Cloudflare | [Proxies](#proxies) that can send the address of a visitor. It is not in `config/config.php` |
 
 Everything else is in the admin panel.
+
+### Proxies
+
+If there is a proxy, load balancer or CDN in front of your website, Uploady needs the address of the visitor from it. Otherwise all visitors seem to have the same address and share the limits for wrong passwords and reports.
+
+- **Cloudflare**, and proxies with a private address like `10.0.0.2` or in a Docker network, work without any configuration
+- **For other proxies**, set `UPLOADY_TRUSTED_PROXIES` to their addresses or networks, for example `203.0.113.10,198.51.100.0/24`. This replaces the normal list
+- **If there is no proxy** and visitors connect from a private network, use `none`. Then nobody can send a wrong address
+
+The proxy must add the address to the header `X-Forwarded-For`, or send it as `X-Real-IP`. If it handles HTTPS, it must also send `X-Forwarded-Proto: https`, so the session cookie is only sent over HTTPS. This is an example for Nginx:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 10m;
+}
+```
+
+To check it, log in and open **Activity** in the admin panel. It shows the address of the visitor, and the address of the proxy in brackets.
+
+If you can't set environment variables, add this line to `config/config.php`:
+
+```php
+define("TRUSTED_PROXIES", "203.0.113.10");
+```
 
 ## Updating
 

@@ -39,34 +39,17 @@ class DataCollection
     }
 
     /**
-     * Function to collect the user IP
+     * Get the IP address of the visitor
      *
      * @return string
-     *  The user IP or fallback to server variable
+     *  The address. Visitors can't choose it, see ClientAddress
      **/
     public function collectIP(): string
     {
-        $headers = [
-            'HTTP_CF_CONNECTING_IP',
-            'HTTP_X_FORWARDED_FOR',
-            'HTTP_X_REAL_IP',
-            'HTTP_CLIENT_IP',
-            'REMOTE_ADDR'
-        ];
+        // Older config files do not have the constant
+        $proxies = defined('TRUSTED_PROXIES') ? TRUSTED_PROXIES : getenv('UPLOADY_TRUSTED_PROXIES');
 
-        foreach ($headers as $header) {
-            if (!empty($_SERVER[$header])) {
-                $ip = $_SERVER[$header];
-                if (strpos($ip, ',') !== false) {
-                    $ip = trim(explode(',', $ip)[0]);
-                }
-                if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                    return $ip;
-                }
-            }
-        }
-
-        return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        return ClientAddress::find($_SERVER, is_string($proxies) ? $proxies : null);
     }
 
     /**
