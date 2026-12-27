@@ -67,7 +67,13 @@ class Cleanup
             }
 
             try {
-                if ($this->claim() && $this->deleteExpired(self::BATCH) === self::BATCH) {
+                if (!$this->claim()) {
+                    return;
+                }
+
+                (new PartialUploads($this->db, $this->utils))->deleteOld();
+
+                if ($this->deleteExpired(self::BATCH) === self::BATCH) {
                     // There are probably more, so the next run is in a minute
                     $this->saveTime(time() - self::INTERVAL + 60);
                 }
@@ -91,6 +97,7 @@ class Cleanup
             $total += $deleted;
         }
 
+        (new PartialUploads($this->db, $this->utils))->deleteOld();
         $this->saveTime(time());
 
         return $total;

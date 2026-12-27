@@ -210,7 +210,9 @@ Uploady reads these environment variables. If you don't use them, change the val
 | `UPLOADY_HASH_FILENAMES` | `true` | Set it to `false` to keep the original filenames in the direct links |
 | `UPLOADY_CLAMAV_SOCKET` | `/var/run/clamav/clamd.sock` | [Socket or address of ClamAV](#configure-uploady-for-clamav). It is not in `config/config.php` |
 
-The size and storage limits of the roles are in the admin panel. All guests share the storage limit of their role. PHP must allow them too, so check `upload_max_filesize` and `post_max_size` in your `php.ini`.
+The size and storage limits of the roles are in the admin panel. All guests share the storage limit of their role.
+
+The upload page sends large files in parts of 5 MB or less, so they can be larger than `upload_max_filesize` and `post_max_size` in your `php.ini`, and an upload continues after a lost connection. The API and browsers without JavaScript send a file in one piece, so PHP must allow its whole size.
 
 ## Custom CSS and JavaScript
 

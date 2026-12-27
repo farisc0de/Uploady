@@ -49,8 +49,9 @@ if ($root === false) {
 $on_disk = [];
 
 foreach (new FilesystemIterator($root) as $folder) {
-    // The settings folder holds the website logo and favicon.
-    if (!$folder->isDir() || $folder->getFilename() == 'settings') {
+    // The settings folder holds the website logo and favicon, and the partial folder
+    // holds running uploads.
+    if (!$folder->isDir() || in_array($folder->getFilename(), ['settings', Uploady\PartialUploads::FOLDER], true)) {
         continue;
     }
 

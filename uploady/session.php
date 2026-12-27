@@ -74,11 +74,14 @@ if (isset($_SESSION)) {
     if (!isset($_SESSION['last_token_refresh'])) {
         $_SESSION['last_token_refresh'] = time();
         session_regenerate_id(true);
-    } else {
-        if (time() - $_SESSION['last_token_refresh'] > 300) {
-            $_SESSION['last_token_refresh'] = time();
-            session_regenerate_id(true);
-        }
+    } elseif (time() - $_SESSION['last_token_refresh'] > 300 && !isset($_SESSION['replaced_at'])) {
+        $_SESSION['last_token_refresh'] = time();
+
+        // Other requests of the browser can arrive with the old id, for example parts of an
+        // upload. If it was deleted, they would get a new session and log the user out
+        $_SESSION['replaced_at'] = time();
+        session_regenerate_id(false);
+        unset($_SESSION['replaced_at']);
     }
 }
 

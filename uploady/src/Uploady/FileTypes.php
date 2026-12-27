@@ -89,11 +89,17 @@ class FileTypes
      *
      * @param string $size_limit
      *  The limit of Uploady, for example 150 MB
+     * @param bool $in_parts
+     *  Files that arrive in several parts can be larger than the limits of PHP
      * @return float
      *  Return the limit in bytes. It is lower if PHP only accepts smaller files
      */
-    public static function maxSize($size_limit): float
+    public static function maxSize($size_limit, $in_parts = false): float
     {
+        if ($in_parts) {
+            return (new Utility())->sizeInBytes($size_limit);
+        }
+
         $limits = [
             (new Utility())->sizeInBytes($size_limit),
             ini_parse_quantity(ini_get('upload_max_filesize')),
@@ -120,12 +126,14 @@ class FileTypes
      *
      * @param string $size_limit
      *  The limit of the role, for example 150 MB
+     * @param bool $in_parts
+     *  Files can arrive in several parts
      * @return string
      *  Return the size, for example 1.5 MB
      */
-    public static function maxSizeText($size_limit): string
+    public static function maxSizeText($size_limit, $in_parts = false): string
     {
-        return self::sizeText(self::maxSize($size_limit));
+        return self::sizeText(self::maxSize($size_limit, $in_parts));
     }
 
     /**

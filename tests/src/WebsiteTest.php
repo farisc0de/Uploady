@@ -149,7 +149,7 @@ final class WebsiteTest extends TestCase
 
         try {
             self::assertStringContainsString('Up to 500 KB per file', $this->guest()->get('index.php')->body);
-            self::assertStringContainsString('Up to 2 MB per file', $this->loggedInUser('bob')->get('index.php')->body);
+            self::assertStringContainsString('Up to 150 MB per file', $this->loggedInUser('bob')->get('index.php')->body);
         } finally {
             $this->app->query("UPDATE roles SET size_limit = '50 MB' WHERE id = 2");
         }

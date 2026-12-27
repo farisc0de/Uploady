@@ -290,7 +290,8 @@
     "manage_2fa": "إدارة",
     "expiry_max": "من 1 إلى {days} يومًا بعد الرفع",
     "expiry_too_long": "اختر مدة بين 1 و{days} يومًا. لم يتغير شيء.",
-    "files_deleted_after": "حذف تلقائي بعد {days} يوم"
+    "files_deleted_after": "حذف تلقائي بعد {days} يوم",
+    "upload_reconnecting": "انقطع الاتصال. جارٍ إعادة المحاولة…"
   },
   "features": {
     "expiry": "ملفات تُحذف تلقائيًا",

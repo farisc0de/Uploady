@@ -26,6 +26,7 @@ include_once 'components/header.php';
                             'upload_waiting',
                             'upload_checking',
                             'upload_failed',
+                            'upload_reconnecting',
                             'storage_full',
                             'file_deleted_failed',
                         ])), JSON_HEX_TAG); ?>;
@@ -41,7 +42,7 @@ include_once 'components/header.php';
             <?php endif; ?>
         </div>
 
-    <section class="panel uploader" data-uploader data-url="<?= $utils->siteUrl('/actions/upload_file.php') ?>" data-delete-url="<?= $utils->siteUrl('/actions/delete_file.php') ?>" data-max-size="<?= $max_bytes ?>" data-free="<?= $storage['free'] ?? '' ?>" data-extensions="<?= implode(',', Uploady\FileTypes::extensions()) ?>">
+    <section class="panel uploader" data-uploader data-url="<?= $utils->siteUrl('/actions/upload_file.php') ?>" <?= $is_database_ready ? 'data-part-url="' . $utils->siteUrl('/actions/upload_part.php') . '" data-part-size="' . Uploady\PartialUploads::partSize() . '"' : '' ?> data-delete-url="<?= $utils->siteUrl('/actions/delete_file.php') ?>" data-max-size="<?= $max_bytes ?>" data-free="<?= $storage['free'] ?? '' ?>" data-extensions="<?= implode(',', Uploady\FileTypes::extensions()) ?>">
         <?= $utils->input('csrf', $_SESSION['csrf']); ?>
 
         <form method="post" action="<?= $utils->siteUrl('/actions/upload_file.php') ?>" enctype="multipart/form-data">
