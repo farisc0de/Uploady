@@ -72,7 +72,7 @@ It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and
 
 ### Design
 
-- **English, Arabic, Spanish, Italian and Russian**, with right-to-left support. You can add more languages and change every text
+- **Multi-language support**, with right-to-left support. You can add more languages and change every text
 - **Light and dark mode**, on computers and phones
 - **Your own brand color, logo, favicon, CSS and JavaScript**
 
@@ -405,7 +405,7 @@ The whole file is sent in one request. The limits of your role are used, also th
 
 ```json
 {
-  "filename": "b125c3a1031f6af6....jpg",
+  "filename": "file.jpg",
   "filehash": "64764c0476b51429...",
   "filesize": "1.50 MB",
   "uploaddate": "2026-12-24 12:00:00",
@@ -421,7 +421,6 @@ The whole file is sent in one request. The limits of your role are used, also th
 }
 ```
 
-- `filename` is a new random name. The API does not keep the original name
 - `filehash` is the SHA-256 hash of the file
 - `qrcode` is the address of an image at quickchart.io. If you open it, this service learns the link of the file
 
@@ -431,7 +430,7 @@ The whole file is sent in one request. The limits of your role are used, also th
 curl 'https://yourdomain.com/api/list/7493113c2ea58a45...'
 ```
 
-This does not need an API key. The response has the status `200` and the same fields, without `user_id`, `deletelink` and `editlink`. Files from the upload page have `filetype` and `fileurl` instead of `filemime`.
+This does not need an API key. The response has the status `200` and the same fields, without `user_id`, `deletelink` and `editlink`.
 
 ### Errors
 
@@ -458,7 +457,7 @@ The pages of Uploady load no scripts, fonts or images from other servers, unless
 | Email address and text of people who report a file | An admin deletes the report |
 | Activity log with usernames and IP addresses | 365 days. You can change this in the settings |
 
-**The country is looked up at another service.** The server sends the IP address of the uploader to [country.is](https://country.is), or to [ipapi.co](https://ipapi.co) if the first one does not answer. Private addresses are not sent.
+**The country is looked up at another service.** The server sends the IP address of the uploader to [country.is](https://country.is), or to [ipapi.co](https://ipapi.co) if the first one does not answer. Private addresses are not sent. You can turn this off under **Settings → External services**.
 
 ## Development
 
