@@ -1,5 +1,71 @@
 # Changelog
 
+## [4.0.0] - 2026-12-27
+
+Major release that closes security gaps and fixes broken features. Some defaults are stricter: see the migration guide below.
+
+### Security
+- `UploadManager` rejects uploads when the virus scan fails (`ValidationException::CODE_SCAN_FAILED`). Call `setAllowUploadOnScanError(true)` to accept them
+- `LocalStorage` throws `StorageException` for paths containing `..` segments and refuses to delete its root directory
+- `FileRateLimiter` checks and records hits under one lock, so parallel requests can no longer exceed the limit
+- SVG and XML are no longer in the default filter because browsers execute scripts in them. Use `Upload::allowFileType()` to allow them
+- `UploadResult::toArraySafe()` and `toJsonSafe()` escape every string, including validation errors and metadata
+- Generated user IDs are stored under `UploadManager::SESSION_USER_ID_KEY` instead of `$_SESSION['user_id']`. An ID the application keeps in `user_id` is still used
+- File IDs from `Upload::generateFileID()` and hashed filenames use secure random bytes instead of the current time
+- The `.htaccess` in upload folders blocks scripts such as `x.php` and `x.php.jpg`, and works on Apache 2.4 without `mod_access_compat`. Call `Utility::secureDirectory()` to update existing folders
+- Forbidden filenames are matched without regard to case
+- QR codes are disabled by default, because loading one sends the download link to a third party
+
+### Added
+- `PsrLoggerAdapter` to use any PSR-3 logger, such as Monolog
+- `setQrCodeService()` on `Upload`, `UploadManager` and `UploadResult`
+- `Upload::allowFileType()`
+- `UploadManager::setOverwriteExisting()`
+
+### Changed
+- `UploadManager` rejects a file whose name is already stored (`StorageException::CODE_FILE_EXISTS`) when filename hashing is off. Call `setOverwriteExisting(true)` to replace it
+- `FilenameValidator` accepts apostrophes. Escape filenames when you print them in HTML
+- The image, document and archive size limits in `filter.json` are now applied; these files previously got the 50 MB default
+- `setSizeLimit()` and the constructor size take precedence over the limits in `filter.json`
+- A stored file is removed when an `AFTER_UPLOAD` listener throws
+
+### Fixed
+- `ClamAvScanner` crash when only a TCP host and port are configured
+- `ClamAvScanner` streams files to `clamd` instead of sending their path, which failed for PHP's temporary upload files and for remote hosts
+- `ClamAvScanner` waiting forever when `clamd` accepts a connection but does not answer
+- `Upload` crash when the form is submitted without a file
+- Files left on disk when the link configuration is incomplete
+- `Image`: GIF output, GIF to WebP conversion, `top-left` watermarks, the `jpg` format, WebP transparency, resizing very thin images, and lowering of a higher `memory_limit`
+- `LocalStorage::listContents()` crash on deep listings
+- Valid Markdown, RTF, WAV, RAR and ICO files rejected by the MIME check
+- False "Size discrepancy" messages in the error log
+- `indexSingle.php` and `indexMulti.php` examples
+- `composer test` failing to start
+- `Utility::setPhpIniSettings()` replacing the whole `php.ini` instead of updating the given settings
+- `FilenameValidator` missing path traversal with backslashes
+- Missing `Retry-After` header on rate-limited results
+- `UploadManager` reports empty files as empty instead of failing the MIME check
+- Direct links and public URLs with spaces or special characters
+- `createUploadFolder()`, `isFile()` and `isDir()` with names containing `&` or other HTML characters
+- `Utility::setPhpIniSettings()` failing for settings that only `php.ini` can change, such as `upload_max_filesize`
+
+### Dependencies
+- Updated PHPUnit and PHP_CodeSniffer to versions without known security advisories (development only)
+
+### Migration Guide
+
+Users upgrading from 3.x should note:
+
+1. Uploads are rejected when the virus scan fails. Make sure ClamAV is reachable, or call `setAllowUploadOnScanError(true)`
+2. SVG and XML uploads are rejected. Call `allowFileType()` if you need them
+3. Images are limited to 10 MB, documents to 20 MB and archives to 200 MB unless you call `setSizeLimit()`
+4. With filename hashing off, uploads no longer replace existing files unless you call `setOverwriteExisting(true)`
+5. Results have no `qrcode` link, and `Upload::generateQrCode()` throws, until you call `setQrCodeService('https://quickchart.io/qr')` or use your own service
+6. If you read the library's generated ID from `$_SESSION['user_id']`, read `$_SESSION[UploadManager::SESSION_USER_ID_KEY]` instead
+7. Run `(new Utility())->secureDirectory($path)` on existing upload folders. It replaces their `.htaccess`
+8. Folders created by `createUploadFolder()` with `&` in the name exist on disk as `&amp;`. Rename them
+9. Direct links and public URLs are now URL-encoded. Remove any encoding you added yourself
+
 ## [3.0.0] - 2026-01-10
 
 Major release introducing production-ready features including custom exceptions, PSR-3 logging, event system, storage abstraction, rate limiting, and virus scanning.

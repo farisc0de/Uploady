@@ -12,7 +12,7 @@ use GdImage;
  * Provides comprehensive image manipulation functionality including
  * resizing, cropping, watermarking, and format conversion.
  *
- * @version 2.6.0
+ * @version 4.0.0
  * @category File_Upload
  * @package PhpFileUploading
  * @author fariscode <farisksa79@gmail.com>
@@ -118,13 +118,12 @@ class Image
             // Determine output format and function
             $outputMime = $mimeType;
             if ($outputFormat !== null) {
-                $outputMime = "image/{$outputFormat}";
+                $outputMime = $this->formatToMime($outputFormat);
                 if (!isset(self::SUPPORTED_TYPES[$outputMime])) {
                     throw new RuntimeException("Unsupported output format: {$outputFormat}");
                 }
             }
 
-            $outputFunc = self::SUPPORTED_TYPES[$outputMime]['output'];
             $normalizedQuality = $this->normalizeQuality($quality, $outputMime);
 
             // Handle transparency for PNG images
@@ -134,7 +133,7 @@ class Image
             }
 
             // Save with specified quality
-            $result = $outputFunc($srcImage, $destination, $normalizedQuality);
+            $result = $this->saveImage($srcImage, $destination, $outputMime, $normalizedQuality);
 
             if (!$result) {
                 throw new RuntimeException("Failed to save compressed image");
@@ -182,8 +181,8 @@ class Image
 
         // Calculate new dimensions
         $ratio = min($maxWidth / $width, $maxHeight / $height);
-        $newWidth = (int)($width * $ratio);
-        $newHeight = (int)($height * $ratio);
+        $newWidth = max(1, (int)($width * $ratio));
+        $newHeight = max(1, (int)($height * $ratio));
 
         $srcImage = null;
         $dstImage = null;
@@ -203,8 +202,8 @@ class Image
                 throw new RuntimeException("Failed to create destination image resource");
             }
 
-            // Handle transparency for PNG and GIF images
-            if ($mimeType === 'image/png' || $mimeType === 'image/gif') {
+            // Handle transparency for PNG, GIF and WebP images
+            if (in_array($mimeType, ['image/png', 'image/gif', 'image/webp'], true)) {
                 imagealphablending($dstImage, false);
                 imagesavealpha($dstImage, true);
                 $transparent = imagecolorallocatealpha($dstImage, 0, 0, 0, 127);
@@ -228,9 +227,8 @@ class Image
             }
 
             // Save
-            $outputFunc = self::SUPPORTED_TYPES[$mimeType]['output'];
             $normalizedQuality = $this->normalizeQuality($quality, $mimeType);
-            $result = $outputFunc($dstImage, $destination, $normalizedQuality);
+            $result = $this->saveImage($dstImage, $destination, $mimeType, $normalizedQuality);
 
             if (!$result) {
                 throw new RuntimeException("Failed to save resized image");
@@ -290,6 +288,8 @@ class Image
             // Calculate position
             $x = $y = $padding;
             switch ($position) {
+                case 'top-left':
+                    break;
                 case 'top-right':
                     $x = $sourceInfo[0] - $watermarkInfo[0] - $padding;
                     break;
@@ -312,7 +312,7 @@ class Image
             if ($opacity < 100) {
                 imagealphablending($watermarkImage, false);
                 imagesavealpha($watermarkImage, true);
-                imagefilter($watermarkImage, IMG_FILTER_COLORIZE, 0, 0, 0, (127 * (100 - $opacity)) / 100);
+                imagefilter($watermarkImage, IMG_FILTER_COLORIZE, 0, 0, 0, (int)((127 * (100 - $opacity)) / 100));
             }
 
             // Preserve transparency in the source image if it's PNG
@@ -336,9 +336,8 @@ class Image
             }
 
             // Save result
-            $outputFunc = self::SUPPORTED_TYPES[$sourceInfo['mime']]['output'];
             $quality = self::DEFAULT_QUALITY[$sourceInfo['mime']] ?? 85;
-            $result = $outputFunc($sourceImage, $destination, $quality);
+            $result = $this->saveImage($sourceImage, $destination, $sourceInfo['mime'], $quality);
 
             if (!$result) {
                 throw new RuntimeException("Failed to save watermarked image");
@@ -361,7 +360,7 @@ class Image
      *
      * @param string $source Source image path
      * @param string $destination Destination image path
-     * @param string $format Output format (jpeg, png, gif, webp)
+     * @param string $format Output format (jpg, jpeg, png, gif, webp)
      * @param int $quality Output quality
      * @return bool True if successful
      * @throws RuntimeException If conversion fails
@@ -372,10 +371,7 @@ class Image
         string $format,
         int $quality = 85
     ): bool {
-        $format = strtolower($format);
-        $outputMime = "image/{$format}";
-
-        if (!isset(self::SUPPORTED_TYPES[$outputMime])) {
+        if (!isset(self::SUPPORTED_TYPES[$this->formatToMime($format)])) {
             throw new InvalidArgumentException("Unsupported output format: {$format}");
         }
 
@@ -416,9 +412,8 @@ class Image
             }
 
             // Save result
-            $outputFunc = self::SUPPORTED_TYPES[$imageInfo['mime']]['output'];
             $quality = self::DEFAULT_QUALITY[$imageInfo['mime']] ?? 85;
-            $result = $outputFunc($image, $destination, $quality);
+            $result = $this->saveImage($image, $destination, $imageInfo['mime'], $quality);
 
             if (!$result) {
                 throw new RuntimeException("Failed to save filtered image");
@@ -549,7 +544,9 @@ class Image
 
         // Set memory limit temporarily for large images
         $memoryLimit = ini_get('memory_limit');
-        ini_set('memory_limit', '256M');
+        if ($memoryLimit !== '-1' && (new Utility())->sizeInBytes($memoryLimit) < 256 * 1024 * 1024) {
+            ini_set('memory_limit', '256M');
+        }
 
         try {
             // Suppress warnings and convert to exceptions
@@ -570,6 +567,34 @@ class Image
             // Restore original memory limit
             ini_set('memory_limit', $memoryLimit);
         }
+    }
+
+    /**
+     * Save an image in the given format
+     */
+    private function saveImage(GdImage $image, string $destination, string $mimeType, int $quality): bool
+    {
+        // GIF has no quality setting
+        if ($mimeType === 'image/gif') {
+            return imagegif($image, $destination);
+        }
+
+        // WebP cannot store palette images, which is what GIF files are loaded as
+        if ($mimeType === 'image/webp' && !imageistruecolor($image)) {
+            imagepalettetotruecolor($image);
+        }
+
+        return self::SUPPORTED_TYPES[$mimeType]['output']($image, $destination, $quality);
+    }
+
+    /**
+     * Get the MIME type for an output format name
+     */
+    private function formatToMime(string $format): string
+    {
+        $format = strtolower($format);
+
+        return 'image/' . ($format === 'jpg' ? 'jpeg' : $format);
     }
 
     /**

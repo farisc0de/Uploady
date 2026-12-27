@@ -27,7 +27,7 @@ class ActivityLog
         ],
         'users' => ['user_created', 'user_updated', 'user_deleted', 'role_created', 'role_updated', 'role_deleted'],
         'files' => ['file_deleted', 'file_blocked', 'file_unblocked', 'comment_deleted', 'report_dismissed', 'report_reopened', 'report_deleted'],
-        'settings' => ['settings_updated', 'custom_code_updated'],
+        'settings' => ['settings_updated', 'custom_code_updated', 'custom_code_restored'],
         'content' => [
             'page_created', 'page_updated', 'page_deleted', 'translation_added', 'translation_updated',
             'translation_deleted', 'language_enabled', 'language_disabled', 'language_updated',

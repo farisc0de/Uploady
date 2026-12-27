@@ -14,7 +14,7 @@ Production-ready PHP library for secure file uploads with validation, virus scan
 - **Storage Abstraction**: Local storage with Flysystem-compatible interface for cloud providers
 - **Event System**: Hook into upload lifecycle with event listeners
 - **Image Processing**: Resize, compress, watermark, and convert images
-- **Logging**: PSR-3 compatible logging interface
+- **Logging**: File logger included, PSR-3 loggers supported through an adapter
 - **Multi-File Upload**: Handle single and multiple file uploads
 
 ## Requirements
@@ -132,17 +132,28 @@ if (!$result->isAllowed()) {
 
 use Farisc0de\PhpFileUploading\Security\ClamAvScanner;
 
-$scanner = new ClamAvScanner(
-    socketPath: '/var/run/clamav/clamd.sock'
-);
+$scanner = new ClamAvScanner(socketPath: '/var/run/clamav/clamd.sock');
+// or over TCP: new ClamAvScanner(host: '127.0.0.1', port: 3310)
 
-if ($scanner->isAvailable()) {
-    $result = $scanner->scan($file->getTempName());
-    
-    if ($result->isInfected()) {
-        die('Virus detected: ' . $result->getVirusName());
-    }
+$result = $scanner->scan($file->getTempName());
+
+if ($result->isInfected()) {
+    die('Virus detected: ' . $result->getVirusName());
 }
+
+if (!$result->isClean()) {
+    die('The file could not be scanned');
+}
+```
+
+Files are streamed to `clamd`, so it can run on another host. Files above its `StreamMaxLength` cannot be scanned.
+Large files can take a while: raise the `timeout` argument (30 seconds by default) if needed.
+
+`UploadManager` rejects an upload when the scan cannot be completed, for example because ClamAV is down.
+To accept unscanned files instead:
+
+```php
+$uploadManager->setAllowUploadOnScanError(true);
 ```
 
 ### Event System
@@ -207,6 +218,23 @@ $upload->setLogger($logger);
 $validator->setLogger($logger);
 ```
 
+To use a PSR-3 logger such as Monolog, wrap it:
+
+```php
+use Farisc0de\PhpFileUploading\Logging\PsrLoggerAdapter;
+
+$upload->setLogger(new PsrLoggerAdapter($monolog));
+```
+
+### QR Codes
+
+QR codes for download links are disabled by default, because loading the image sends the download link to the
+service that renders it. To enable them, set a service you trust with those links:
+
+```php
+$uploadManager->setQrCodeService('https://quickchart.io/qr'); // receives ?text=...&size=...
+```
+
 ### Image Processing
 
 ```php
@@ -260,6 +288,15 @@ The library uses a JSON configuration file for extension/MIME mappings and size 
 }
 ```
 
+The `size_limits` apply until you call `setSizeLimit()`, which then applies to every file type.
+
+SVG and XML are not allowed by default because browsers execute scripts in them. To allow a type:
+
+```php
+$upload->enableProtection();
+$upload->allowFileType('svg', 'image/svg+xml');
+```
+
 ## Exception Handling
 
 The library provides specific exception types for different error scenarios:
@@ -307,7 +344,7 @@ composer cs-check
 src/
 ├── Exception/          # Custom exception classes
 ├── Events/             # Event system
-├── Logging/            # PSR-3 logging
+├── Logging/            # Logging
 ├── RateLimiting/       # Rate limiting
 ├── Security/           # Virus scanning
 ├── Storage/            # Storage abstraction
@@ -324,7 +361,7 @@ src/
 
 1. **Always validate file types** using both extension and MIME type checking
 2. **Use hashed filenames** to prevent overwriting and path traversal
-3. **Store uploads outside web root** when possible
+3. **Store uploads outside web root** when possible. The generated `.htaccess` only protects upload folders on Apache; on nginx, disable PHP for the folder yourself
 4. **Enable virus scanning** in production environments
 5. **Implement rate limiting** to prevent abuse
 6. **Set appropriate file permissions** (0644 for files, 0755 for directories)

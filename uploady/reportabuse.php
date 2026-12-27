@@ -10,7 +10,7 @@ use Uploady\Form;
     'file_not_found' => [$lang['general']['report_file_not_found'], 'danger'],
     'invalid_email' => [$lang['general']['invalid_email'], 'danger'],
     'csrf' => [$lang['general']['csrf_error'], 'danger'],
-    'recaptcha' => [$lang['general']['recaptcha_failed'], 'danger'],
+    'captcha' => [$lang['general']['captcha_failed'], 'danger'],
     'too_many' => [$lang['general']['too_many_requests'], 'danger'],
     'report_failed' => [$lang['general']['report_abuse_failed'], 'danger'],
 ][is_string($_GET['msg'] ?? null) ? $_GET['msg'] : ''] ?? [null, null];
@@ -57,7 +57,7 @@ include_once 'components/header.php';
                     <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
                 </div>
 
-                <?php include_once 'components/recaptcha-input.php'; ?>
+                <?php include_once 'components/captcha-input.php'; ?>
             </div>
 
             <div class="panel-foot">
@@ -67,5 +67,5 @@ include_once 'components/header.php';
     </div>
 <?php endif; ?>
 
-<?php include_once 'components/recaptcha.php'; ?>
+<?php include_once 'components/captcha.php'; ?>
 <?php include_once 'components/footer.php'; ?>

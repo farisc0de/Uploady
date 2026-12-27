@@ -40,12 +40,6 @@ if (isset($_SESSION)) {
         if ($data->otp_status && empty($_SESSION['OTP']) && $current_script !== 'auth.php') {
             $utils->redirect($utils->siteUrl("/auth.php"));
         }
-
-        if (isset($_SESSION['isHuman'])) {
-            if ($_SESSION['isHuman'] == false) {
-                $utils->redirect($utils->siteUrl('/logout.php'));
-            }
-        }
     }
 
 

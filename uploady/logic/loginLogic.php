@@ -2,7 +2,7 @@
 
 $user = new Uploady\User($db, $utils);
 $auth = new Uploady\Auth($db, $utils, $user);
-$recaptcha = new Uploady\Recaptcha($settings, 'login_form');
+$captcha = new Uploady\Captcha($st, 'login_form');
 $log = new Uploady\ActivityLog($db);
 /** Check if user is already log in */
 
@@ -14,6 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
         $error = $lang["general"]["csrf_error"];
         $loginstatus = 0;
+    } elseif (!$captcha->verify()) {
+        // Before the password, so bots can't find out if it is correct
+        $error = $lang["general"]["captcha_failed"];
+        $loginstatus = 0;
     } else {
         $username = $utils->sanitize($_POST['username']);
 
@@ -21,16 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     }
 
     if ($error ?? false) {
-        // CSRF validation failed; skip authentication handling.
+        // The form was not accepted; skip authentication handling.
     } elseif ($loginstatus == 200) {
-        if ($recaptcha->isEnabled()) {
-            if ($recaptcha->verify()) {
-                $_SESSION['isHuman'] = true;
-            } else {
-                $_SESSION['isHuman'] = false;
-                $error = $lang["general"]["recaptcha_failed"];
-            }
-        }
         if (!isset($error)) {
             $account = $user->getByUsername($username);
 

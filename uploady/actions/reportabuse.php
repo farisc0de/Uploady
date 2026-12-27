@@ -15,8 +15,8 @@ if (!empty($_POST['website'])) {
     $utils->redirect($utils->siteUrl("/reportabuse.php?msg=report_sent&file_id=" . urlencode($fileId)));
 }
 
-if (!(new Uploady\Recaptcha($settings, 'report_abuse'))->verify()) {
-    $utils->redirect($utils->siteUrl("/reportabuse.php?msg=recaptcha&file_id=" . urlencode($fileId)));
+if (!(new Uploady\Captcha($st, 'report_abuse'))->verify()) {
+    $utils->redirect($utils->siteUrl("/reportabuse.php?msg=captcha&file_id=" . urlencode($fileId)));
 }
 
 if (!$handler->fileExist($fileId)) {

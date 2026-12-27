@@ -44,12 +44,12 @@ include_once 'components/header.php';
                     </div>
                 <?php endif; ?>
 
-                <?php include_once 'components/recaptcha-input.php'; ?>
+                <?php include_once 'components/captcha-input.php'; ?>
                 <button class="btn btn-primary btn-lg w-100" type="submit"><?= $lang['general']['signup_button'] ?></button>
             </form>
         <?php endif; ?>
     </div>
 </div>
 
-<?php include_once 'components/recaptcha.php'; ?>
+<?php include_once 'components/captcha.php'; ?>
 <?php include_once 'components/footer.php'; ?>

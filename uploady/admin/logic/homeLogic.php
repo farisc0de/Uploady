@@ -8,10 +8,9 @@ $used_storage = Uploady\FileTypes::sizeText((new Uploady\Storage($db, $utils))->
 $count_downloads = $upload->getDownloadsTotal();
 $count_new_files = $upload->countSince(7);
 
-$uploads_per_day = $upload->countPerDay(30);
-$most_uploads = max(1, ...array_values($uploads_per_day));
-
-$countries = array_slice($upload->countPerCountry(30), 0, 6, true);
+$days = Uploady\UploadChart::parsePeriod($_GET['days'] ?? null);
+$chart = new Uploady\UploadChart($upload, $days);
+$countries = $upload->countPerCountry($chart->getStart());
 $country_names = $upload->getCountries();
 
 $latest_files = $upload->getFiltered(

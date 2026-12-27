@@ -21,12 +21,12 @@ include_once 'components/header.php';
     <form class="panel panel-body" method="post">
         <?= $utils->input('csrf', $_SESSION['csrf']); ?>
         <?= Form::input('email', $lang['general']['email'], '', ['type' => 'email', 'required' => true, 'autocomplete' => 'email', 'autofocus' => true]) ?>
-        <?php include_once 'components/recaptcha-input.php'; ?>
+        <?php include_once 'components/captcha-input.php'; ?>
         <button class="btn btn-primary btn-lg w-100" type="submit"><?= $lang['general']['resend_activation_button'] ?></button>
     </form>
 
     <p class="narrow-foot"><a href="<?= $utils->siteUrl('/login.php') ?>"><?= $lang['general']['back_to_login'] ?></a></p>
 </div>
 
-<?php include_once 'components/recaptcha.php'; ?>
+<?php include_once 'components/captcha.php'; ?>
 <?php include_once 'components/footer.php'; ?>

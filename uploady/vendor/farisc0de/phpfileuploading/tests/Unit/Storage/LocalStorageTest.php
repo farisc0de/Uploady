@@ -196,8 +196,69 @@ class LocalStorageTest extends TestCase
         $this->assertEquals('https://example.com/uploads/path/to/file.jpg', $url);
     }
 
+    public function testDoubledTraversalSequenceStaysInsideRoot(): void
+    {
+        $outside = dirname($this->testDir) . '/escaped.txt';
+
+        try {
+            @$this->storage->write('....//escaped.txt', 'x');
+        } catch (StorageException) {
+        }
+
+        $this->assertFileDoesNotExist($outside);
+    }
+
+    public static function traversalPaths(): array
+    {
+        return [['../a.txt'], ['a/../../a.txt'], ['..\a.txt'], ['a/..'], ['..'], ['.. /a.txt']];
+    }
+
+    /**
+     * @dataProvider traversalPaths
+     */
+    public function testPathTraversalIsRejected(string $path): void
+    {
+        $this->expectException(StorageException::class);
+        $this->storage->fileExists($path);
+    }
+
+    public function testDotsInsideNamesAreAllowed(): void
+    {
+        $this->storage->write('archive..v2/file..txt', 'x');
+
+        $this->assertTrue($this->storage->fileExists('archive..v2/file..txt'));
+    }
+
+    public function testStorageRootCannotBeDeleted(): void
+    {
+        $this->storage->write('a/b.txt', 'x');
+
+        foreach (['', '/', '.', './'] as $path) {
+            try {
+                $this->storage->deleteDirectory($path);
+                $this->fail("Deleted the root through '{$path}'");
+            } catch (StorageException) {
+                $this->assertTrue($this->storage->fileExists('a/b.txt'));
+            }
+        }
+    }
+
     public function testGetRootPath(): void
     {
         $this->assertEquals($this->testDir, $this->storage->getRootPath());
+    }
+
+    public function testWriteStreamCanRefuseToOverwrite(): void
+    {
+        $this->storage->write('a.txt', 'first');
+        $stream = fopen('php://memory', 'r+b');
+
+        try {
+            $this->storage->writeStream('a.txt', $stream, ['overwrite' => false]);
+            $this->fail('Expected an exception');
+        } catch (StorageException $e) {
+            $this->assertSame(StorageException::CODE_FILE_EXISTS, $e->getCode());
+            $this->assertSame('first', $this->storage->read('a.txt'));
+        }
     }
 }

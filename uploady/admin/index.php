@@ -3,6 +3,7 @@ include_once 'session.php';
 include_once 'logic/homeLogic.php';
 
 $page_title = $lang['admin']['dashboard'];
+$page_scripts = ['js/dashboard.js'];
 
 include_once 'components/layout-header.php';
 include_once APP_PATH . 'components/table-tools.php';
@@ -32,46 +33,7 @@ $statistics = [
     <?php endforeach; ?>
 </div>
 
-<div class="split split-wide">
-    <section class="panel">
-        <div class="panel-bar justify-content-between">
-            <h2 class="h6 mb-0"><?= $lang['admin']['uploads_30_days'] ?></h2>
-            <span class="text-secondary number"><?= number_format(array_sum($uploads_per_day)) ?></span>
-        </div>
-        <div class="panel-body">
-            <div class="chart" role="img" aria-label="<?= $lang['admin']['uploads_30_days'] ?>: <?= array_sum($uploads_per_day) ?>">
-                <?php foreach ($uploads_per_day as $day => $count) : ?>
-                    <div class="chart-bar" title="<?= $day ?>: <?= $count ?>">
-                        <span style="height: <?= round($count / $most_uploads * 100, 1) ?>%"></span>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-            <div class="chart-axis number">
-                <span><?= array_key_first($uploads_per_day) ?></span>
-                <span><?= array_key_last($uploads_per_day) ?></span>
-            </div>
-        </div>
-    </section>
-
-    <section class="panel">
-        <div class="panel-bar">
-            <h2 class="h6 mb-0"><?= $lang['admin']['top_countries'] ?></h2>
-        </div>
-        <?php if (!$countries) : ?>
-            <?= $empty('geo-alt', $lang['admin']['no_countries']) ?>
-        <?php else : ?>
-            <ul class="meter-list">
-                <?php foreach ($countries as $code => $count) : ?>
-                    <li>
-                        <span><?= $utils->html($country_names[$code] ?? $code) ?></span>
-                        <span class="number text-secondary"><?= number_format($count) ?></span>
-                        <span class="meter"><span style="width: <?= round($count / max($countries) * 100, 1) ?>%"></span></span>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-    </section>
-</div>
+<?php include_once 'components/charts.php'; ?>
 
 <div class="split">
     <section class="panel">

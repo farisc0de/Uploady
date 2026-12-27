@@ -3,13 +3,11 @@
 include_once '../../session.php';
 
 $type = $_POST['button'] ?? '';
+$code = $_POST['editor'] ?? null;
+$is_saved = Uploady\CustomCode::isValid($type, $code) && (new Uploady\CustomCode($db))->publish($type, $code, $data->username);
 
-$saved = in_array($type, ['css', 'js'], true)
-    && is_string($_POST['editor'] ?? null)
-    && Uploady\CustomFiles::save("custom.{$type}", $_POST['editor']);
-
-if ($saved) {
-    (new Uploady\ActivityLog($db))->add('custom_code_updated', $data, "custom.{$type}");
+if ($is_saved) {
+    (new Uploady\ActivityLog($db))->add('custom_code_updated', $data, Uploady\CustomFiles::codeName($type));
 }
 
-echo $saved ? "success" : "error";
+echo $is_saved ? "success" : "error";

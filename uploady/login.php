@@ -30,11 +30,11 @@ include_once 'components/header.php';
             <?= $utils->input('csrf', $_SESSION['csrf']); ?>
             <?= Form::input('username', $lang['general']['username'], $sent('username'), ['required' => true, 'autocomplete' => 'username', 'autofocus' => true]) ?>
             <?= Form::password('password', $lang['general']['password'], $password_texts, ['required' => true, 'autocomplete' => 'current-password'], '<a href="' . $utils->siteUrl('/forgot-password.php') . '">' . $lang['general']['forget_password'] . '</a>') ?>
-            <?php include_once 'components/recaptcha-input.php'; ?>
+            <?php include_once 'components/captcha-input.php'; ?>
             <button class="btn btn-primary btn-lg w-100" type="submit"><?= $lang['general']['login_button'] ?></button>
         </form>
     </div>
 </div>
 
-<?php include_once 'components/recaptcha.php'; ?>
+<?php include_once 'components/captcha.php'; ?>
 <?php include_once 'components/footer.php'; ?>

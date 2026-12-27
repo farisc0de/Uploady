@@ -92,6 +92,7 @@ final class App
         $this->query("UPDATE settings SET setting_value = '0' WHERE setting_key IN
             ('public_upload', 'maintenance_mode', 'disable_signup', 'virus_scanner', 'smtp_status',
             'recaptcha_status')");
+        $this->query("UPDATE settings SET setting_value = 'off' WHERE setting_key = 'captcha_service'");
         $this->query("UPDATE languages SET is_active = (language_code IN ('en', 'ar', 'it'))");
 
         array_map('unlink', glob($this->path('uploads/settings/{custom.*,languages/*}'), GLOB_BRACE));

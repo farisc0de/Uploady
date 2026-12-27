@@ -37,12 +37,8 @@
     $utils->script('js/site.js');
     array_map([$utils, 'script'], $page_scripts ?? []);
 
-    // Custom scripts must not see passwords and codes, or stop somebody from logging in
-    $is_private_page = Uploady\Form::hasPassword()
-        || in_array($current_script, ['auth.php', 'profile/auth.php', 'forgot-password.php', 'resend-activation.php'], true);
-
-    if (!$is_safe_mode && !$is_private_page) {
-        $utils->script($utils->siteUrl(Uploady\CustomFiles::codeUrl('js')));
+    if (!$is_safe_mode && !Uploady\CustomFiles::isPrivatePage($current_script)) {
+        $utils->script($utils->siteUrl($is_code_preview ? '/admin/custom/code.php?preview=js' : Uploady\CustomFiles::codeUrl('js')));
     }
 
     // Google gets the address and the title of a page. On other pages, these can have the

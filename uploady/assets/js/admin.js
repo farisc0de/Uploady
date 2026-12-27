@@ -74,3 +74,14 @@ document.querySelectorAll("[data-set]").forEach((button) => {
     document.querySelector(button.dataset.set).value = button.dataset.value;
   });
 });
+
+// Only show the fields of the option that is selected
+document.querySelectorAll("[data-shown-for]").forEach((part) => {
+  const select = document.getElementById(part.dataset.shownFor);
+  const update = () => {
+    part.hidden = select.value !== part.dataset.option;
+  };
+
+  select.addEventListener("change", update);
+  update();
+});

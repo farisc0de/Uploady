@@ -12,7 +12,6 @@
         "jpeg": "image/jpeg",
         "jpg": "image/jpeg",
         "webp": "image/webp",
-        "svg": "image/svg+xml",
         "txt": "text/plain",
         "ttf": "font/ttf",
         "otf": "font/otf",
@@ -30,7 +29,6 @@
         "tar": "application/x-tar",
         "zip": "application/zip",
         "rar": "application/x-rar-compressed",
-        "xml": "application/xml",
         "pps": "application/vnd.ms-powerpoint",
         "ppt": "application/vnd.ms-powerpoint",
         "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -81,6 +79,13 @@
         "epub": "application/epub+zip",
         "mobi": "application/x-mobipocket-ebook"
     },
+    "mime_aliases": {
+        "text/markdown": ["text/plain"],
+        "application/rtf": ["text/rtf"],
+        "audio/wav": ["audio/x-wav"],
+        "application/x-rar-compressed": ["application/x-rar", "application/vnd.rar"],
+        "image/x-icon": ["image/vnd.microsoft.icon"]
+    },
     "forbidden": [
         "b374k.php",
         "c99.php",
@@ -120,7 +125,6 @@
             "image/png",
             "image/gif",
             "image/webp",
-            "image/svg+xml",
             "image/tiff",
             "image/bmp",
             "image/heic",

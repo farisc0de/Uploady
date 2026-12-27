@@ -2,6 +2,8 @@
 
 namespace Uploady;
 
+use Farisc0de\PhpFileUploading\Exception\StorageException;
+use Farisc0de\PhpFileUploading\Exception\ValidationException;
 use Farisc0de\PhpFileUploading\File;
 use Farisc0de\PhpFileUploading\UploadManager;
 use Farisc0de\PhpFileUploading\UploadResult;
@@ -23,6 +25,12 @@ use Farisc0de\PhpFileUploading\Validation\Validators\SizeValidator;
  */
 class Uploader
 {
+    /**
+     * The API returns an address with a QR code. Nothing is sent to this service before
+     * somebody opens it, and the pages of Uploady have their own QR codes
+     */
+    public const QR_CODE_SERVICE = 'https://quickchart.io/qr';
+
     private const FORBIDDEN_NAMES = [
         'b374k.php', 'c99.php', 'r57.php', 'wso.php', 'webadmin.php', 'weevely.php',
         'shell.php', 'backdoor.php', 'cmd.php', 'system.php', 'exec.php', 'alfa.php',
@@ -98,9 +106,7 @@ class Uploader
             $result = $this->store($file, $folder, $user_id, $file_id, $role_id);
 
             if (!$result->isSuccess()) {
-                $is_rejected = $result->getErrorCode() !== null || $result->getValidationResult()?->isFailed();
-
-                throw $is_rejected ? new RejectedFileException($result->getError()) : new \RuntimeException($result->getError());
+                throw self::isRejected($result) ? new RejectedFileException($result->getError()) : new \RuntimeException($this->getServerError($result));
             }
 
             $this->addToDatabase($storage, $result, $user_id, $file_id, $role_id);
@@ -139,6 +145,39 @@ class Uploader
     }
 
     /**
+     * Check if a file will never be accepted
+     *
+     * @param UploadResult $result
+     *  The result of an upload that failed
+     * @return bool
+     *  Return false if the server has a problem, so it could work later
+     */
+    public static function isRejected(UploadResult $result): bool
+    {
+        return $result->getValidationResult()?->isFailed()
+            || in_array($result->getErrorCode(), [ValidationException::CODE_VIRUS_DETECTED, ValidationException::CODE_EMPTY_FILE], true);
+    }
+
+    /**
+     * Get the message for a problem of the server
+     *
+     * @param UploadResult $result
+     *  The result of an upload that failed
+     * @return string
+     */
+    private function getServerError(UploadResult $result): string
+    {
+        // These messages have paths of the server
+        if ($result->getErrorCode() >= StorageException::CODE_WRITE_FAILED) {
+            error_log("Uploady could not save a file: {$result->getError()}");
+
+            return $this->lang['general']['upload_failed'];
+        }
+
+        return $result->getError();
+    }
+
+    /**
      * Check the file and put it into the folder of the user
      *
      * @param array $file
@@ -170,6 +209,9 @@ class Uploader
         );
 
         $manager->setHashFilenames(HASH_FILENAMES);
+        // An empty file with this name already reserves it, see save()
+        $manager->setOverwriteExisting(!HASH_FILENAMES);
+        $manager->setQrCodeService(self::QR_CODE_SERVICE);
         $manager->setSiteUrl(SITE_URL);
         $manager->setUserId($user_id);
         $manager->setFileId($file_id);

@@ -34,5 +34,12 @@ if (isset($_GET['safe'])) {
 
 $is_safe_mode = !empty($_SESSION['safe_mode']);
 
+// Admins can see custom code before they publish it
+if (($_GET['preview'] ?? null) === '0') {
+    unset($_SESSION['code_preview']);
+}
+
+$is_code_preview = !$is_safe_mode && !empty($_SESSION['code_preview']) && ($data->role ?? null) == 3;
+
 $localization->setLanguage($language);
 $lang = $localization->loadLangauge($localization->getLanguage());

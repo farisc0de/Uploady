@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 19;
+    private const VERSION = 20;
 
     /**
      * The first version with all texts in UTF-8
@@ -95,6 +95,13 @@ class DatabaseUpgrade
             closed_at TIMESTAMP NULL,
             INDEX (file_id),
             INDEX (closed_at)",
+        'custom_code' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            type VARCHAR(10) NOT NULL,
+            code MEDIUMTEXT NOT NULL,
+            username VARCHAR(25) NOT NULL,
+            is_draft TINYINT(1) NOT NULL,
+            created_at INT UNSIGNED NOT NULL,
+            INDEX (type, is_draft)",
         'upload_requests' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             code CHAR(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
             user_id INT NOT NULL,
@@ -148,7 +155,8 @@ class DatabaseUpgrade
     private const INDEXES = [
         ['files', ['file_id']],
         ['files', ['user_id', 'size']],
-        ['files', ['uploaded_at', 'country']],
+        // The charts of the dashboard only have to read this index
+        ['files', ['uploaded_at', 'country', 'size'], 'file_chart'],
         ['files', ['downloads']],
         ['files', ['request_id']],
         ['files', ['can_expire', 'user_id']],
@@ -388,6 +396,13 @@ class DatabaseUpgrade
 
         if ($version < 6) {
             $this->saveSetting('log_days', 365);
+        }
+
+        if ($version < 20) {
+            $this->db->query("SELECT 1 AS is_on FROM settings WHERE setting_key = 'recaptcha_status' AND setting_value = '1'");
+            $this->saveSetting('captcha_service', $this->db->resultset() ? 'recaptcha' : 'off');
+            $this->saveSetting('turnstile_site_key', '');
+            $this->saveSetting('turnstile_secret_key', '');
         }
 
         if ($version < 19) {

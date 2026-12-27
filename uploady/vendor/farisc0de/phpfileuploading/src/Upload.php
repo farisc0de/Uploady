@@ -18,12 +18,13 @@ use Farisc0de\PhpFileUploading\Validation\ValidationResult;
 use RuntimeException;
 use InvalidArgumentException;
 use Exception;
+use Throwable;
 
 /**
  * PHP Library to help you build your own file sharing website.
  * Supports enhanced file filtering with categorized MIME types and size limits.
  *
- * @version 2.6.0
+ * @version 4.0.0
  * @category File_Upload
  * @package PhpFileUploading
  * @author fariscode <farisksa79@gmail.com>
@@ -43,6 +44,9 @@ final class Upload
     private int $size;
     private array $size_limits = [];
     private array $categories = [];
+    private array $mime_aliases = [];
+    private bool $has_custom_size;
+    private ?string $qr_code_service = null;
     private string $file_name;
     private string $hash_id;
     private ?string $file_id;
@@ -57,6 +61,8 @@ final class Upload
     private bool $is_hashed = false;
     private ?EventDispatcher $eventDispatcher = null;
     private bool $throwExceptions = false;
+
+    private const DEFAULT_SIZE = "5 GB";
 
     private const ALLOWED_IMAGE_MIMES = [
         'image/gif',
@@ -88,7 +94,7 @@ final class Upload
         ?File $file = null,
         array $upload_folder = [],
         string $site_url = '',
-        string $size = "5 GB",
+        string $size = self::DEFAULT_SIZE,
         ?int $max_height = null,
         ?int $max_width = null,
         ?int $min_height = null,
@@ -102,7 +108,8 @@ final class Upload
         $this->file = $file;
         $this->upload_folder = $upload_folder;
         $this->site_url = $this->util->sanitize($site_url);
-        $this->size = $this->util->sizeInBytes($this->util->sanitize($size));
+        $this->size = (int)$this->util->sizeInBytes($this->util->sanitize($size));
+        $this->has_custom_size = $size !== self::DEFAULT_SIZE;
         $this->max_height = $max_height;
         $this->max_width = $max_width;
         $this->min_height = $min_height;
@@ -112,8 +119,7 @@ final class Upload
 
         // Initialize file_name and hash_id if file is provided
         if ($this->file !== null) {
-            $this->file_name = $this->file->getName();
-            $this->hash_id = $this->file->getFileHash();
+            $this->setUpload($this->file);
         }
 
         // Initialize with NullLogger by default
@@ -173,7 +179,7 @@ final class Upload
     {
         $this->file = $file;
         $this->file_name = $file->getName();
-        $this->hash_id = $file->getFileHash();
+        $this->hash_id = $file->isEmpty() ? '' : $file->getFileHash();
     }
 
     public function enableProtection(): void
@@ -211,6 +217,20 @@ final class Upload
         if (isset($filters['categories']) && is_array($filters['categories'])) {
             $this->categories = $filters['categories'];
         }
+
+        if (isset($filters['mime_aliases']) && is_array($filters['mime_aliases'])) {
+            $this->mime_aliases = $filters['mime_aliases'];
+        }
+    }
+
+    /**
+     * Allow a file type in addition to the current filter
+     *
+     * Types that browsers can execute, such as SVG and XML, are not allowed by default.
+     */
+    public function allowFileType(string $extension, string $mime): void
+    {
+        $this->filter_array[strtolower($extension)] = $mime;
     }
 
     public function setForbiddenFilter(array $forbidden_array): void
@@ -218,7 +238,7 @@ final class Upload
         if (empty($forbidden_array)) {
             throw new InvalidArgumentException('Forbidden array cannot be empty');
         }
-        $this->name_array = array_map([$this->util, 'sanitize'], $forbidden_array);
+        $this->name_array = array_map('trim', $forbidden_array);
     }
 
     public function setProtectionFilter(array $filter_array): void
@@ -243,7 +263,8 @@ final class Upload
         if (!preg_match('/^\d+\s*(?:B|KB|MB|GB|TB)$/i', $size)) {
             throw new InvalidArgumentException('Invalid size format. Expected format: number followed by B/KB/MB/GB/TB');
         }
-        $this->size = $this->util->sizeInBytes($this->util->sanitize($size));
+        $this->size = (int)$this->util->sizeInBytes($this->util->sanitize($size));
+        $this->has_custom_size = true;
     }
 
     public function checkSize(): bool
@@ -252,16 +273,7 @@ final class Upload
             throw ConfigurationException::missingConfig('file');
         }
 
-        // Get file category based on MIME type
-        $category = $this->getFileCategory();
-        $sizeLimit = $this->size; // Default size limit
-
-        // Use category-specific size limit if available
-        if (!empty($this->size_limits) && isset($this->size_limits[$category])) {
-            $sizeLimit = $this->util->sizeInBytes($this->size_limits[$category]);
-        } elseif (!empty($this->size_limits) && isset($this->size_limits['default'])) {
-            $sizeLimit = $this->util->sizeInBytes($this->size_limits['default']);
-        }
+        $sizeLimit = $this->getApplicableSizeLimit($this->getFileCategory());
 
         if ($this->file->getSize() > $sizeLimit) {
             $this->addLog(['filename' => $this->file_name, "message" => 4]);
@@ -278,6 +290,34 @@ final class Upload
         }
 
         return true;
+    }
+
+    /**
+     * Get the size limit in bytes for a file category
+     *
+     * An explicitly configured size takes precedence over the limits in filter.json.
+     */
+    private function getApplicableSizeLimit(string $category): int
+    {
+        if ($this->has_custom_size) {
+            return $this->size;
+        }
+
+        // Categories are plural in filter.json ("images") while size limits are singular ("image")
+        $limit = $this->size_limits[$category]
+            ?? $this->size_limits[rtrim($category, 's')]
+            ?? $this->size_limits['default']
+            ?? null;
+
+        return $limit === null ? $this->size : (int)$this->util->sizeInBytes($limit);
+    }
+
+    /**
+     * Check if a detected MIME type is the expected one or a known alias of it
+     */
+    private function mimeMatches(string $expected, string $actual): bool
+    {
+        return $expected === $actual || in_array($actual, $this->mime_aliases[$expected] ?? [], true);
     }
 
     /**
@@ -461,20 +501,34 @@ final class Upload
 
             $filename = $this->file_name;
 
+            // Build the file data first: it throws if the link configuration is incomplete
+            $json = $this->getJSON();
+
             if ($this->moveFile($filename)) {
-                $this->addLog(['filename' => $this->file_name, "message" => 0]);
-                $this->addFile($this->getJSON());
+                $targetPath = $this->upload_folder['folder_path'] . DIRECTORY_SEPARATOR . $filename;
+                [$logs, $files] = [$this->logs, $this->files];
 
-                $this->logInfo('File uploaded successfully: {filename}', [
-                    'filename' => $this->file_name,
-                    'size' => $this->file->getSize(),
-                ]);
+                try {
+                    $this->addLog(['filename' => $this->file_name, "message" => 0]);
+                    $this->addFile($json);
 
-                // Dispatch after upload event
-                $this->dispatchEvent(new FileEvent(UploadEvents::AFTER_UPLOAD, $this->file, [
-                    'filename' => $this->file_name,
-                    'path' => $this->upload_folder['folder_path'] . DIRECTORY_SEPARATOR . $this->file_name,
-                ]));
+                    $this->logInfo('File uploaded successfully: {filename}', [
+                        'filename' => $this->file_name,
+                        'size' => $this->file->getSize(),
+                    ]);
+
+                    // Dispatch after upload event
+                    $this->dispatchEvent(new FileEvent(UploadEvents::AFTER_UPLOAD, $this->file, [
+                        'filename' => $this->file_name,
+                        'path' => $targetPath,
+                    ]));
+                } catch (Throwable $e) {
+                    // The upload is reported as failed, so do not leave the file behind
+                    @unlink($targetPath);
+                    [$this->logs, $this->files] = [$logs, $files];
+
+                    throw $e;
+                }
 
                 return true;
             }
@@ -701,7 +755,7 @@ final class Upload
         }
 
         // Check if the MIME type matches what we expect for this extension
-        if ($expectedMime !== $mime || $mime !== $this->file->getMime()) {
+        if (!$this->mimeMatches($expectedMime, $mime) || $mime !== $this->file->getMime()) {
             $this->addLog(['filename' => $this->file_name, "message" => 1]);
             $this->logWarning('MIME type mismatch: {actual} vs {expected}', [
                 'actual' => $mime,
@@ -718,6 +772,11 @@ final class Upload
         return true;
     }
 
+    private function isForbiddenName(): bool
+    {
+        return in_array(strtolower($this->file_name), array_map('strtolower', $this->name_array), true);
+    }
+
     public function checkForbidden(): bool
     {
         if (empty($this->file_name)) {
@@ -728,7 +787,7 @@ final class Upload
             return true; // No forbidden names set, so all names are allowed
         }
 
-        if (in_array($this->file_name, $this->name_array, true)) {
+        if ($this->isForbiddenName()) {
             $this->addLog(['filename' => $this->file_name, "message" => 3]);
             $this->logWarning('Forbidden filename detected: {filename}', ['filename' => $this->file_name]);
 
@@ -760,14 +819,29 @@ final class Upload
         return true;
     }
 
+    /**
+     * Set the service that renders QR codes, such as https://quickchart.io/qr
+     *
+     * QR codes are disabled by default (null). The service receives the download link in the "text" query parameter, so use one you trust with it.
+     */
+    public function setQrCodeService(?string $url): void
+    {
+        $this->qr_code_service = $url;
+    }
+
     public function generateQrCode(): string
     {
+        if ($this->qr_code_service === null) {
+            throw ConfigurationException::missingConfig('qr_code_service');
+        }
+
         if (empty($this->site_url)) {
             throw ConfigurationException::missingConfig('site_url');
         }
 
         return sprintf(
-            "https://quickchart.io/qr?text=%s&size=150",
+            "%s?text=%s&size=150",
+            $this->qr_code_service,
             urlencode($this->generateDownloadLink())
         );
     }
@@ -837,8 +911,8 @@ final class Upload
         return sprintf(
             "%s/%s/%s",
             rtrim($this->site_url, '/'),
-            $this->upload_folder['folder_name'],
-            urlencode($this->file_name)
+            $this->util->encodePath($this->upload_folder['folder_name']),
+            rawurlencode($this->file_name)
         );
     }
 
@@ -866,7 +940,7 @@ final class Upload
             throw ConfigurationException::missingConfig('file');
         }
 
-        $this->file_name = hash("sha256", $this->file->getFileHash() . uniqid()) .
+        $this->file_name = hash("sha256", $this->file->getFileHash() . random_bytes(16)) .
             "." . $this->file->getExtension();
         $this->is_hashed = true;
 
@@ -875,19 +949,17 @@ final class Upload
 
     public function createUploadFolder(string $folder_name): void
     {
-        $sanitized_folder = $this->util->sanitize($folder_name);
-
-        if (!file_exists($sanitized_folder) && !is_dir($sanitized_folder)) {
-            if (!@mkdir($sanitized_folder, 0755, true)) {
-                throw StorageException::directoryCreateFailed($sanitized_folder);
+        if (!file_exists($folder_name)) {
+            if (!@mkdir($folder_name, 0755, true)) {
+                throw StorageException::directoryCreateFailed($folder_name);
             }
 
-            $this->util->secureDirectory($sanitized_folder, true, true);
+            $this->util->secureDirectory($folder_name, true, true);
         }
 
-        $real_path = realpath($sanitized_folder);
+        $real_path = realpath($folder_name);
         if ($real_path === false) {
-            throw StorageException::directoryCreateFailed($sanitized_folder, 'Failed to resolve path');
+            throw StorageException::directoryCreateFailed($folder_name, 'Failed to resolve path');
         }
 
         $this->logInfo('Created upload folder: {path}', ['path' => $real_path]);
@@ -916,14 +988,12 @@ final class Upload
 
     public function isFile(string $file_name): bool
     {
-        $sanitized_file = $this->util->sanitize($file_name);
-        return file_exists($sanitized_file) && is_file($sanitized_file);
+        return is_file($file_name);
     }
 
     public function isDir(string $dir_name): bool
     {
-        $sanitized_dir = $this->util->sanitize($dir_name);
-        return is_dir($sanitized_dir) && file_exists($sanitized_dir);
+        return is_dir($dir_name);
     }
 
     public function addLog(array $message, ?string $id = null): void
@@ -962,7 +1032,9 @@ final class Upload
         ];
 
         if (!empty($this->site_url)) {
-            $data['qrcode'] = $this->generateQrCode();
+            if ($this->qr_code_service !== null) {
+                $data['qrcode'] = $this->generateQrCode();
+            }
             $data['downloadlink'] = $this->generateDownloadLink();
             $data['directlink'] = $this->generateDirectDownloadLink();
             $data['deletelink'] = $this->generateDeleteLink();
@@ -993,7 +1065,7 @@ final class Upload
 
     public function generateFileID(): void
     {
-        $this->file_id = hash("sha256", uniqid("file-", true));
+        $this->file_id = hash("sha256", "file-" . bin2hex(random_bytes(16)));
     }
 
     public function generateUserID(bool $disable_session = false): bool
@@ -1015,11 +1087,14 @@ final class Upload
             }
         }
 
-        $this->user_id = $_SESSION['user_id'] ?? hash("sha256", "user-" . session_id());
+        // Use the application's own user ID if there is one, but never write to that key:
+        // applications commonly treat it as proof that the visitor is logged in
+        $existingId = $_SESSION['user_id'] ?? $_SESSION[UploadManager::SESSION_USER_ID_KEY] ?? null;
+        $this->user_id = $existingId !== null ? (string)$existingId : hash("sha256", "user-" . session_id());
 
-        // Store the user_id in the session for future use
-        if (!isset($_SESSION['user_id'])) {
-            $_SESSION['user_id'] = $this->user_id;
+        // Store the generated user_id in the session for future use
+        if ($existingId === null) {
+            $_SESSION[UploadManager::SESSION_USER_ID_KEY] = $this->user_id;
         }
 
         return true;
@@ -1049,10 +1124,13 @@ final class Upload
         // Check if empty
         if ($this->file->isEmpty()) {
             $result->addError('File is empty', 'EMPTY_FILE');
+            $this->dispatchEvent(new ValidationEvent(UploadEvents::VALIDATION_FAILED, $this->file, $result));
+
+            return $result;
         }
 
         // Check forbidden names
-        if (!empty($this->name_array) && in_array($this->file_name, $this->name_array, true)) {
+        if ($this->isForbiddenName()) {
             $result->addError('Filename is forbidden', 'FORBIDDEN_NAME', ['filename' => $this->file_name]);
         }
 
@@ -1070,7 +1148,7 @@ final class Upload
             $extension = $this->file->getExtension();
             $expectedMime = $this->filter_array[$extension] ?? null;
 
-            if ($expectedMime !== null && $expectedMime !== $mime) {
+            if ($expectedMime !== null && !$this->mimeMatches($expectedMime, $mime)) {
                 $result->addError('MIME type mismatch', 'MIME_MISMATCH', [
                     'actual' => $mime,
                     'expected' => $expectedMime
@@ -1080,13 +1158,7 @@ final class Upload
 
         // Check size
         $category = $this->getFileCategory();
-        $sizeLimit = $this->size;
-
-        if (!empty($this->size_limits) && isset($this->size_limits[$category])) {
-            $sizeLimit = $this->util->sizeInBytes($this->size_limits[$category]);
-        } elseif (!empty($this->size_limits) && isset($this->size_limits['default'])) {
-            $sizeLimit = $this->util->sizeInBytes($this->size_limits['default']);
-        }
+        $sizeLimit = $this->getApplicableSizeLimit($category);
 
         if ($this->file->getSize() > $sizeLimit) {
             $result->addError('File size exceeds limit', 'FILE_TOO_LARGE', [

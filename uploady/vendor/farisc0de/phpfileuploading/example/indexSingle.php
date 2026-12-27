@@ -2,9 +2,7 @@
 
 session_start();
 
-include '../src/Upload.php';
-include '../src/File.php';
-include '../src/Utility.php';
+require_once __DIR__ . '/../vendor/autoload.php';
 
 use Farisc0de\PhpFileUploading\File;
 use Farisc0de\PhpFileUploading\Upload;
@@ -12,10 +10,7 @@ use Farisc0de\PhpFileUploading\Utility;
 
 $upload = new Upload(new Utility());
 
-$upload->setUploadFolder([
-    'folder_name' => 'uploads',
-    'folder_path' => realpath('uploads')
-]);
+$upload->createUploadFolder('uploads');
 
 $upload->enableProtection();
 
@@ -75,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <div>
         <ul>
             <?php if (isset($data)) : ?>
-                <li>Filename: <?= $data['filename']; ?></li>
+                <li>Filename: <?= htmlspecialchars($data['filename']); ?></li>
                 <li>Filehash: <?= $data['filehash']; ?></li>
                 <li>Filesize: <?= $data['filesize']; ?></li>
                 <li>Upload at: <?= $data['uploaddate']; ?></li>
