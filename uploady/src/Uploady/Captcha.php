@@ -86,23 +86,15 @@ class Captcha
         $captcha = new self($settings, '', $request);
         $service = $captcha->service;
 
-        if ($service === 'off') {
-            return true;
-        }
-
         $keys = fn($values) => [self::getService($values), $values["{$service}_site_key"] ?? '', $values["{$service}_secret_key"] ?? ''];
 
         // Other settings can still be saved if the service is not available for a moment
-        if ($keys($settings) === $keys($old_settings)) {
+        if ($service === 'off' || $keys($settings) === $keys($old_settings)) {
             return true;
         }
 
-        if (!$captcha->isEnabled()) {
-            return false;
-        }
-
         // The response is never valid, but the service also tells if the key is wrong
-        $answer = $captcha->ask('test');
+        $answer = $captcha->isEnabled() ? $captcha->ask('test') : null;
 
         return $answer !== null && !array_intersect($answer['error-codes'] ?? [], ['invalid-input-secret', 'missing-input-secret']);
     }
@@ -183,11 +175,7 @@ class Captcha
 
         $response = $_POST[$this->service === 'turnstile' ? 'cf-turnstile-response' : 'recaptcha_response'] ?? '';
 
-        if (!is_string($response) || $response === '') {
-            return false;
-        }
-
-        $answer = $this->ask($response);
+        $answer = is_string($response) && $response !== '' ? $this->ask($response) : null;
 
         if (($answer['success'] ?? false) !== true) {
             return false;
