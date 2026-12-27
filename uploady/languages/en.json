@@ -209,7 +209,7 @@
     "expiry_title": "Automatic deletion",
     "expiry_text": "The file is deleted as soon as one of the limits is reached.",
     "profile": "Profile",
-    "profile_text": "You can log in with your username or your email address.",
+    "profile_text": "Your name and your email address on this website.",
     "not_your_file": "You can't change this file",
     "not_your_file_text": "It does not exist, or someone else uploaded it.",
     "file_password_text": "Visitors have to enter it before they can see or download the file. Send it separately from the link.",

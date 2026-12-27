@@ -334,7 +334,7 @@ The script only lists files. Review the list and make a backup before you delete
 
 ## API Usage
 
-Your API key is on your account page. If somebody else learns it, replace it there. The API is at the root of the domain, for example `https://yourdomain.com/api/`.
+You find your API key on your account page after you enter your password. If somebody else learns it, replace it there. The API is at the root of the domain, for example `https://yourdomain.com/api/`.
 
 ### Upload a File
 

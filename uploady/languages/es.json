@@ -209,7 +209,7 @@
     "expiry_title": "Eliminación automática",
     "expiry_text": "El archivo se elimina en cuanto se alcanza uno de los límites.",
     "profile": "Perfil",
-    "profile_text": "Puedes iniciar sesión con tu nombre de usuario o tu correo electrónico.",
+    "profile_text": "Tu nombre y tu correo en este sitio web.",
     "not_your_file": "No puedes cambiar este archivo",
     "not_your_file_text": "No existe o lo ha subido otra persona.",
     "file_password_text": "Los visitantes deben introducirla antes de poder ver o descargar el archivo. Envíala por separado del enlace.",
