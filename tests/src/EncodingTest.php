@@ -175,7 +175,7 @@ final class EncodingTest extends TestCase
         $bob = $this->loggedInUser('bob');
         $id = $bob->upload()->json('file_id');
 
-        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
+        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry, DROP INDEX file_chart, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
 
         foreach (['users', 'files', 'settings', 'pages', 'languages', 'pages_translation', 'roles'] as $table) {
             $this->app->query("ALTER TABLE {$table} CONVERT TO CHARACTER SET latin1");

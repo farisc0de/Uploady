@@ -111,7 +111,7 @@ final class FileListTest extends TestCase
     {
         $bob = $this->addFiles();
         $admin = $this->admin();
-        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry');
+        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry, DROP INDEX file_chart');
         $this->assertLists($bob, $admin);
         $this->app->query('ALTER TABLE files DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
         $this->assertLists($bob, $admin);
@@ -137,7 +137,7 @@ final class FileListTest extends TestCase
     public function testStrangeDataDoesNotStopTheUpgrade(): void
     {
         $this->addFiles();
-        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
+        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry, DROP INDEX file_chart, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
         $rows = ['not json', '{"filename":null}', '{"filename":123}', '{}', '{"filename":"' . str_repeat('x', 400) . '.txt"}', '{"filename":"\ud83d\udc4d.txt"}'];
 
         foreach (array_values($this->files) as $i => $id) {

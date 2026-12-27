@@ -338,6 +338,7 @@ Add your own code in the admin panel under **Custom code**. It is saved in `uplo
 
 - For the main color, use the brand color in the settings. For other changes of the design, use the variables in `assets/css/app.css`. They are less likely to change in an update than the structure of a page
 - JavaScript and the code for the page head are not used on pages where people enter a password or a security code, for example the login and the account page. CSS is used on every public page
+- Both also run on download pages. If you add a service like a chat or visitor statistics, it can see the links and names of private files
 - The admin panel never uses your code
 - If your code breaks the website, open `/login.php?safe=1`. It turns your code off, but only for you
 
@@ -479,6 +480,8 @@ This does not need an API key. The response has the status `200` and the same fi
 ## Privacy
 
 The pages of Uploady load no scripts, fonts or images from other servers, unless you turn on reCAPTCHA, AdSense or Google Analytics.
+
+AdSense and Google Analytics are only used on the home page, the list of supported formats and your own pages, for example your terms. They are not on download pages, because Google would get the links and names of private files there.
 
 **Uploady stores this data.** Mention it in your privacy policy:
 

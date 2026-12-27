@@ -93,7 +93,7 @@ document.addEventListener("click", (event) => {
     showTip(bar);
   } else if (period && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
     event.preventDefault();
-    showPeriod(period.href);
+    void showPeriod(period.href);
   } else if (button) {
     showMetric(button.dataset.metric);
   }

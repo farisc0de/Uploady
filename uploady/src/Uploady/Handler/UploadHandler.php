@@ -772,6 +772,36 @@ class UploadHandler
     }
 
     /**
+     * Get the conditions for the days and the country of a list
+     *
+     * @param array $filters
+     *  from, to and country
+     * @return array
+     *  Return the SQL conditions and their values
+     */
+    private function getRangeConditions(array $filters): array
+    {
+        $filters = array_filter($filters);
+        $conditions = array_intersect_key([
+            'country' => $this->listColumn('country', self::COUNTRY) . ' = :country',
+            'from' => 'files.uploaded_at >= :from',
+            'to' => 'files.uploaded_at < :to',
+        ], $filters);
+        $values = [];
+
+        foreach (array_keys($conditions) as $name) {
+            $values[":{$name}"] = $filters[$name];
+        }
+
+        if (isset($values[':to'])) {
+            // With all files of the last day
+            $values[':to'] = date('Y-m-d', strtotime("{$values[':to']} +1 day"));
+        }
+
+        return [$conditions, $values];
+    }
+
+    /**
      * Run a query for the files that match the filters
      *
      * @param string $select
@@ -784,11 +814,12 @@ class UploadHandler
      */
     private function runFiltered(string $select, array $filters, string $end = ''): void
     {
-        $conditions = ['1 = 1'];
-        $values = [];
+        [$conditions, $values] = $this->getRangeConditions($filters);
+        $conditions[] = '1 = 1';
         $name = $this->listColumn('filename', self::FILENAME);
 
-        $index = $this->isWholeList($filters) ? '' : 'file_list';
+        // The database selects the index for days and countries, it depends on their files
+        $index = $values || $this->isWholeList($filters) ? '' : 'file_list';
 
         if ($filters['search'] !== '') {
             $conditions['search'] = "{$name} LIKE :search";
@@ -823,24 +854,6 @@ class UploadHandler
             $conditions[] = 'files.request_id = :request';
             $values[':request'] = $filters['request'];
             // There are not many files, and they have their own index
-            $index = '';
-        }
-
-        if (($filters['country'] ?? '') !== '') {
-            $conditions[] = $this->listColumn('country', self::COUNTRY) . ' = :country';
-            $values[':country'] = $filters['country'];
-            $index = '';
-        }
-
-        if (($filters['from'] ?? '') !== '') {
-            $conditions[] = 'files.uploaded_at >= :from';
-            $values[':from'] = $filters['from'];
-            $index = '';
-        }
-
-        if (($filters['to'] ?? '') !== '') {
-            $conditions[] = 'files.uploaded_at < :to';
-            $values[':to'] = date('Y-m-d', strtotime("{$filters['to']} +1 day"));
             $index = '';
         }
 

@@ -29,10 +29,10 @@ $percent = fn($value, $metric) => round($value / end($scales[$metric]) * 100, 2)
             <div class="panel-bar">
                 <h3 class="h6 mb-0" id="chart-title"><?= $lang['admin']['chart_uploads'] ?></h3>
                 <span class="text-secondary number me-auto"><?= number_format($total_uploads) ?> &middot; <span dir="ltr"><?= $formats['bytes']($chart->getTotal('bytes')) ?></span></span>
-                <div class="segments" role="group" aria-label="<?= $lang['admin']['chart_show'] ?>" data-metrics hidden>
+                <fieldset class="segments" aria-label="<?= $lang['admin']['chart_show'] ?>" data-metrics hidden>
                     <button type="button" data-metric="files" aria-pressed="true"><?= $lang['admin']['files'] ?></button>
                     <button type="button" data-metric="bytes" aria-pressed="false"><?= $lang['admin']['chart_size'] ?></button>
-                </div>
+                </fieldset>
             </div>
 
             <?php if ($total_uploads === 0) : ?>
@@ -48,7 +48,7 @@ $percent = fn($value, $metric) => round($value / end($scales[$metric]) * 100, 2)
                             </div>
                         <?php endforeach; ?>
 
-                        <div class="chart-bars" role="group" aria-labelledby="chart-title">
+                        <nav class="chart-bars" aria-labelledby="chart-title">
                             <?php foreach ($bars as $i => $bar) : ?>
                                 <?php
                                 $dates = implode(' – ', array_unique([$bar['from'], $bar['to']]));
@@ -63,7 +63,7 @@ $percent = fn($value, $metric) => round($value / end($scales[$metric]) * 100, 2)
                                     <?php endif; ?>
                                 </a>
                             <?php endforeach; ?>
-                        </div>
+                        </nav>
 
                         <div class="chart-tip" data-tip aria-hidden="true" hidden><strong class="number" dir="ltr"></strong><span></span><span class="number"><span dir="ltr"></span></span></div>
                     </div>

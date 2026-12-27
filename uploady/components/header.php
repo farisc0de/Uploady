@@ -67,6 +67,8 @@ if (trim($head_code) !== '') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php // Scripts on the next page and other websites do not get the full address of this page ?>
+    <meta name="referrer" content="strict-origin">
     <meta name="description" content="<?= $utils->html($st['description']) ?>">
     <meta name="keywords" content="<?= $utils->html($st['keywords']) ?>">
     <meta name="author" content="<?= $utils->html($st['owner_name']) ?>">

@@ -41,8 +41,12 @@
         $utils->script($utils->siteUrl($is_code_preview ? '/admin/custom/code.php?preview=js' : Uploady\CustomFiles::codeUrl('js')));
     }
 
-    include_once APP_PATH . 'modules/adsense/main.php';
-    include_once APP_PATH . 'modules/analytics/main.php';
+    // Google gets the address and the title of a page. On other pages, these can have the
+    // link and the name of a file, or the code to reset a password
+    if (in_array($current_script, ['index.php', 'supported.php', 'page.php'], true)) {
+        include_once APP_PATH . 'modules/adsense/main.php';
+        include_once APP_PATH . 'modules/analytics/main.php';
+    }
     ?>
 </body>
 

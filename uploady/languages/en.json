@@ -728,6 +728,7 @@
     "chart_size": "Size",
     "chart_files": "Files: {count}",
     "chart_empty": "No uploads in this period.",
-    "chart_countries": "Countries"
+    "chart_countries": "Countries",
+    "google_pages_help": "Only used on the home page, the supported formats and your own pages. Google does not get the links or names of files."
   }
 }

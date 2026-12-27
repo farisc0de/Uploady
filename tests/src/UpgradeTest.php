@@ -37,7 +37,7 @@ final class UpgradeTest extends TestCase
     private function downgrade(): void
     {
         $this->app->query('DROP TABLE IF EXISTS blocked_files, reports, activity_log, comments, backup_codes, partial_uploads, upload_requests, custom_code');
-        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry, DROP COLUMN request_id, DROP COLUMN sender, DROP COLUMN size, DROP COLUMN short_code, DROP COLUMN tags, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
+        $this->app->query('ALTER TABLE files DROP INDEX file_list, DROP INDEX file_tags, DROP INDEX file_expiry, DROP INDEX file_chart, DROP COLUMN request_id, DROP COLUMN sender, DROP COLUMN size, DROP COLUMN short_code, DROP COLUMN tags, DROP COLUMN filename, DROP COLUMN has_password, DROP COLUMN can_expire, DROP COLUMN expiry_days, DROP COLUMN limit_reached_at, DROP COLUMN country');
         $this->app->query('ALTER TABLE roles DROP COLUMN storage_limit, DROP COLUMN max_days');
         $this->app->query('ALTER TABLE users DROP COLUMN session_version');
         $this->app->query('ALTER TABLE pages DROP COLUMN in_menu');
