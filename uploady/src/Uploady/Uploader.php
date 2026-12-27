@@ -76,7 +76,7 @@ class Uploader
         $storage = new Storage($this->db, $this->utils);
 
         if (!$storage->hasSpace($user_id, (int) $file['size'])) {
-            throw new \RuntimeException($storage->getError($user_id, $this->lang));
+            throw new StorageFullException($storage->getError($user_id, $this->lang));
         }
 
         $folder = realpath(APP_PATH . UPLOAD_FOLDER) . '/' . $user_id;
@@ -243,7 +243,7 @@ class Uploader
 
         // Another file was faster and used the rest of the space
         if (!$is_saved) {
-            throw new \RuntimeException($storage->getError($user_id, $this->lang));
+            throw new StorageFullException($storage->getError($user_id, $this->lang));
         }
     }
 }

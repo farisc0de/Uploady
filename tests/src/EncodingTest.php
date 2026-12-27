@@ -101,7 +101,7 @@ final class EncodingTest extends TestCase
 
         self::assertSame([$text], $this->comments());
         self::assertStringContainsString($text, $this->guest()->get("download.php?file_id={$id}")->body);
-        self::assertSame('17', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('18', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
     }
 
     public function testBrokenTextsAreRepaired(): void
@@ -191,7 +191,7 @@ final class EncodingTest extends TestCase
         self::assertSame(self::ARABIC, $this->app->value('SELECT title FROM roles WHERE id = 2'));
         self::assertSame([], $this->app->query(
             "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = DATABASE()
-             AND character_set_name <> 'utf8mb4' AND column_name <> 'short_code' AND table_name NOT IN ('rate_limits', 'partial_uploads')"
+             AND character_set_name <> 'utf8mb4' AND column_name <> 'short_code' AND table_name NOT IN ('rate_limits', 'partial_uploads', 'upload_requests')"
         ));
         self::assertSame(1, (int) $this->app->value(
             "SELECT COUNT(DISTINCT collation_name) FROM information_schema.columns WHERE table_schema = DATABASE()
@@ -215,7 +215,7 @@ final class EncodingTest extends TestCase
         $this->useOldServer('ALL', 'utf8mb4');
         $this->guest()->get('login.php');
 
-        self::assertSame('17', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('18', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertSame($texts, $this->comments());
     }
 
@@ -229,7 +229,7 @@ final class EncodingTest extends TestCase
         $this->useOldServer();
         $this->guest()->get('login.php');
 
-        self::assertSame('17', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('18', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertSame([self::ARABIC], $this->comments());
         self::assertSame("müller2", $this->app->value("SELECT username FROM users WHERE email = 'other@example.com'"));
         self::assertSame('index.php', $this->guest()->login("müller2")->location);

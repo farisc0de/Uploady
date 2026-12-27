@@ -39,7 +39,7 @@ class PartialUploads
     /**
      * Uploads that a user can have at the same time
      */
-    private const MAX_UPLOADS = 50;
+    public const MAX_UPLOADS = 50;
 
     /**
      * Partial uploads class constructor
@@ -82,10 +82,12 @@ class PartialUploads
      *  The name of the file
      * @param int $size
      *  The size of the whole file
+     * @param int|null $request_id
+     *  The upload request if somebody else sends the file
      * @return string|null
      *  Return the id of the upload, or null if there is not enough space
      */
-    public function start($user_id, $name, int $size): ?string
+    public function start($user_id, $name, int $size, ?int $request_id = null): ?string
     {
         $storage = new Storage($this->db, $this->utils);
         $is_guest = $storage->getUsage($user_id)['is_guest'];
@@ -98,7 +100,8 @@ class PartialUploads
             }
         }
 
-        $this->deleteOldest($user_id);
+        // Other people must not delete the uploads of each other
+        $request_id === null && $this->deleteOldest($user_id);
 
         $id = bin2hex(random_bytes(16));
         $folder = dirname($this->path($id));
@@ -112,10 +115,11 @@ class PartialUploads
         }
 
         $this->db->prepare(
-            "INSERT INTO partial_uploads (id, user_id, is_guest, filename, size, updated_at) VALUES (:id, :user_id, :is_guest, :filename, :size, :now)"
+            "INSERT INTO partial_uploads (id, user_id, request_id, is_guest, filename, size, updated_at) VALUES (:id, :user_id, :request_id, :is_guest, :filename, :size, :now)"
         );
         $this->db->bind(":id", $id, \PDO::PARAM_STR);
         $this->db->bind(":user_id", $user_id, \PDO::PARAM_STR);
+        $this->db->bind(":request_id", $request_id, $request_id === null ? \PDO::PARAM_NULL : \PDO::PARAM_INT);
         $this->db->bind(":is_guest", (int) $is_guest, \PDO::PARAM_INT);
         $this->db->bind(":filename", $name, \PDO::PARAM_STR);
         $this->db->bind(":size", $size, \PDO::PARAM_INT);
@@ -132,17 +136,20 @@ class PartialUploads
      *  The id of the upload
      * @param string $user_id
      *  The id of the owner
+     * @param int|null $request_id
+     *  The upload request if somebody else sends the file
      * @return object|null
      *  Return null if it does not exist or belongs to somebody else
      */
-    public function get($id, $user_id): ?object
+    public function get($id, $user_id, ?int $request_id = null): ?object
     {
         if (!is_string($id) || !preg_match('/^[0-9a-f]{32}$/D', $id)) {
             return null;
         }
 
-        $this->db->prepare("SELECT * FROM partial_uploads WHERE id = :id AND user_id = :user_id");
+        $this->db->prepare("SELECT * FROM partial_uploads WHERE id = :id AND user_id = :user_id AND COALESCE(request_id, 0) = :request_id");
         $this->db->bind(":id", $id, \PDO::PARAM_STR);
+        $this->db->bind(":request_id", (int) $request_id, \PDO::PARAM_INT);
         $this->db->bind(":user_id", $user_id, \PDO::PARAM_STR);
         $this->db->execute();
         $upload = $this->db->single() ?: null;
@@ -248,7 +255,7 @@ class PartialUploads
 
         try {
             // Another request may have finished it while this one waited
-            $upload = $this->get($upload->id, $upload->user_id);
+            $upload = $this->get($upload->id, $upload->user_id, $upload->request_id === null ? null : (int) $upload->request_id);
 
             if (!$upload || $upload->file_id !== null) {
                 return $upload->file_id ?? null;
@@ -294,6 +301,40 @@ class PartialUploads
 
         @unlink($this->path($id));
         @unlink($this->path($id, 'lock'));
+    }
+
+    /**
+     * Count the uploads of a request that are not finished
+     *
+     * @param int $request_id
+     *  The id of the upload request
+     * @return int
+     *  Uploads that stopped are not counted
+     */
+    public function countRunning(int $request_id): int
+    {
+        $this->db->prepare("SELECT COUNT(*) AS total FROM partial_uploads WHERE request_id = :id AND file_id IS NULL AND updated_at > :time");
+        $this->db->bind(":id", $request_id, \PDO::PARAM_INT);
+        $this->db->bind(":time", time() - self::INACTIVE, \PDO::PARAM_INT);
+        $this->db->execute();
+
+        return (int) $this->db->single()->total;
+    }
+
+    /**
+     * Delete the unfinished uploads of a request
+     *
+     * @param int $request_id
+     *  The id of the upload request
+     * @return void
+     */
+    public function deleteByRequest(int $request_id): void
+    {
+        $this->db->prepare("SELECT id FROM partial_uploads WHERE request_id = :id");
+        $this->db->bind(":id", $request_id, \PDO::PARAM_INT);
+        $this->db->execute();
+
+        array_map([$this, 'delete'], array_column($this->db->resultset(), 'id'));
     }
 
     /**
@@ -376,7 +417,7 @@ class PartialUploads
      */
     private function deleteOldest($user_id): void
     {
-        $this->db->prepare("SELECT id FROM partial_uploads WHERE user_id = :user_id ORDER BY updated_at DESC");
+        $this->db->prepare("SELECT id FROM partial_uploads WHERE user_id = :user_id AND request_id IS NULL ORDER BY updated_at DESC");
         $this->db->bind(":user_id", $user_id, \PDO::PARAM_STR);
         $this->db->execute();
 

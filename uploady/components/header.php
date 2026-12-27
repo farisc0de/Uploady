@@ -125,6 +125,9 @@ $site_links = array_filter([
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="<?= $utils->siteUrl('/profile/my_files.php') ?>"><i class="bi bi-folder2" aria-hidden="true"></i><?= $lang['navbar']['my_files'] ?></a></li>
+                        <?php if (Uploady\UploadRequests::isEnabled($st)) : ?>
+                            <li><a class="dropdown-item" href="<?= $utils->siteUrl('/profile/requests.php') ?>"><i class="bi bi-inbox" aria-hidden="true"></i><?= $lang['general']['requests'] ?></a></li>
+                        <?php endif; ?>
                         <li><a class="dropdown-item" href="<?= $utils->siteUrl('/profile/account.php') ?>"><i class="bi bi-person" aria-hidden="true"></i><?= $lang['navbar']['account'] ?></a></li>
                         <?php if ($data->role == 3) : ?>
                             <li><a class="dropdown-item" href="<?= $utils->siteUrl('/admin/index.php') ?>"><i class="bi bi-speedometer2" aria-hidden="true"></i><?= $lang['navbar']['admin'] ?></a></li>

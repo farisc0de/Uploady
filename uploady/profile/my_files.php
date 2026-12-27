@@ -4,7 +4,9 @@ include_once 'logic/myFilesLogic.php';
 
 $band = [
     'title' => $lang['general']['my_files_title'],
-    'actions' => '<a class="btn btn-primary" href="' . $utils->siteUrl('/index.php') . '"><i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i>'
+    'text' => $current_request ? str_replace('{title}', '<bdi>' . htmlspecialchars($current_request->title, ENT_QUOTES, 'UTF-8') . '</bdi>', $lang['general']['request_files_for']) : null,
+    'actions' => (Uploady\UploadRequests::isEnabled($st) ? '<a class="btn btn-default" href="' . $utils->siteUrl('/profile/requests.php') . '"><i class="bi bi-inbox me-2" aria-hidden="true"></i>' . $lang['general']['requests'] . '</a>' : '')
+        . '<a class="btn btn-primary" href="' . $utils->siteUrl('/index.php') . '"><i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i>'
         . $lang['general']['upload_form_card_title'] . '</a>',
 ];
 
@@ -34,6 +36,9 @@ include_once APP_PATH . 'components/table-tools.php';
         <form class="panel-bar" method="get" role="search">
             <input type="hidden" name="sort" value="<?= $utils->html($filters['sort']) ?>">
             <input type="hidden" name="order" value="<?= $filters['order'] ?>">
+            <?php if ($current_request) : ?>
+                <input type="hidden" name="request" value="<?= $current_request->id ?>">
+            <?php endif; ?>
 
             <div class="search flex-grow-1">
                 <i class="bi bi-search" aria-hidden="true"></i>
@@ -132,6 +137,15 @@ include_once APP_PATH . 'components/table-tools.php';
                                     <div class="text-break">
                                         <a class="cell-title" href="<?= $file_page ?>"><?= $utils->html($file_name) ?></a><?= $file_tags($file) ?>
                                         <div class="text-secondary number"><?= $ltr($file_data->filesize ?? '') ?><?= $comment_link($file, $file_page) ?></div>
+                                        <?php $file_request = $requests[$file->request_id ?? 0] ?? null; ?>
+                                        <?php if ($file_request || ($file->sender ?? '') !== '') : ?>
+                                            <div class="text-secondary small">
+                                                <i class="bi bi-inbox me-1" aria-hidden="true"></i><?php if (($file->sender ?? '') !== '') : ?><?= str_replace('{name}', '<bdi>' . htmlspecialchars($file->sender, ENT_QUOTES, 'UTF-8') . '</bdi>', $lang['general']['request_from']) ?><?php endif; ?>
+                                                <?php if ($file_request) : ?>
+                                                    <a href="my_files.php?request=<?= $file_request->id ?>"><bdi><?= htmlspecialchars($file_request->title, ENT_QUOTES, 'UTF-8') ?></bdi></a>
+                                                <?php endif; ?>
+                                            </div>
+                                        <?php endif; ?>
                                         <?php if (Uploady\Tags::get($file)) : ?>
                                             <div class="tag-list"><?= $tag_links($file) ?></div>
                                         <?php endif; ?>

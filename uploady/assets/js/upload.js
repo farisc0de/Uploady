@@ -1,5 +1,5 @@
 const uploader = document.querySelector("[data-uploader]");
-const { url, partUrl, partSize, deleteUrl, extensions } = uploader.dataset;
+const { url, partUrl, partSize, deleteUrl, extensions, request: requestCode } = uploader.dataset;
 const maxSize = Number(uploader.dataset.maxSize);
 const allowed = extensions.split(",");
 const fileInput = uploader.querySelector("input[type=file]");
@@ -43,8 +43,11 @@ function updateStorage(storage) {
 function updateCopyAll() {
   const links = [...list.querySelectorAll('[data-state="done"] [data-copy]')].map((button) => button.dataset.copy);
 
-  copyAll.hidden = links.length < 2;
-  copyAll.dataset.copy = links.join("\n");
+  // People who send files with a link do not get links
+  if (copyAll) {
+    copyAll.hidden = links.length < 2;
+    copyAll.dataset.copy = links.join("\n");
+  }
 }
 
 function add(file) {
@@ -145,6 +148,12 @@ function send(address, fields, signal, onProgress = () => {}) {
     const stop = () => request.abort();
 
     data.append("csrf", document.getElementById("csrf").value);
+
+    if (requestCode) {
+      data.append("request", requestCode);
+      data.append("sender", uploader.querySelector("[data-sender]").value);
+    }
+
     Object.entries(fields).forEach(([name, value]) => data.append(name, value));
 
     request.upload.addEventListener("progress", ({ loaded, total }) => onProgress(loaded / total));
@@ -288,14 +297,14 @@ async function upload({ file, row }) {
 
   try {
     // One request is faster for small files
-    const isSmall = !partUrl || file.size <= 1024 * 1024;
+    const isSmall = url && (!partUrl || file.size <= 1024 * 1024);
     let answer = isSmall ? await send(url, { file }, signal, (done) => showProgress(done * file.size)) : null;
 
     if (!answer || (answer.status === 413 && partUrl)) {
       answer = await uploadInParts(file, row, signal, showProgress);
     }
 
-    if (answer.status === 200 && answer.downloadlink) {
+    if (answer.status === 200 && answer.filename) {
       saved.set(file, null);
       updateStorage(answer.storage);
       finish(row, answer);
@@ -326,6 +335,11 @@ async function upload({ file, row }) {
 }
 
 function finish(row, response) {
+  if (requestCode) {
+    setState(row, "done", `${uploadTexts.request_sent} · ${response.filesize}`);
+    return;
+  }
+
   const link = row.querySelector("[data-link]");
 
   link.href = link.textContent = response.shortlink;

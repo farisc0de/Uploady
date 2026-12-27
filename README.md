@@ -25,6 +25,7 @@ Free and open source under the MIT license.
   - ClamAV virus scanning (optional)
 - **Admin Panel** - Charts, stats, and complete file management
 - **Role-based Access** - User roles with limits for the file size and the storage
+- **Upload Requests** - Send a link, and people without an account can upload files into yours. With an optional password, last day and number of files
 - **Account Security** - Two-factor authentication with backup codes, trusted devices, login lockout, and reCAPTCHA
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL

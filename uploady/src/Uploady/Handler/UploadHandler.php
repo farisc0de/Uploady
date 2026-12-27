@@ -813,6 +813,13 @@ class UploadHandler
             $values[':tag'] = \Uploady\Tags::pattern($filters['tag']);
         }
 
+        if (!empty($filters['request'])) {
+            $conditions[] = 'files.request_id = :request';
+            $values[':request'] = $filters['request'];
+            // There are not many files, and they have their own index
+            $index = '';
+        }
+
         if ($filters['user_id'] !== '') {
             $conditions[] = 'files.user_id = :user_id';
             $values[':user_id'] = $filters['user_id'];

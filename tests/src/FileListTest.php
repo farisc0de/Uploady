@@ -147,7 +147,7 @@ final class FileListTest extends TestCase
         $this->app->query("UPDATE settings SET setting_value = '12' WHERE setting_key = 'db_version'");
         $this->guest()->get('login.php');
 
-        self::assertSame('17', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('18', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertSame(255, mb_strlen($this->app->value('SELECT filename FROM files WHERE file_id = ?', [array_values($this->files)[4]])));
         self::assertStringContainsString('United States', $this->admin()->get('admin/index.php')->body);
     }

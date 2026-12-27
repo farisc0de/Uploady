@@ -63,6 +63,8 @@ if (ENVIRONMENT != "installation") {
         'supported.php',
         'reportabuse.php',
         'actions/reportabuse.php',
+        'request.php',
+        'actions/upload_request.php',
     );
 
     $current_url = $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
