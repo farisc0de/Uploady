@@ -20,14 +20,15 @@ class RequestGuard
      * Actions for visitors without an account. They check what a visitor may change
      */
     private const GUEST_ACTIONS = [
-        'actions/upload_file.php', 'actions/delete_file.php', 'actions/update_file.php', 'actions/reportabuse.php',
+        'actions/upload_file.php', 'actions/upload_part.php', 'actions/delete_file.php', 'actions/update_file.php',
+        'actions/reportabuse.php',
     ];
 
     /**
      * Actions that are used by scripts, so an error is sent as JSON
      */
     private const JSON_ACTIONS = [
-        'actions/upload_file.php', 'actions/delete_file.php', 'actions/update_file.php',
+        'actions/upload_file.php', 'actions/upload_part.php', 'actions/delete_file.php', 'actions/update_file.php',
         'admin/custom/actions/save.php', 'admin/settings/actions/test_email.php',
     ];
 
@@ -111,7 +112,7 @@ class RequestGuard
         }
 
         // PHP ignores the fields of such a request. The action explains this to the user
-        if ($script === 'actions/upload_file.php' && FileTypes::isRequestTooLarge()) {
+        if (in_array($script, ['actions/upload_file.php', 'actions/upload_part.php'], true) && FileTypes::isRequestTooLarge()) {
             return;
         }
 

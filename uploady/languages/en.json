@@ -290,7 +290,8 @@
     "manage_2fa": "Manage",
     "expiry_max": "1 to {days} days after the upload",
     "expiry_too_long": "Choose a time between 1 and {days} days. Nothing was changed.",
-    "files_deleted_after": "Automatic deletion after {days} day(s)"
+    "files_deleted_after": "Automatic deletion after {days} day(s)",
+    "upload_reconnecting": "Connection lost. Trying again…"
   },
   "features": {
     "expiry": "Files that delete themselves",

@@ -290,7 +290,8 @@
     "manage_2fa": "Gestisci",
     "expiry_max": "Da 1 a {days} giorni dopo il caricamento",
     "expiry_too_long": "Scelga un periodo tra 1 e {days} giorni. Non è stato modificato nulla.",
-    "files_deleted_after": "Eliminazione automatica dopo {days} giorno/i"
+    "files_deleted_after": "Eliminazione automatica dopo {days} giorno/i",
+    "upload_reconnecting": "Connessione persa. Nuovo tentativo…"
   },
   "features": {
     "expiry": "File che si eliminano da soli",

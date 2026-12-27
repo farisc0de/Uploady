@@ -1,5 +1,5 @@
 const uploader = document.querySelector("[data-uploader]");
-const { url, deleteUrl, extensions } = uploader.dataset;
+const { url, partUrl, partSize, deleteUrl, extensions } = uploader.dataset;
 const maxSize = Number(uploader.dataset.maxSize);
 const allowed = extensions.split(",");
 const fileInput = uploader.querySelector("input[type=file]");
@@ -98,59 +98,231 @@ function next() {
 
     // It can be removed while it waits
     if (item.row.isConnected) {
-      upload(item);
+      void upload(item);
     }
   }
 }
 
-function upload({ file, row }) {
-  const request = new XMLHttpRequest();
+// Unfinished uploads, so they can go on after the page was closed
+const saved = {
+  key: "uploady-uploads",
+  read() {
+    try {
+      const uploads = Object.entries(JSON.parse(localStorage.getItem(this.key)) ?? {});
+
+      // The server deletes them after a day
+      return Object.fromEntries(uploads.filter(([, { time }]) => time > Date.now() - 24 * 3600 * 1000));
+    } catch {
+      return {};
+    }
+  },
+  name: (file) => `${file.name}|${file.size}|${file.lastModified}`,
+  get(file) {
+    return this.read()[this.name(file)]?.id ?? "";
+  },
+  set(file, id) {
+    const uploads = this.read();
+
+    delete uploads[this.name(file)];
+
+    if (id) {
+      uploads[this.name(file)] = { id, time: Date.now() };
+    }
+
+    try {
+      localStorage.setItem(this.key, JSON.stringify(uploads));
+    } catch {
+      // The upload also works without it
+    }
+  },
+};
+
+// The status is 0 if there is no answer
+function send(address, fields, signal, onProgress = () => {}) {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    const data = new FormData();
+    const stop = () => request.abort();
+
+    data.append("csrf", document.getElementById("csrf").value);
+    Object.entries(fields).forEach(([name, value]) => data.append(name, value));
+
+    request.upload.addEventListener("progress", ({ loaded, total }) => onProgress(loaded / total));
+    request.addEventListener("abort", () => reject(new DOMException("", "AbortError")));
+    request.addEventListener("load", () => {
+      let answer = {};
+
+      try {
+        answer = JSON.parse(request.responseText) ?? {};
+      } catch {
+        // For example the login page, if the session has expired
+      }
+
+      resolve({ ...answer, status: request.status });
+    });
+    request.addEventListener("error", () => resolve({ status: 0 }));
+    request.addEventListener("loadend", () => signal.removeEventListener("abort", stop));
+
+    if (signal.aborted) {
+      reject(new DOMException("", "AbortError"));
+      return;
+    }
+
+    signal.addEventListener("abort", stop);
+    request.open("POST", address);
+    request.send(data);
+  });
+}
+
+function pause(seconds, signal) {
+  return new Promise((resolve, reject) => {
+    const end = () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", end);
+      signal.removeEventListener("abort", end);
+      signal.aborted ? reject(new DOMException("", "AbortError")) : resolve();
+    };
+    const timer = setTimeout(end, seconds * 1000);
+
+    window.addEventListener("online", end);
+    signal.addEventListener("abort", end);
+  });
+}
+
+// Try again if the connection or the server fails for a moment
+async function sendUntilAnswered(row, signal, action) {
+  for (let i = 0; ; i++) {
+    const answer = await action();
+    const isAnswered = answer.status > 0 && answer.status < 500 && answer.status !== 429;
+
+    if (isAnswered || i >= (answer.status ? 5 : 20)) {
+      return answer;
+    }
+
+    setState(row, "uploading", uploadTexts.upload_reconnecting);
+    await pause(Math.min(30, 2 ** i), signal);
+  }
+}
+
+async function uploadInParts(file, row, signal, showProgress) {
+  const post = (fields, onProgress) => send(partUrl, fields, signal, onProgress);
+  const start = () =>
+    sendUntilAnswered(row, signal, () => post({ step: "start", name: file.name, size: file.size, resume: saved.get(file) }));
+  let largest = Number(partSize);
+  let size = largest;
+  let arrived = 0;
+  let problems = 0;
+  let upload = await start();
+
+  if (!upload.id) {
+    return upload;
+  }
+
+  const { id } = upload;
+  saved.set(file, id);
+  let { offset } = upload;
+
+  for (;;) {
+    while (offset < file.size) {
+      showProgress(offset);
+
+      const answer = await sendUntilAnswered(row, signal, async () => {
+        const part = file.slice(offset, offset + size);
+        const result = await post({ step: "send", id, offset, part }, (done) => showProgress(offset + done * part.size));
+
+        // Some servers close the connection if a part is too large for them, and slow
+        // connections lose less with smaller ones
+        if (result.status === 0) {
+          size = Math.min(size, Math.max(256 * 1024, Math.floor(size / 2)));
+          arrived = 0;
+        }
+
+        return result;
+      });
+
+      if (answer.status === 413 && size > 64 * 1024) {
+        largest = size = Math.floor(size / 2);
+      } else if (answer.offset === undefined || (answer.offset === offset && ++problems > 5)) {
+        // The next attempt starts from the beginning if the server does not know the upload
+        return answer.offset === undefined ? answer : {};
+      } else {
+        offset = answer.offset;
+
+        // The connection is good again
+        if (++arrived % 5 === 0) {
+          size = Math.min(largest, size * 2);
+        }
+      }
+    }
+
+    setState(row, "uploading", uploadTexts.upload_checking);
+
+    const answer = await sendUntilAnswered(row, signal, () => post({ step: "finish", id }));
+
+    if (answer.status === 202) {
+      await pause(3, signal);
+    } else if (answer.status === 409 && ++problems <= 5) {
+      offset = answer.offset;
+    } else {
+      return answer;
+    }
+  }
+}
+
+async function upload({ file, row }) {
   const progress = row.querySelector("progress");
   const cancel = row.querySelector("[data-cancel]");
-  const data = new FormData();
-  data.append("csrf", document.getElementById("csrf").value);
-  data.append("file", file);
-
-  const stop = () => request.abort();
-  cancel.addEventListener("click", stop);
-  running++;
-  progress.value = 0;
-  setState(row, "uploading", `0% · ${formatSize(file.size)}`);
-
-  request.upload.addEventListener("progress", ({ loaded, total }) => {
-    const percent = Math.floor((loaded / total) * 100);
+  const controller = new AbortController();
+  const { signal } = controller;
+  const stop = () => controller.abort();
+  const showProgress = (bytes) => {
+    const percent = Math.min(100, Math.floor((bytes / file.size) * 100));
 
     progress.value = percent;
     setState(row, "uploading", percent < 100 ? `${percent}% · ${formatSize(file.size)}` : uploadTexts.upload_checking);
-  });
+  };
 
-  request.addEventListener("load", () => {
-    let response = {};
+  cancel.addEventListener("click", stop);
+  running++;
+  showProgress(0);
 
-    try {
-      response = JSON.parse(request.responseText);
-    } catch {
-      // For example the login page, if the session has expired
+  try {
+    // One request is faster for small files
+    const isSmall = !partUrl || file.size <= 1024 * 1024;
+    let answer = isSmall ? await send(url, { file }, signal, (done) => showProgress(done * file.size)) : null;
+
+    if (!answer || (answer.status === 413 && partUrl)) {
+      answer = await uploadInParts(file, row, signal, showProgress);
     }
 
-    if (request.status === 200 && response.downloadlink) {
-      updateStorage(response.storage);
-      finish(row, response);
+    if (answer.status === 200 && answer.downloadlink) {
+      saved.set(file, null);
+      updateStorage(answer.storage);
+      finish(row, answer);
     } else {
-      setState(row, "failed", response.error || uploadTexts.upload_failed);
+      setState(row, "failed", answer.error || uploadTexts.upload_failed);
     }
-  });
-  request.addEventListener("error", () => setState(row, "failed", uploadTexts.upload_failed));
-  request.addEventListener("abort", () => row.remove());
-  request.addEventListener("loadend", () => {
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      // For example if the file was changed or deleted during the upload
+      setState(row, "failed", uploadTexts.upload_failed);
+    } else {
+      const id = saved.get(file);
+
+      row.remove();
+      saved.set(file, null);
+
+      if (id) {
+        // The server also deletes it after a day
+        void send(partUrl, { step: "cancel", id }, new AbortController().signal);
+      }
+    }
+  } finally {
     cancel.removeEventListener("click", stop);
     running--;
     updateCopyAll();
     next();
-  });
-
-  request.open("POST", url);
-  request.send(data);
+  }
 }
 
 function finish(row, response) {

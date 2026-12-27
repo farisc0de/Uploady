@@ -290,7 +290,8 @@
     "manage_2fa": "Administrar",
     "expiry_max": "De 1 a {days} días después de la subida",
     "expiry_too_long": "Elige un plazo de entre 1 y {days} días. No se ha cambiado nada.",
-    "files_deleted_after": "Eliminación automática después de {days} día(s)"
+    "files_deleted_after": "Eliminación automática después de {days} día(s)",
+    "upload_reconnecting": "Se perdió la conexión. Intentando de nuevo…"
   },
   "features": {
     "expiry": "Archivos que se eliminan solos",

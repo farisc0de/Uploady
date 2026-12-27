@@ -8,3 +8,9 @@ session_start([
     'cookie_samesite' => 'Lax',
     'cookie_secure' => $is_https,
 ]);
+
+// This id was replaced. Requests that were already on their way can still use it for a short time
+if (isset($_SESSION['replaced_at']) && $_SESSION['replaced_at'] < time() - 300) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
