@@ -296,7 +296,14 @@ class User
 
         $this->db->bind(":id", $id, \PDO::PARAM_INT);
 
-        return $this->db->execute();
+        $is_updated = $this->db->execute();
+
+        // A new password ends all sessions, but not the one that changed it
+        if (($_SESSION['account_id'] ?? null) == $id) {
+            $this->bindSession($this->get((int) $id));
+        }
+
+        return $is_updated;
     }
 
     /**
@@ -467,7 +474,71 @@ class User
     {
         $account = isset($_SESSION['account_id']) ? $this->get((int) $_SESSION['account_id']) : false;
 
-        return $account && $account->is_active ? $account : false;
+        if (!$account || !$account->is_active) {
+            return false;
+        }
+
+        // Sessions from before v4.1.2 have no key
+        if (!isset($_SESSION['login_key'])) {
+            $this->bindSession($account);
+        }
+
+        return hash_equals($this->loginKey($account), $_SESSION['login_key']) ? $account : false;
+    }
+
+    /**
+     * Connect this session with the password and the 2FA secret of the account
+     *
+     * If one of them changes later, the session ends.
+     *
+     * @param object $account
+     *  The row of the user
+     * @return void
+     */
+    public function bindSession($account): void
+    {
+        $_SESSION['login_key'] = $this->loginKey($account);
+    }
+
+    /**
+     * End all sessions of an account and forget its trusted devices
+     *
+     * The session of this visitor stays if it belongs to the account.
+     *
+     * @param int $id
+     *  The id of the account
+     * @return bool
+     *  Return false if the database could not be upgraded
+     */
+    public function endOtherSessions(int $id): bool
+    {
+        try {
+            $this->db->prepare("UPDATE users SET session_version = session_version + 1 WHERE id = :id");
+            $this->db->bind(":id", $id, \PDO::PARAM_INT);
+            $this->db->execute();
+        } catch (\PDOException $e) {
+            error_log("Uploady could not end the sessions of a user: " . $e->getMessage());
+
+            return false;
+        }
+
+        if (($_SESSION['account_id'] ?? null) == $id) {
+            $this->bindSession($this->get($id));
+        }
+
+        return true;
+    }
+
+    /**
+     * Get the key that a session needs to be valid
+     *
+     * @param object $account
+     *  The row of the user
+     * @return string
+     */
+    private function loginKey($account): string
+    {
+        return hash('sha256', implode('|', [$account->password, $account->otp_secret, $account->session_version ?? 0]));
     }
 
     /**

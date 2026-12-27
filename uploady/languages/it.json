@@ -263,7 +263,11 @@
     "replace_api_key_question": "Creare una nuova chiave? Quella vecchia smette subito di funzionare, anche nei suoi programmi.",
     "api_key_replaced": "Ha una nuova chiave API. Quella vecchia non funziona più.",
     "safe_mode": "Modalità sicura: il codice personalizzato è disattivato per lei.",
-    "safe_mode_end": "Riattiva"
+    "safe_mode_end": "Riattiva",
+    "other_devices": "Altri dispositivi",
+    "other_devices_text": "Ha dimenticato di uscire da qualche parte? Anche una nuova password chiude tutte le altre sessioni.",
+    "end_other_sessions": "Esci da tutti gli altri dispositivi",
+    "sessions_ended": "Tutti gli altri dispositivi sono stati disconnessi. I dispositivi attendibili richiedono di nuovo un codice 2FA."
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -615,6 +619,7 @@
     "comments_status_help": "Gli utenti possono commentare i file. I proprietari possono disattivarlo per i propri file",
     "log_account_api_key_replaced": "Ha sostituito la chiave API",
     "custom_code_private": "JavaScript non viene eseguito nelle pagine in cui si inserisce una password o un codice di sicurezza. Il pannello di amministrazione non usa mai il suo codice.",
-    "custom_code_safe": "Se il suo codice danneggia il sito, questo indirizzo lo disattiva per lei:"
+    "custom_code_safe": "Se il suo codice danneggia il sito, questo indirizzo lo disattiva per lei:",
+    "log_account_sessions_ended": "È uscito da tutti gli altri dispositivi"
   }
 }

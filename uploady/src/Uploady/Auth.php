@@ -67,7 +67,8 @@ class Auth
      * Generate a signed token used to skip 2FA on a trusted device
      *
      * The signing key includes the 2FA secret and the password hash, so changing
-     * either one revokes every trusted device of the user.
+     * either one revokes every trusted device of the user. The same happens if the user
+     * ends all other sessions.
      *
      * @param object $user
      *  The user row
@@ -81,7 +82,7 @@ class Auth
         return $expires . "." . hash_hmac(
             "sha256",
             "{$user->user_id}|{$expires}",
-            $user->otp_secret . $user->password
+            $user->otp_secret . $user->password . (($user->session_version ?? 0) ?: '')
         );
     }
 

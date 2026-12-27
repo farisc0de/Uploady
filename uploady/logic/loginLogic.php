@@ -40,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
             $_SESSION['loggedin'] = true;
             $_SESSION['account_id'] = $account->id;
+            $user->bindSession($user->get((int) $account->id));
             $_SESSION['username'] = $account->username;
             $_SESSION['user_role'] = $account->role;
 

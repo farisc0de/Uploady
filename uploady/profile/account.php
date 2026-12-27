@@ -9,6 +9,7 @@ $title = $lang['general']['account_settings'];
 [$message, $color] = [
     'profile_updated' => [$lang['general']['edit_account_success'], 'success'],
     'api_key_replaced' => [$lang['general']['api_key_replaced'], 'success'],
+    'sessions_ended' => [$lang['general']['sessions_ended'], 'success'],
     'csrf' => [$lang['general']['csrf_error'], 'danger'],
     'error' => [$lang['general']['edit_account_error'], 'danger'],
     'already_exists' => [$lang['general']['user_already_exist'], 'danger'],
@@ -60,6 +61,17 @@ include_once APP_PATH . 'components/header.php';
             </span>
             <a class="btn btn-default" href="<?= $utils->siteUrl('/profile/auth.php') ?>"><?= $lang['general'][$data->otp_status ? 'disable_two_factor_btn' : 'enable_two_factor_btn'] ?></a>
         </div>
+    </section>
+
+    <section class="section">
+        <div class="section-text">
+            <h2><?= $lang['general']['other_devices'] ?></h2>
+            <p><?= $lang['general']['other_devices_text'] ?></p>
+        </div>
+        <form class="panel panel-body" method="post" action="<?= $utils->siteUrl('/profile/actions/sessions.php') ?>">
+            <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+            <button class="btn btn-default" type="submit"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i><?= $lang['general']['end_other_sessions'] ?></button>
+        </form>
     </section>
 
     <section class="section">

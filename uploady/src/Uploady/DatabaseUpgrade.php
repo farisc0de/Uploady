@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 13;
+    private const VERSION = 14;
 
     /**
      * The first version with all texts in UTF-8
@@ -45,6 +45,7 @@ class DatabaseUpgrade
      * Columns that are missing in older versions
      */
     private const COLUMNS = [
+        'users' => ['session_version' => "INT UNSIGNED NOT NULL DEFAULT 0"],
         'pages' => ['in_menu' => "TINYINT(1) NOT NULL DEFAULT 0"],
         'files' => [
             'is_banned' => "TINYINT(1) NOT NULL DEFAULT 0",
