@@ -68,7 +68,8 @@ final class UploadPartsTest extends TestCase
 
     private function text(float $megabytes): string
     {
-        return substr(str_repeat("A line of text in a large file.\n", 1 + (int) ($megabytes * 32768)), 0, (int) ($megabytes * self::PART));
+        // PHP 8.2 does not see a text if all lines repeat with a length of 32 bytes
+        return substr(str_repeat("One line of text in a large file.\n", 1 + (int) ($megabytes * 32768)), 0, (int) ($megabytes * self::PART));
     }
 
     private function partialFiles(): array

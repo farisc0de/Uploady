@@ -98,7 +98,7 @@ function next() {
 
     // It can be removed while it waits
     if (item.row.isConnected) {
-      upload(item);
+      void upload(item);
     }
   }
 }
@@ -313,7 +313,8 @@ async function upload({ file, row }) {
       saved.set(file, null);
 
       if (id) {
-        send(partUrl, { step: "cancel", id }, new AbortController().signal);
+        // The server also deletes it after a day
+        void send(partUrl, { step: "cancel", id }, new AbortController().signal);
       }
     }
   } finally {
