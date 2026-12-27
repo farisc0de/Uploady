@@ -19,21 +19,12 @@ namespace Uploady;
  */
 class ClientAddress
 {
-    private const PRIVATE_NETWORKS = [
-        '127.0.0.0/8', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16',
-        '::1/128', 'fc00::/7', 'fe80::/10',
-    ];
-
     /**
-     * From https://www.cloudflare.com/ips/
+     * The proxies that are trusted without any configuration
+     *
+     * The networks of Cloudflare are from https://www.cloudflare.com/ips/
      */
-    private const CLOUDFLARE_NETWORKS = [
-        '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
-        '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
-        '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
-        '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
-        '2a06:98c0::/29', '2c0f:f248::/32',
-    ];
+    private const NETWORKS_FILE = __DIR__ . '/../trusted-proxies.json';
 
     /**
      * Get the address of the visitor
@@ -47,7 +38,8 @@ class ClientAddress
     public static function find(array $server, ?string $trusted_proxies = null): string
     {
         $address = self::parse($server['REMOTE_ADDR'] ?? '') ?? '127.0.0.1';
-        $trusted = self::getTrustedNetworks($trusted_proxies);
+        $networks = self::getKnownNetworks();
+        $trusted = self::getTrustedNetworks($trusted_proxies, $networks);
 
         // Every proxy adds the address of its visitor to the end, so only the last entries
         // are from trusted proxies. The visitor can choose the first ones
@@ -55,7 +47,7 @@ class ClientAddress
 
         while (self::isIn($address, $trusted)) {
             // Cloudflare replaces this header, so visitors can't choose its value
-            if (self::isIn($address, self::CLOUDFLARE_NETWORKS)) {
+            if (self::isIn($address, $networks['cloudflare'])) {
                 $visitor = self::parse($server['HTTP_CF_CONNECTING_IP'] ?? '');
 
                 if ($visitor !== null) {
@@ -76,16 +68,31 @@ class ClientAddress
     }
 
     /**
+     * Read the networks that Uploady knows
+     *
+     * @return array
+     *  Return private and cloudflare. No proxy is trusted if the file is missing
+     */
+    private static function getKnownNetworks(): array
+    {
+        $networks = json_decode((string) file_get_contents(self::NETWORKS_FILE), true);
+
+        return (is_array($networks) ? $networks : []) + ['private' => [], 'cloudflare' => []];
+    }
+
+    /**
      * Get the networks of the trusted proxies
      *
      * @param string|null $proxies
      *  Addresses and networks with commas, "none", or null for the normal ones
+     * @param array $known
+     *  The networks that Uploady knows
      * @return array
      */
-    private static function getTrustedNetworks(?string $proxies): array
+    private static function getTrustedNetworks(?string $proxies, array $known): array
     {
         if ($proxies === null || trim($proxies) === '') {
-            return [...self::PRIVATE_NETWORKS, ...self::CLOUDFLARE_NETWORKS];
+            return [...$known['private'], ...$known['cloudflare']];
         }
 
         return array_filter(array_map('trim', explode(',', $proxies)), fn($network) => $network !== '' && $network !== 'none');

@@ -17,11 +17,11 @@ class DataCollection
     /**
      * Data collection class constructor
      *
-     * @param bool $can_find_country
+     * @param bool $canFindCountry
      *  False if the IP address must not be sent to another service
      * @return void
      */
-    public function __construct(private bool $can_find_country = true)
+    public function __construct(private bool $canFindCountry = true)
     {
     }
 
@@ -60,13 +60,10 @@ class DataCollection
      **/
     public function idendifyCountry(): string
     {
-        if (!$this->can_find_country) {
-            return 'Unknown';
-        }
-
         $ip = $this->collectIP();
-        
-        if ($ip === '127.0.0.1' || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        $is_public = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+
+        if (!$this->canFindCountry || !$is_public) {
             return 'Unknown';
         }
 

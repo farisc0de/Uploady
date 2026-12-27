@@ -66,6 +66,20 @@ final class ClientAddressTest extends TestCase
         ];
     }
 
+    public function testKnownNetworksAreValid(): void
+    {
+        $networks = json_decode(file_get_contents($this->app->path('src/trusted-proxies.json')), true);
+        self::assertSame(['private', 'cloudflare'], array_keys($networks));
+
+        foreach (array_merge(...array_values($networks)) as $network) {
+            [$address, $bits] = explode('/', $network);
+            self::assertNotFalse(filter_var($address, FILTER_VALIDATE_IP), $network);
+            // A mistake like /0 would trust everybody
+            self::assertGreaterThanOrEqual(7, (int) $bits, $network);
+            self::assertLessThanOrEqual(str_contains($address, ':') ? 128 : 32, (int) $bits, $network);
+        }
+    }
+
     /**
      * The limits for a visitor count the same person, also with another header every time
      */
