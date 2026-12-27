@@ -34,6 +34,7 @@ include_once APP_PATH . 'components/table-tools.php';
         <?= Form::input('password', $lang['admin']['new_password'], '', ['type' => 'password', 'autocomplete' => 'new-password'], $lang['admin']['new_password_help']) ?>
 
         <?php if ($is_own) : ?>
+            <?= Form::input('current_password', $lang['general']['current_password'], '', ['type' => 'password', 'autocomplete' => 'current-password'], $lang['general']['current_password_help']) ?>
             <p class="text-secondary mb-0"><?= $lang['admin']['own_account_note'] ?></p>
         <?php else : ?>
             <?= Form::select('role', $lang['admin']['role'], array_column($roles, 'title', 'id'), $user_data->role) ?>

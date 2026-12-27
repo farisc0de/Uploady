@@ -209,7 +209,7 @@
     "expiry_title": "Eliminazione automatica",
     "expiry_text": "Il file viene eliminato non appena si raggiunge uno dei limiti.",
     "profile": "Profilo",
-    "profile_text": "Può accedere con il nome utente o con l'indirizzo email.",
+    "profile_text": "Il suo nome e il suo indirizzo email su questo sito.",
     "not_your_file": "Non può modificare questo file",
     "not_your_file_text": "Non esiste oppure lo ha caricato qualcun altro.",
     "file_password_text": "I visitatori devono inserirla prima di vedere o scaricare il file. La invii separatamente dal link.",
@@ -263,7 +263,15 @@
     "replace_api_key_question": "Creare una nuova chiave? Quella vecchia smette subito di funzionare, anche nei suoi programmi.",
     "api_key_replaced": "Ha una nuova chiave API. Quella vecchia non funziona più.",
     "safe_mode": "Modalità sicura: il codice personalizzato è disattivato per lei.",
-    "safe_mode_end": "Riattiva"
+    "safe_mode_end": "Riattiva",
+    "other_devices": "Altri dispositivi",
+    "other_devices_text": "Ha dimenticato di uscire da qualche parte? Anche una nuova password chiude tutte le altre sessioni.",
+    "end_other_sessions": "Esci da tutti gli altri dispositivi",
+    "sessions_ended": "Tutti gli altri dispositivi sono stati disconnessi. I dispositivi attendibili richiedono di nuovo un codice 2FA.",
+    "current_password": "Password attuale",
+    "current_password_help": "Serve solo se cambia l'indirizzo email o la password.",
+    "wrong_current_password": "La password attuale è errata. Non è stato modificato nulla.",
+    "show_api_key": "Mostra la chiave"
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -615,6 +623,10 @@
     "comments_status_help": "Gli utenti possono commentare i file. I proprietari possono disattivarlo per i propri file",
     "log_account_api_key_replaced": "Ha sostituito la chiave API",
     "custom_code_private": "JavaScript non viene eseguito nelle pagine in cui si inserisce una password o un codice di sicurezza. Il pannello di amministrazione non usa mai il suo codice.",
-    "custom_code_safe": "Se il suo codice danneggia il sito, questo indirizzo lo disattiva per lei:"
+    "custom_code_safe": "Se il suo codice danneggia il sito, questo indirizzo lo disattiva per lei:",
+    "log_account_sessions_ended": "È uscito da tutti gli altri dispositivi",
+    "msg_wrong_password": "La password attuale è errata. Non è stato modificato nulla.",
+    "msg_too_many_passwords": "Troppe password errate. Riprovi più tardi.",
+    "log_account_password_wrong": "Ha inserito una password attuale errata"
   }
 }

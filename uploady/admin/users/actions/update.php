@@ -36,6 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         ? $user->validateAccount($user_array['username'], $user_array['email'], $account)
         : "error";
 
+    // Somebody with a stolen session must not be able to take over the account of the admin
+    if ($id == $data->id && (isset($user_array['password']) || $user_array['email'] !== $data->email)) {
+        $msg_code ??= $auth->confirmPassword($data, $_POST['current_password'] ?? '');
+    }
+
     $msg_code ??= $user->update($id, $user_array) ? "user_updated" : "error";
 
     if ($msg_code === 'user_updated') {

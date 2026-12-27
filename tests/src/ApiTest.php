@@ -2,6 +2,7 @@
 
 namespace Uploady\Tests;
 
+use Uploady\Tests\Support\App;
 use CURLStringFile;
 use Uploady\Tests\Support\Response;
 use Uploady\Tests\Support\TestCase;
@@ -105,7 +106,7 @@ final class ApiTest extends TestCase
         $bob->get('profile/actions/api_key.php');
         self::assertSame($old, $this->user('bob', 'api_key'));
 
-        self::assertStringContainsString('msg=api_key_replaced', $bob->submit('profile/actions/api_key.php', [], 'profile/account.php')->location);
+        self::assertStringContainsString('msg=api_key_replaced', $bob->submit('profile/actions/api_key.php', ['replace' => 1, 'api_password' => App::PASSWORD], 'profile/account.php')->location);
         $new = $this->user('bob', 'api_key');
         self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $new);
         self::assertStringContainsString($new, $bob->get('profile/account.php?msg=api_key_replaced')->body);

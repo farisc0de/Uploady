@@ -21,6 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
             $account_error = $user->validateAccount($user_array['username'], $user_array['email'], $data);
 
+            $is_important = isset($user_array['password']) || $user_array['email'] !== $data->email;
+            $account_error ??= $is_important ? $auth->confirmPassword($data, $_POST['current_password'] ?? '') : null;
+
             if ($account_error) {
                 $msg_code = $account_error;
             } elseif ($user->update($id, $user_array)) {

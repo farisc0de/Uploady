@@ -23,7 +23,7 @@ final class AccountTest extends TestCase
     {
         preg_match('/value="(\d+)" name="id"/', $browser->get('profile/account.php')->body, $id);
 
-        return $browser->submit('profile/actions/update.php', $fields + ['id' => $id[1], 'password' => ''], 'profile/account.php');
+        return $browser->submit('profile/actions/update.php', $fields + ['id' => $id[1], 'password' => '', 'current_password' => App::PASSWORD], 'profile/account.php');
     }
 
     public function testNewAccountMustBeActivated(): void
@@ -156,10 +156,12 @@ final class AccountTest extends TestCase
         $bob->upload();
         $eve->upload();
 
-        $bob->get('profile/actions/delete_me.php?token=wrong');
+        $bob->post('profile/actions/delete_me.php', ['csrf' => 'wrong', 'delete_password' => App::PASSWORD]);
+        $bob->get('profile/actions/delete_me.php?token=' . $bob->token('index.php'));
+        $bob->submit('profile/actions/delete_me.php', ['delete_password' => 'wrong'], 'index.php');
         self::assertNotNull($this->user('bob', 'id'));
 
-        $page = $bob->get('profile/actions/delete_me.php?token=' . $bob->token())->location;
+        $page = $bob->submit('profile/actions/delete_me.php', ['delete_password' => App::PASSWORD], 'index.php')->location;
         $page = $bob->get($page)->location;
         self::assertStringContainsString('alert-success', $bob->get($page)->body);
 

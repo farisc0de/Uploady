@@ -14,6 +14,11 @@ namespace Uploady;
 class Auth
 {
     /**
+     * Wrong current passwords in 15 minutes
+     */
+    private const CONFIRM_ATTEMPTS = 10;
+
+    /**
      * Failed attempts allowed before the account is locked
      */
     private const MAX_FAILED_LOGIN = 5;
@@ -67,7 +72,8 @@ class Auth
      * Generate a signed token used to skip 2FA on a trusted device
      *
      * The signing key includes the 2FA secret and the password hash, so changing
-     * either one revokes every trusted device of the user.
+     * either one revokes every trusted device of the user. The same happens if the user
+     * ends all other sessions.
      *
      * @param object $user
      *  The user row
@@ -81,8 +87,61 @@ class Auth
         return $expires . "." . hash_hmac(
             "sha256",
             "{$user->user_id}|{$expires}",
-            $user->otp_secret . $user->password
+            $user->otp_secret . $user->password . (($user->session_version ?? 0) ?: '')
         );
+    }
+
+    /**
+     * Check a password
+     *
+     * @param string $password
+     *  The password that was entered
+     * @param string $hash
+     *  The hash in the database
+     * @return bool
+     */
+    private function isPassword($password, $hash): bool
+    {
+        // Most forms sanitize the password before it is hashed, but the reset form
+        // does not. They differ if the password contains characters like & or <
+        return \password_verify((string) $this->utils->sanitize($password), $hash) || \password_verify($password, $hash);
+    }
+
+    /**
+     * Ask for the current password before an important change
+     *
+     * Somebody with a stolen session must not be able to take over the account.
+     *
+     * @param object $account
+     *  The account that is logged in
+     * @param mixed $password
+     *  The password that was entered
+     * @return string|null
+     *  Return the name of the error message, or null if the password is correct
+     */
+    public function confirmPassword($account, $password): ?string
+    {
+        $limiter = new RateLimiter($this->db);
+        $visitor = $account->id . '|' . (new DataCollection())->collectIP();
+
+        if (
+            $limiter->isReached('confirm_visitor', $visitor, self::CONFIRM_ATTEMPTS) ||
+            $limiter->isReached('confirm_account', $account->id, self::CONFIRM_ATTEMPTS * 5)
+        ) {
+            return 'too_many_passwords';
+        }
+
+        if (is_string($password) && $this->isPassword($password, $account->password)) {
+            return null;
+        }
+
+        $limiter->allow('confirm_visitor', $visitor, self::CONFIRM_ATTEMPTS, 900);
+        $limiter->allow('confirm_account', $account->id, self::CONFIRM_ATTEMPTS * 5);
+
+        $log = new ActivityLog($this->db);
+        $log->add('account_password_wrong', $account);
+
+        return 'wrong_password';
     }
 
     /**
@@ -124,12 +183,7 @@ class Auth
             return 405;
         }
 
-        // Most forms sanitize the password before it is hashed, but the reset form
-        // does not. They differ if the password contains characters like & or <
-        if (
-            \password_verify($this->utils->sanitize($password), $row->password) ||
-            \password_verify($password, $row->password)
-        ) {
+        if ($this->isPassword($password, $row->password)) {
             // With 2FA the login is not complete yet. Resetting the counter here
             // would allow unlimited code guesses by logging in again.
             if (!$row->otp_status) {

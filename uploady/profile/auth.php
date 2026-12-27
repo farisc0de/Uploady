@@ -9,6 +9,8 @@ $title = $lang['general']['two_factor_authentication'];
 [$message, $color] = [
     'two_factor_enabled' => [$lang['general']['enable_two_factor_success'], 'success'],
     'two_factor_disabled' => [$lang['general']['disable_two_factor_success'], 'success'],
+    'wrong_password' => [$lang['general']['wrong_current_password'], 'danger'],
+    'too_many_passwords' => [$lang['general']['too_many_passwords'], 'danger'],
     'csrf' => [$lang['general']['csrf_error'], 'danger'],
     'error' => [$lang['general']['two_factor_auth_failed'], 'danger'],
 ][is_string($_GET['msg'] ?? null) ? $_GET['msg'] : ''] ?? [null, null];
@@ -33,7 +35,8 @@ include_once APP_PATH . 'components/header.php';
         <?php if ($data->otp_status) : ?>
             <div class="panel-body">
                 <h2 class="h6"><i class="bi bi-shield-check me-2" aria-hidden="true"></i><?= $lang['general']['2fa_enabled'] ?></h2>
-                <p class="mb-0 text-secondary"><?= $lang['general']['disable_warning'] ?></p>
+                <p class="text-secondary"><?= $lang['general']['disable_warning'] ?></p>
+                <?= Form::password('current_password', $lang['general']['current_password'], $password_texts, ['autocomplete' => 'current-password', 'required' => true]) ?>
             </div>
             <div class="panel-foot">
                 <button class="btn btn-danger" type="submit" name="disable"><?= $lang['general']['disable_two_factor_btn'] ?></button>
@@ -56,6 +59,9 @@ include_once APP_PATH . 'components/header.php';
                 </li>
                 <li>
                     <?= Form::input('otp_code', $lang['general']['enter_2fa_code_msg'], '', ['class' => 'form-control code-input', 'inputmode' => 'numeric', 'pattern' => '[0-9]{6}', 'maxlength' => 6, 'required' => true, 'autocomplete' => 'one-time-code', 'dir' => 'ltr']) ?>
+                </li>
+                <li>
+                    <?= Form::password('current_password', $lang['general']['current_password'], $password_texts, ['autocomplete' => 'current-password', 'required' => true]) ?>
                 </li>
             </ol>
             <div class="panel-foot">

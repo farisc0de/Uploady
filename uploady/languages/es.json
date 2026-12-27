@@ -209,7 +209,7 @@
     "expiry_title": "Eliminación automática",
     "expiry_text": "El archivo se elimina en cuanto se alcanza uno de los límites.",
     "profile": "Perfil",
-    "profile_text": "Puedes iniciar sesión con tu nombre de usuario o tu correo electrónico.",
+    "profile_text": "Tu nombre y tu correo en este sitio web.",
     "not_your_file": "No puedes cambiar este archivo",
     "not_your_file_text": "No existe o lo ha subido otra persona.",
     "file_password_text": "Los visitantes deben introducirla antes de poder ver o descargar el archivo. Envíala por separado del enlace.",
@@ -263,7 +263,15 @@
     "replace_api_key_question": "¿Crear una clave nueva? La anterior dejará de funcionar de inmediato, también en tus programas.",
     "api_key_replaced": "Tienes una nueva clave de API. La anterior ya no funciona.",
     "safe_mode": "Modo seguro: el código propio está desactivado para ti.",
-    "safe_mode_end": "Volver a activarlo"
+    "safe_mode_end": "Volver a activarlo",
+    "other_devices": "Otros dispositivos",
+    "other_devices_text": "¿Olvidaste cerrar sesión en algún lugar? Una contraseña nueva también cierra todas las demás sesiones.",
+    "end_other_sessions": "Cerrar sesión en los demás dispositivos",
+    "sessions_ended": "Se ha cerrado la sesión en los demás dispositivos. Los dispositivos de confianza vuelven a necesitar un código 2FA.",
+    "current_password": "Contraseña actual",
+    "current_password_help": "Solo es necesaria si cambias el correo o la contraseña.",
+    "wrong_current_password": "La contraseña actual es incorrecta. No se ha cambiado nada.",
+    "show_api_key": "Mostrar la clave"
   },
   "features": {
     "expiry": "Archivos que se eliminan solos",
@@ -615,6 +623,10 @@
     "comments_status_help": "Los usuarios pueden comentar archivos. Los propietarios pueden desactivarlo en sus archivos",
     "log_account_api_key_replaced": "Reemplazó su clave de API",
     "custom_code_private": "JavaScript no se ejecuta en páginas donde se introduce una contraseña o un código de seguridad. El panel de administración nunca usa tu código.",
-    "custom_code_safe": "Si tu código rompe el sitio, esta dirección lo desactiva para ti:"
+    "custom_code_safe": "Si tu código rompe el sitio, esta dirección lo desactiva para ti:",
+    "log_account_sessions_ended": "Cerró sesión en los demás dispositivos",
+    "msg_wrong_password": "La contraseña actual es incorrecta. No se ha cambiado nada.",
+    "msg_too_many_passwords": "Demasiadas contraseñas incorrectas. Inténtalo más tarde.",
+    "log_account_password_wrong": "Introdujo una contraseña actual incorrecta"
   }
 }

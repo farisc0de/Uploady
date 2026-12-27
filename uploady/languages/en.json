@@ -209,7 +209,7 @@
     "expiry_title": "Automatic deletion",
     "expiry_text": "The file is deleted as soon as one of the limits is reached.",
     "profile": "Profile",
-    "profile_text": "You can log in with your username or your email address.",
+    "profile_text": "Your name and your email address on this website.",
     "not_your_file": "You can't change this file",
     "not_your_file_text": "It does not exist, or someone else uploaded it.",
     "file_password_text": "Visitors have to enter it before they can see or download the file. Send it separately from the link.",
@@ -263,7 +263,15 @@
     "replace_api_key_question": "Create a new key? The old one stops working at once, also in your programs.",
     "api_key_replaced": "You have a new API key. The old one no longer works.",
     "safe_mode": "Safe mode: custom code is turned off for you.",
-    "safe_mode_end": "Turn it on again"
+    "safe_mode_end": "Turn it on again",
+    "other_devices": "Other devices",
+    "other_devices_text": "Did you forget to log out somewhere? A new password also ends all other sessions.",
+    "end_other_sessions": "Log out all other devices",
+    "sessions_ended": "All other devices are logged out. Trusted devices need a 2FA code again.",
+    "current_password": "Current password",
+    "current_password_help": "Only needed if you change the email address or the password.",
+    "wrong_current_password": "The current password is wrong. Nothing was changed.",
+    "show_api_key": "Show the key"
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -615,6 +623,10 @@
     "comments_status_help": "Users can comment on files. Owners can turn this off for their files",
     "log_account_api_key_replaced": "Replaced their API key",
     "custom_code_private": "JavaScript does not run on pages where people enter a password or a security code. The admin panel never uses your code.",
-    "custom_code_safe": "If your code breaks the website, this address turns it off for you:"
+    "custom_code_safe": "If your code breaks the website, this address turns it off for you:",
+    "log_account_sessions_ended": "Logged out all other devices",
+    "msg_wrong_password": "The current password is wrong. Nothing was changed.",
+    "msg_too_many_passwords": "Too many wrong passwords. Please try again later.",
+    "log_account_password_wrong": "Entered a wrong current password"
   }
 }
