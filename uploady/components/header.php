@@ -8,7 +8,7 @@
 
 // The address of this page with other parameters
 $page_url = fn($changes) => '?' . $utils->html(http_build_query(
-    $changes + array_diff_key($_GET, ['msg' => 1, 'success' => 1, 'theme' => 1, 'lang' => 1, 'safe' => 1])
+    $changes + array_diff_key($_GET, ['msg' => 1, 'success' => 1, 'theme' => 1, 'lang' => 1, 'safe' => 1, 'preview' => 1])
 ));
 
 // The account is not known before the 2FA code is entered
@@ -41,6 +41,25 @@ $site_links = array_filter([
     'myFiles' => $is_logged_in ? [$utils->siteUrl('/profile/my_files.php'), $lang['navbar']['my_files']] : null,
     'about' => isset($menu_pages['about']) ? [$page_link('about'), $utils->html($menu_pages['about'])] : null,
 ]);
+
+// The code for the head can have scripts too. If this is a page with a password is only known
+// at the end, so the code is added then
+$head_marker = '';
+$head_code = match (true) {
+    $is_safe_mode => '',
+    $is_code_preview => (new Uploady\CustomCode($db))->getPreview('head'),
+    default => Uploady\CustomFiles::code('head'),
+};
+
+if (trim($head_code) !== '') {
+    $head_marker = '<!-- ' . bin2hex(random_bytes(16)) . ' -->';
+
+    ob_start(fn($html) => str_replace(
+        $head_marker,
+        Uploady\CustomFiles::isPrivatePage($current_script) ? '' : $head_code,
+        $html
+    ));
+}
 ?>
 <!DOCTYPE html>
 <html dir="<?= $direction ?>" lang="<?= $language ?>" data-bs-theme="<?= $theme ?>">
@@ -64,8 +83,10 @@ $site_links = array_filter([
     echo Uploady\BrandColor::style($st['brand_color'] ?? '');
 
     if (!$is_safe_mode) {
-        $utils->style($utils->siteUrl(Uploady\CustomFiles::codeUrl('css')));
+        $utils->style($utils->siteUrl($is_code_preview ? '/admin/custom/code.php?preview=css' : Uploady\CustomFiles::codeUrl('css')));
     }
+
+    echo $head_marker;
     ?>
 </head>
 
@@ -148,7 +169,14 @@ $site_links = array_filter([
     </header>
 
     <main id="content">
-        <?php if ($is_safe_mode) : ?>
+        <?php if ($is_code_preview) : ?>
+            <div class="safe-mode" role="status">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+                <span><?= $lang['admin']['code_preview_text'] ?></span>
+                <a href="<?= $utils->siteUrl('/admin/custom/view.php') ?>"><?= $lang['admin']['code_preview_back'] ?></a>
+                <a href="<?= $page_url(['preview' => 0]) ?>"><?= $lang['admin']['code_preview_end'] ?></a>
+            </div>
+        <?php elseif ($is_safe_mode) : ?>
             <div class="safe-mode" role="status">
                 <i class="bi bi-shield-check" aria-hidden="true"></i>
                 <span><?= $lang['general']['safe_mode'] ?></span>

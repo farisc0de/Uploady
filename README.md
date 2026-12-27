@@ -74,7 +74,7 @@ It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and
 
 - **Multi-language support**, with right-to-left support. You can add more languages and change every text
 - **Light and dark mode**, on computers and phones
-- **Your own brand color, logo, favicon, CSS and JavaScript**
+- **Your own brand color, logo, favicon, CSS and JavaScript**, with a preview and earlier versions
 
 ## Requirements
 
@@ -303,8 +303,12 @@ UPDATE users SET otp_status = 0, otp_secret = NULL WHERE username = 'the_usernam
 
 Add your own code in the admin panel under **Custom code**. It is saved in `uploads/settings/`, so updates keep it. Do not change the files in `assets/`, because an update replaces them.
 
+- **Preview** shows your changes on the website, but only to you. Visitors see them after you click **Publish**
+- **Versions** has the last 10 versions of each code. You can look at them and restore one
+- **Code for the page head** is for things like verification tags, fonts or a cookie banner
+
 - For the main color, use the brand color in the settings. For other changes of the design, use the variables in `assets/css/app.css`. They are less likely to change in an update than the structure of a page
-- JavaScript does not run on pages where people enter a password or a security code, for example the login and the account page. CSS is used on every public page
+- JavaScript and the code for the page head are not used on pages where people enter a password or a security code, for example the login and the account page. CSS is used on every public page
 - The admin panel never uses your code
 - If your code breaks the website, open `/login.php?safe=1`. It turns your code off, but only for you
 

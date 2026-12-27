@@ -53,16 +53,45 @@ class CustomFiles
     }
 
     /**
-     * Get the custom CSS or JavaScript code
+     * Get the custom code
      *
      * @param string $type
-     *  css or js
+     *  css, js or head
      * @return string
      *  Return the code
      */
     public static function code($type): string
     {
         return (string) @file_get_contents(APP_PATH . self::codeFile($type));
+    }
+
+    /**
+     * Get the name of the file with a custom code
+     *
+     * @param string $type
+     *  css, js or head
+     * @return string
+     */
+    public static function codeName($type): string
+    {
+        // The browser must not open the file as a page
+        return 'custom.' . ($type === 'head' ? 'head.txt' : $type);
+    }
+
+    /**
+     * Check if custom scripts must not run on a page
+     *
+     * They must not see passwords and codes, or stop somebody from logging in.
+     *
+     * @param string $script
+     *  The path of the page
+     * @return bool
+     *  This is only known after the whole page was created
+     */
+    public static function isPrivatePage($script): bool
+    {
+        return Form::hasPassword()
+            || in_array($script, ['auth.php', 'profile/auth.php', 'forgot-password.php', 'resend-activation.php'], true);
     }
 
     /**
@@ -82,17 +111,19 @@ class CustomFiles
     }
 
     /**
-     * Get the file with the custom CSS or JavaScript code
+     * Get the file with the custom code
      *
      * @param string $type
-     *  css or js
+     *  css, js or head
      * @return string
      *  Return the path in the application folder
      */
     private static function codeFile($type): string
     {
-        return is_file(self::path("custom.{$type}"))
-            ? UPLOAD_FOLDER . "/settings/custom.{$type}"
+        $name = self::codeName($type);
+
+        return is_file(self::path($name))
+            ? UPLOAD_FOLDER . "/settings/{$name}"
             // The code was saved here before v3.1.10
             : "assets/{$type}/custom.{$type}";
     }

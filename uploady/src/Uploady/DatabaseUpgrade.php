@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 19;
+    private const VERSION = 20;
 
     /**
      * The first version with all texts in UTF-8
@@ -95,6 +95,13 @@ class DatabaseUpgrade
             closed_at TIMESTAMP NULL,
             INDEX (file_id),
             INDEX (closed_at)",
+        'custom_code' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            type VARCHAR(10) NOT NULL,
+            code MEDIUMTEXT NOT NULL,
+            username VARCHAR(25) NOT NULL,
+            is_draft TINYINT(1) NOT NULL,
+            created_at INT UNSIGNED NOT NULL,
+            INDEX (type, is_draft)",
         'upload_requests' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             code CHAR(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
             user_id INT NOT NULL,

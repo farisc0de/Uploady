@@ -855,6 +855,52 @@ code {
   background: var(--app-muted-soft) !important;
 }
 
+.code-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  color: var(--app-warning);
+  background: var(--app-warning-soft);
+}
+
+.code-history {
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.code-history summary {
+  width: fit-content;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.code-history > p {
+  margin: 0.75rem 0 0;
+}
+
+.code-history ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.code-history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.625rem 0;
+}
+
+.code-history li + li {
+  border-top: 1px solid var(--bs-border-color);
+}
+
 /* ---- Rows with an icon ---- */
 
 .cell-title {
