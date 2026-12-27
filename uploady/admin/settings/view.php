@@ -126,11 +126,13 @@ include_once '../components/layout-header.php';
             <div class="panel-body">
                 <?= Form::switch('country_status', $text['country_status'], $st['country_status'] ?? 1, $text['country_status_help']) ?>
                 <hr>
-                <?= Form::switch('recaptcha_status', 'Google reCAPTCHA', $st['recaptcha_status'] ?? 0, $text['recaptcha_help']) ?>
-                <div class="field-row">
-                    <?= Form::input('recaptcha_site_key', $text['recaptcha_site_key'], $raw('recaptcha_site_key'), ['autocomplete' => 'off', 'maxlength' => 225]) ?>
-                    <?= Form::input('recaptcha_secret_key', $text['recaptcha_secret_key'], $raw('recaptcha_secret_key'), ['autocomplete' => 'off', 'maxlength' => 225]) ?>
-                </div>
+                <?= Form::select('captcha_service', $text['captcha_service'], ['off' => $text['off']] + Uploady\Captcha::SERVICES, Uploady\Captcha::getService($st), [], $text['captcha_help']) ?>
+                <?php foreach (Uploady\Captcha::SERVICES as $service => $name) : ?>
+                    <fieldset class="field-row" aria-label="<?= $name ?>" data-shown-for="captcha_service" data-option="<?= $service ?>">
+                        <?= Form::input("{$service}_site_key", "{$name}: {$text['recaptcha_site_key']}", $raw("{$service}_site_key"), ['autocomplete' => 'off', 'maxlength' => 225]) ?>
+                        <?= Form::input("{$service}_secret_key", "{$name}: {$text['recaptcha_secret_key']}", $raw("{$service}_secret_key"), ['autocomplete' => 'off', 'maxlength' => 225]) ?>
+                    </fieldset>
+                <?php endforeach; ?>
 
                 <?php foreach ($services as [$status, $name, $code, $label]) : ?>
                     <hr>

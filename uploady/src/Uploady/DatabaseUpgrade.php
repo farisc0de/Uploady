@@ -398,6 +398,13 @@ class DatabaseUpgrade
             $this->saveSetting('log_days', 365);
         }
 
+        if ($version < 20) {
+            $this->db->query("SELECT 1 AS is_on FROM settings WHERE setting_key = 'recaptcha_status' AND setting_value = '1'");
+            $this->saveSetting('captcha_service', $this->db->resultset() ? 'recaptcha' : 'off');
+            $this->saveSetting('turnstile_site_key', '');
+            $this->saveSetting('turnstile_secret_key', '');
+        }
+
         if ($version < 19) {
             $this->saveSetting('country_status', 1);
         }

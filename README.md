@@ -25,7 +25,7 @@ It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and
 - [Installation](#installation): [web server](#standard-installation), [Nginx](#nginx), [Docker](#docker-deployment), [first steps](#first-steps)
 - [Configuration](#configuration): [proxies](#proxies)
 - [Updating](#updating)
-- [Guides](#guides): [upload requests](#upload-requests), [large files](#large-files), [deleting expired files](#deleting-expired-files), [two-factor authentication](#two-factor-authentication), [custom code](#custom-css-and-javascript), [languages](#languages), [virus scanner](#clamav-integration-optional), [leftover files](#finding-leftover-files)
+- [Guides](#guides): [upload requests](#upload-requests), [large files](#large-files), [deleting expired files](#deleting-expired-files), [two-factor authentication](#two-factor-authentication), [protection against bots](#protection-against-bots), [custom code](#custom-css-and-javascript), [languages](#languages), [virus scanner](#clamav-integration-optional), [leftover files](#finding-leftover-files)
 - [API](#api-usage)
 - [Privacy](#privacy)
 - [Development](#development)
@@ -57,7 +57,7 @@ It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and
 
 - **Two-factor authentication** with trusted devices and backup codes
 - **Protection against stolen sessions:** important changes need the current password, and a new password logs out all other devices
-- **Login lockout** after 5 wrong passwords, and optional reCAPTCHA
+- **Login lockout** after 5 wrong passwords, and optional protection against bots with Cloudflare Turnstile or Google reCAPTCHA
 - **Public uploads and sign-up** can be turned on or off
 
 ### Administration
@@ -82,7 +82,7 @@ It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and
 - MySQL 5.7 or higher, or MariaDB 10.4 or higher. The database user needs the permissions `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER` and `INDEX`
 - Apache with `mod_rewrite` and `mod_headers`, and `AllowOverride All`, or [Nginx with extra rules](#nginx)
 - The PHP extensions `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `iconv`, `json` and `mbstring`
-- Optional: the PHP extension `openssl` for encrypted email and reCAPTCHA
+- Optional: the PHP extension `openssl` for encrypted email, Cloudflare Turnstile and Google reCAPTCHA
 - Optional: ClamAV for virus scanning
 
 ## Installation
@@ -328,6 +328,24 @@ If somebody loses the phone and has no backup codes, an admin with access to the
 UPDATE users SET otp_status = 0, otp_secret = NULL WHERE username = 'the_username';
 ```
 
+### Protection Against Bots
+
+Under **Settings → External services**, you can protect the login, signup, activation and report forms with one of these services:
+
+| | Cloudflare Turnstile | Google reCAPTCHA |
+| --- | --- | --- |
+| Keys | [Create a widget](https://dash.cloudflare.com/?to=/:account/turnstile) and add your domain | [Register your website](https://www.google.com/recaptcha/admin/create) with **reCAPTCHA v3** |
+| Visitors see | A small box. Some have to click on it | Only a text |
+| Your website must use Cloudflare | No | No |
+
+For a new website, we recommend Turnstile. If reCAPTCHA already works for you, there is no need to change it. Only one service is used at a time.
+
+Uploady checks the secret key of Turnstile when you save it. It can't check the site key, the domain and the keys of reCAPTCHA, so test the login in a private window before you log out. If nobody can log in any more, turn the protection off in the database:
+
+```sql
+UPDATE settings SET setting_value = 'off' WHERE setting_key = 'captcha_service';
+```
+
 ### Custom CSS and JavaScript
 
 Add your own code in the admin panel under **Custom code**. It is saved in `uploads/settings/`, so updates keep it. Do not change the files in `assets/`, because an update replaces them.
@@ -479,7 +497,7 @@ This does not need an API key. The response has the status `200` and the same fi
 
 ## Privacy
 
-The pages of Uploady load no scripts, fonts or images from other servers, unless you turn on reCAPTCHA, AdSense or Google Analytics.
+The pages of Uploady load no scripts, fonts or images from other servers, unless you turn on Cloudflare Turnstile, Google reCAPTCHA, AdSense or Google Analytics. Turnstile and reCAPTCHA are only loaded on the pages with a protected form, and their provider gets the IP address of the visitor.
 
 AdSense and Google Analytics are only used on the home page, the list of supported formats and your own pages, for example your terms. They are not on download pages, because Google would get the links and names of private files there.
 

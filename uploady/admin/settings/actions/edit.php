@@ -11,7 +11,7 @@ $log_changes = function () use ($db, $st, $settings, $data) {
     $new_settings = $settings->getSettings();
     unset($new_settings['last_cleanup'], $new_settings['php_timezone']);
     $hidden = array_filter(array_keys($new_settings), fn($key) => !str_ends_with($key, '_status') && !in_array($key, [
-        'public_upload', 'disable_signup', 'virus_scanner', 'maintenance_mode', 'log_days', 'brand_color'
+        'public_upload', 'disable_signup', 'virus_scanner', 'maintenance_mode', 'log_days', 'brand_color', 'captcha_service'
     ], true));
     $changes = Uploady\ActivityLog::compare($st, $new_settings, $hidden);
 
@@ -125,7 +125,7 @@ unset($_FILES['website_logo']);
 // sanitized before storage.
 $verbatim_keys = [
     'smtp_host', 'smtp_username', 'smtp_password', 'smtp_port', 'smtp_security',
-    'recaptcha_site_key', 'recaptcha_secret_key',
+    'recaptcha_site_key', 'recaptcha_secret_key', 'turnstile_site_key', 'turnstile_secret_key',
     'adsense_client_code', 'analytics_code',
     'twitter_link', 'instagram_link', 'linkedin_link', 'github_link',
 ];
@@ -160,6 +160,12 @@ if (isset($_POST['brand_color'])) {
 if (isset($_POST['owner_email']) && !filter_var($_POST['owner_email'], FILTER_VALIDATE_EMAIL)) {
     $log_changes();
     $utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=invalid_email'));
+}
+
+// With wrong keys, nobody could log in to correct them
+if (isset($_POST['captcha_service']) && !Uploady\Captcha::canUse($sanitizable + $verbatim + $st, $st)) {
+    $log_changes();
+    $utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=captcha_keys'));
 }
 
 foreach ($sanitizable + $verbatim as $value) {

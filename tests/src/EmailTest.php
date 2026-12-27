@@ -226,7 +226,7 @@ final class EmailTest extends TestCase
     public function testFormsNeedRecaptchaIfItIsEnabled(): void
     {
         $id = $this->loggedInUser('bob')->upload()->json('file_id');
-        $this->setting('recaptcha_status', '1');
+        $this->setting('captcha_service', 'recaptcha');
         self::assertSame('index.php', $this->guest()->login('bob')->location, 'Nobody can log in to enter the keys');
 
         $this->setting('recaptcha_site_key', 'site"key');
@@ -238,7 +238,7 @@ final class EmailTest extends TestCase
             self::assertStringContainsString('js/recaptcha.js"', $body, $page);
         }
 
-        self::assertStringContainsString('msg=recaptcha', $this->report($id));
+        self::assertStringContainsString('msg=captcha', $this->report($id));
         self::assertStringContainsString('alert-danger', $this->resend('bob@example.com')->body);
         self::assertStringContainsString('alert-danger', $this->signUp('eve')->body);
         self::assertStringContainsString('alert-danger', $this->guest()->login('bob')->body);

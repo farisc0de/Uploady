@@ -13,7 +13,6 @@
     "incorrect_creds": "Nombre de usuario o contraseña incorrectos.",
     "account_locked": "Tu cuenta ha sido bloqueada. Por favor, inténtalo de nuevo en 15 minutos.",
     "no_valid_email": "No se ha proporcionado una dirección de correo electrónico válida.",
-    "recaptcha_failed": "La verificación de reCAPTCHA ha fallado. Por favor, inténtalo de nuevo.",
     "password_reset_success": "Tu contraseña ha sido restablecida correctamente. Por favor, inicia sesión para continuar.",
     "password_reset_failed": "La contraseña debe tener al menos 8 caracteres e incluir al menos una letra mayúscula, un número y un carácter especial.",
     "password_not_match": "Las contraseñas no coinciden.",
@@ -334,7 +333,8 @@
     "request_too_many_uploads": "Hay demasiadas subidas en este momento. Inténtalo más tarde.",
     "request_from": "De {name}",
     "request_files_for": "Archivos para {title}",
-    "request_needs_js": "Activa JavaScript en tu navegador para enviar archivos."
+    "request_needs_js": "Activa JavaScript en tu navegador para enviar archivos.",
+    "captcha_failed": "La comprobación de que no eres un bot ha fallado. Inténtalo de nuevo."
   },
   "features": {
     "expiry": "Archivos que se eliminan solos",
@@ -535,7 +535,6 @@
     "send_test_email_help": "Usa la configuración guardada, así que guarda antes los cambios",
     "test_email_sent": "El correo de prueba ha sido enviado. Revisa la bandeja de entrada y la carpeta de spam.",
     "test_email_failed": "El correo de prueba no se ha enviado.",
-    "recaptcha_help": "Protege los formularios de inicio de sesión, registro, activación y reporte. Se usa cuando se han introducido ambas claves.",
     "recaptcha_site_key": "Clave del sitio",
     "recaptcha_secret_key": "Clave secreta",
     "adsense_code": "Código de cliente",
@@ -729,6 +728,9 @@
     "chart_files": "Archivos: {count}",
     "chart_empty": "No hay subidas en este periodo.",
     "chart_countries": "Países",
-    "google_pages_help": "Solo se usa en la página de inicio, los formatos admitidos y tus propias páginas. Google no recibe los enlaces ni los nombres de los archivos."
+    "google_pages_help": "Solo se usa en la página de inicio, los formatos admitidos y tus propias páginas. Google no recibe los enlaces ni los nombres de los archivos.",
+    "captcha_service": "Protección contra bots",
+    "captcha_help": "Para los formularios de inicio de sesión, registro, activación y denuncia. El servicio recibe las direcciones IP de los visitantes. Prueba el inicio de sesión en una ventana privada antes de cerrar la sesión.",
+    "msg_captcha_keys": "La configuración no se ha guardado. Revisa las dos claves de la protección contra bots. También es posible que tu servidor no pueda conectarse al servicio."
   }
 }

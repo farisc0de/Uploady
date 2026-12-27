@@ -43,12 +43,6 @@ if (isset($_SESSION)) {
             $utils->redirect($utils->siteUrl("/auth.php"));
         }
 
-        if (isset($_SESSION['isHuman'])) {
-            if ($_SESSION['isHuman'] == false) {
-                $utils->redirect($utils->siteUrl('/logout.php'));
-            }
-        }
-
         if ($data->role != 3) {
             $utils->redirect($utils->siteUrl('/index.php'));
         }

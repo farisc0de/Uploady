@@ -10,6 +10,6 @@ $is_name_public = $reported_file && !$reported_file->is_banned
     && !(new Uploady\FileAccess($db, $handler, $utils))->isLocked($reported_file);
 $reported_name = $is_name_public ? json_decode($reported_file->file_data)->filename : null;
 
-$recaptcha = new Uploady\Recaptcha($settings, 'report_abuse');
+$captcha = new Uploady\Captcha($st, 'report_abuse');
 
 $title = $lang["general"]['report_abuse'];

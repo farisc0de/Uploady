@@ -1407,6 +1407,12 @@
   list-style: none;
 }
 
+/* The height is reserved, so the button does not move when the box appears */
+.captcha {
+  min-height: 4.0625rem;
+  margin-bottom: 1rem;
+}
+
 /* ---- Upload requests ---- */
 
 .request {

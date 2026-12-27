@@ -13,7 +13,6 @@
     "incorrect_creds": "Incorrect username or password",
     "account_locked": "Your account has been locked. Please try again after 15 minutes.",
     "no_valid_email": "No valid email address has been provided",
-    "recaptcha_failed": "reCAPTCHA verification has failed. Please try again.",
     "password_reset_success": "Your password has been reset successfully. Please login to continue.",
     "password_reset_failed": "Password should be at least 8 characters in length and should include at least one upper case letter, one number, and one special character.",
     "password_not_match": "Password does not match",
@@ -334,7 +333,8 @@
     "request_too_many_uploads": "Too many uploads at the moment. Please try again later.",
     "request_from": "From {name}",
     "request_files_for": "Files for {title}",
-    "request_needs_js": "Please turn on JavaScript in your browser to send files."
+    "request_needs_js": "Please turn on JavaScript in your browser to send files.",
+    "captcha_failed": "The check that you are not a bot has failed. Please try again."
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -535,7 +535,6 @@
     "send_test_email_help": "Uses the saved settings, so save your changes first",
     "test_email_sent": "The test email was sent. Check the inbox and the spam folder.",
     "test_email_failed": "The test email was not sent.",
-    "recaptcha_help": "Protects the login, signup, activation and report forms. It is used when both keys are entered.",
     "recaptcha_site_key": "Site key",
     "recaptcha_secret_key": "Secret key",
     "adsense_code": "Client code",
@@ -729,6 +728,9 @@
     "chart_files": "Files: {count}",
     "chart_empty": "No uploads in this period.",
     "chart_countries": "Countries",
-    "google_pages_help": "Only used on the home page, the supported formats and your own pages. Google does not get the links or names of files."
+    "google_pages_help": "Only used on the home page, the supported formats and your own pages. Google does not get the links or names of files.",
+    "captcha_service": "Protection against bots",
+    "captcha_help": "For the login, signup, activation and report forms. The service gets the IP addresses of visitors. Test the login in a private window before you log out.",
+    "msg_captcha_keys": "The settings were not saved. Check both keys of the protection against bots. It is also possible that your server can't reach the service."
   }
 }

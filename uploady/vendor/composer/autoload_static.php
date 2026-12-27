@@ -18,7 +18,6 @@ class ComposerStaticInit5945ad3276d7348e01910cc39dd50b7b
         'R' => 
         array (
             'RobThree\\Auth\\' => 14,
-            'ReCaptcha\\' => 10,
         ),
         'P' => 
         array (
@@ -52,10 +51,6 @@ class ComposerStaticInit5945ad3276d7348e01910cc39dd50b7b
         'RobThree\\Auth\\' => 
         array (
             0 => __DIR__ . '/..' . '/robthree/twofactorauth/lib',
-        ),
-        'ReCaptcha\\' => 
-        array (
-            0 => __DIR__ . '/..' . '/google/recaptcha/src/ReCaptcha',
         ),
         'Psr\\Log\\' => 
         array (

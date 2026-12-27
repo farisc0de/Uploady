@@ -12,7 +12,6 @@
     "incorrect_creds": "Username o Password Errata",
     "account_locked": "Il suo account è stato bloccato. Si prega di riprovare fra 15 minuti.",
     "no_valid_email": "Email non valida",
-    "recaptcha_failed": "Verifica reCAPTCHA fallita. Riprovare nuovamente.",
     "password_reset_success": "La sua password è stata modificata correttamente. Effettuare il login per accedere.",
     "password_reset_failed": "La password deve essere di almeno 8 caratteri e deve includere una lettera maiuscola, un numero ed un carattere speciale.",
     "password_not_match": "Le password non corrispondono",
@@ -334,7 +333,8 @@
     "request_too_many_uploads": "Troppi caricamenti in questo momento. Riprovi più tardi.",
     "request_from": "Da {name}",
     "request_files_for": "File per {title}",
-    "request_needs_js": "Attivi JavaScript nel browser per inviare file."
+    "request_needs_js": "Attivi JavaScript nel browser per inviare file.",
+    "captcha_failed": "Il controllo contro i bot non è riuscito. Riprovi."
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -535,7 +535,6 @@
     "send_test_email_help": "Usa le impostazioni salvate, quindi salvi prima le modifiche",
     "test_email_sent": "L'email di prova è stata inviata. Controlli la posta in arrivo e lo spam.",
     "test_email_failed": "L'email di prova non è stata inviata.",
-    "recaptcha_help": "Protegge i moduli di accesso, registrazione, attivazione e segnalazione. È usato quando entrambe le chiavi sono inserite.",
     "recaptcha_site_key": "Chiave del sito",
     "recaptcha_secret_key": "Chiave segreta",
     "adsense_code": "Codice cliente",
@@ -729,6 +728,9 @@
     "chart_files": "File: {count}",
     "chart_empty": "Nessun caricamento in questo periodo.",
     "chart_countries": "Paesi",
-    "google_pages_help": "Usato solo nella pagina iniziale, nei formati supportati e nelle sue pagine. Google non riceve i link o i nomi dei file."
+    "google_pages_help": "Usato solo nella pagina iniziale, nei formati supportati e nelle sue pagine. Google non riceve i link o i nomi dei file.",
+    "captcha_service": "Protezione dai bot",
+    "captcha_help": "Per i moduli di accesso, registrazione, attivazione e segnalazione. Il servizio riceve gli indirizzi IP dei visitatori. Provi l'accesso in una finestra privata prima di uscire.",
+    "msg_captcha_keys": "Le impostazioni non sono state salvate. Controlli le due chiavi della protezione dai bot. È anche possibile che il server non raggiunga il servizio."
   }
 }

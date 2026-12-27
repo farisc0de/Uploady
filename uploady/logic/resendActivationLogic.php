@@ -4,7 +4,7 @@ if (isset($_SESSION['loggedin'])) {
     $utils->redirect($utils->siteUrl("/index.php"));
 }
 
-$recaptcha = new Uploady\Recaptcha($settings, 'resend_activation');
+$captcha = new Uploady\Captcha($st, 'resend_activation');
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $limiter = new Uploady\RateLimiter($db);
@@ -12,8 +12,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 
     if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
         $error = $lang["general"]["csrf_error"];
-    } elseif (!$recaptcha->verify()) {
-        $error = $lang["general"]["recaptcha_failed"];
+    } elseif (!$captcha->verify()) {
+        $error = $lang["general"]["captcha_failed"];
     } elseif (!$limiter->allow('activation_visitor', $visitor, 10)) {
         $error = $lang["general"]["too_many_requests"];
     } else {

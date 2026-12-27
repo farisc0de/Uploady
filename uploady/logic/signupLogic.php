@@ -10,7 +10,7 @@ if (isset($_SESSION['loggedin'])) {
 
 $upload = new \Farisc0de\PhpFileUploading\Upload(new \Farisc0de\PhpFileUploading\Utility());
 
-$recaptcha = new Uploady\Recaptcha($settings, 'login_form');
+$captcha = new Uploady\Captcha($st, 'login_form');
 
 $activation = new Uploady\Activation(
     $db,
@@ -36,8 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             'already_exists' => 'user_already_exist'
         ][$account_error]];
     } else {
-        if (!$recaptcha->verify()) {
-            $error = $lang["general"]["recaptcha_failed"];
+        if (!$captcha->verify()) {
+            $error = $lang["general"]["captcha_failed"];
         }
 
         if (!isset($error)) {
