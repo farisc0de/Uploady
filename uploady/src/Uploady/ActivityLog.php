@@ -236,8 +236,8 @@ class ActivityLog
     /**
      * Get the address of the visitor
      *
-     * Visitors can send any address in the headers of a proxy, so the address of the
-     * connection is stored too if it is a different one.
+     * If there is a proxy, its address is stored too. This helps to find mistakes in the
+     * configuration.
      *
      * @return string
      */

@@ -17,11 +17,11 @@ class DataCollection
     /**
      * Data collection class constructor
      *
-     * @param bool $can_find_country
+     * @param bool $canFindCountry
      *  False if the IP address must not be sent to another service
      * @return void
      */
-    public function __construct(private bool $can_find_country = true)
+    public function __construct(private bool $canFindCountry = true)
     {
     }
 
@@ -39,34 +39,17 @@ class DataCollection
     }
 
     /**
-     * Function to collect the user IP
+     * Get the IP address of the visitor
      *
      * @return string
-     *  The user IP or fallback to server variable
+     *  The address. Visitors can't choose it, see ClientAddress
      **/
     public function collectIP(): string
     {
-        $headers = [
-            'HTTP_CF_CONNECTING_IP',
-            'HTTP_X_FORWARDED_FOR',
-            'HTTP_X_REAL_IP',
-            'HTTP_CLIENT_IP',
-            'REMOTE_ADDR'
-        ];
+        // Older config files do not have the constant
+        $proxies = defined('TRUSTED_PROXIES') ? TRUSTED_PROXIES : getenv('UPLOADY_TRUSTED_PROXIES');
 
-        foreach ($headers as $header) {
-            if (!empty($_SERVER[$header])) {
-                $ip = $_SERVER[$header];
-                if (strpos($ip, ',') !== false) {
-                    $ip = trim(explode(',', $ip)[0]);
-                }
-                if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                    return $ip;
-                }
-            }
-        }
-
-        return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+        return ClientAddress::find($_SERVER, is_string($proxies) ? $proxies : null);
     }
 
     /**
@@ -77,13 +60,10 @@ class DataCollection
      **/
     public function idendifyCountry(): string
     {
-        if (!$this->can_find_country) {
-            return 'Unknown';
-        }
-
         $ip = $this->collectIP();
-        
-        if ($ip === '127.0.0.1' || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        $is_public = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+
+        if (!$this->canFindCountry || !$is_public) {
             return 'Unknown';
         }
 
