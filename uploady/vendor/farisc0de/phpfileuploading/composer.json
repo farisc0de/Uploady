@@ -21,15 +21,16 @@
         "ext-json": "*"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.0",
         "phpstan/phpstan": "^1.10",
+        "phpunit/phpunit": "^10.0",
+        "psr/log": "^2.0 || ^3.0",
         "squizlabs/php_codesniffer": "^3.7"
     },
     "suggest": {
         "ext-gd": "Required for image processing features",
         "league/flysystem": "For cloud storage integration (S3, GCS, Azure)",
         "league/flysystem-aws-s3-v3": "For Amazon S3 storage",
-        "monolog/monolog": "For advanced logging capabilities"
+        "monolog/monolog": "For advanced logging capabilities, through PsrLoggerAdapter"
     },
     "autoload": {
         "psr-4": {

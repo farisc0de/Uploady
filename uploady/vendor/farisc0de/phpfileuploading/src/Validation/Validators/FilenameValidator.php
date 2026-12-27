@@ -84,7 +84,7 @@ class FilenameValidator implements ValidatorInterface
         }
 
         // Check for path traversal attempts
-        if (preg_match('/\.\.[\\/]/', $filename) || preg_match('/^[\\/]/', $filename)) {
+        if (preg_match('#\.\.[\\\\/]|^[\\\\/]|^\.\.$#', $filename)) {
             $result->addError(
                 'Filename contains path traversal characters',
                 'PATH_TRAVERSAL_DETECTED',
@@ -93,7 +93,7 @@ class FilenameValidator implements ValidatorInterface
         }
 
         // Check for XSS/HTML injection characters
-        if (preg_match('/[<>"\'\`]/', $filename)) {
+        if (preg_match('/[<>"`]/', $filename)) {
             $result->addError(
                 'Filename contains potentially dangerous characters',
                 'XSS_CHARACTERS_DETECTED',

@@ -4,7 +4,6 @@ require_once  '../../session.php';
 $status = null;
 $settings = new Uploady\Settings($db);
 $settings_folder = APP_PATH . UPLOAD_FOLDER . '/settings';
-$upload = new \Farisc0de\PhpFileUploading\Upload(new \Farisc0de\PhpFileUploading\Utility());
 
 // Only switches are recorded with their value, because other settings can be secret
 $log_changes = function () use ($db, $st, $settings, $data) {
@@ -42,81 +41,52 @@ if (isset($_POST['delete_favicon'])) {
     $utils->redirect("view.php?msg=" . $utils->sanitize($status));
 }
 
-if (isset($_FILES['website_logo']) && $_FILES['website_logo']['error'] == UPLOAD_ERR_OK) {
+$has_image_error = false;
+
+foreach (['website_logo', 'website_favicon'] as $key) {
+    $error = $_FILES[$key]['error'] ?? UPLOAD_ERR_NO_FILE;
+
+    if ($error === UPLOAD_ERR_NO_FILE) {
+        continue;
+    }
+
     // It does not exist if the upload folder is an empty directory of a Docker host
     is_dir($settings_folder) || mkdir($settings_folder, 0755, true);
 
-    $upload->setSiteUrl(SITE_URL);
+    $is_saved = false;
 
-    $upload->setUploadFolder([
-        "folder_name" => UPLOAD_FOLDER . "/settings",
-        "folder_path" => $settings_folder,
-    ]);
+    if ($error === UPLOAD_ERR_OK) {
+        $upload = new \Farisc0de\PhpFileUploading\Upload(new \Farisc0de\PhpFileUploading\Utility());
+        $upload->setSiteUrl(SITE_URL);
+        $upload->setUploadFolder([
+            "folder_name" => UPLOAD_FOLDER . "/settings",
+            "folder_path" => $settings_folder,
+        ]);
+        $upload->enableProtection();
+        Uploady\FileTypes::allowAll($upload);
+        $upload->setSizeLimit("1 GB");
+        // The library can't create its links without them
+        $upload->generateUserID(true);
+        $upload->generateFileID();
 
-    $upload->enableProtection();
+        $image = new \Farisc0de\PhpFileUploading\File($_FILES[$key], new \Farisc0de\PhpFileUploading\Utility());
+        $upload->setUpload($image);
 
-    $upload->setSizeLimit("1 GB");
-
-    $upload->setUpload(new Farisc0de\PhpFileUploading\File($_FILES['website_logo'], new \Farisc0de\PhpFileUploading\Utility()));
-
-    if ($upload->checkIfNotEmpty()) {
-
-        $upload->hashName();
-
-        if ($upload->checkSize()) {
-            if (
-                $upload->checkForbidden() &&
-                $upload->checkExtension() &&
-                $upload->checkMime()
-            ) {
-                if ($upload->upload()) {
-                    $settings->updateSettings([
-                        "website_logo" => $upload->generateDirectDownloadLink()
-                    ]);
-                }
-            }
-        }
+        $is_saved = $upload->checkIfNotEmpty()
+            && str_starts_with($image->getMime(), 'image/')
+            && $upload->checkForbidden()
+            && $upload->checkExtension()
+            && $upload->checkMime()
+            && $upload->hashName()
+            && $upload->upload();
     }
-}
 
-if (isset($_FILES['website_favicon']) && $_FILES['website_favicon']['error'] == UPLOAD_ERR_OK) {
-    // It does not exist if the upload folder is an empty directory of a Docker host
-    is_dir($settings_folder) || mkdir($settings_folder, 0755, true);
-
-    $upload->setSiteUrl(SITE_URL);
-
-    $upload->setUploadFolder([
-        "folder_name" => UPLOAD_FOLDER . "/settings",
-        "folder_path" => $settings_folder,
-    ]);
-
-    $upload->enableProtection();
-
-    $upload->setSizeLimit("1 GB");
-
-    $upload->setUpload(new Farisc0de\PhpFileUploading\File($_FILES['website_favicon'], new \Farisc0de\PhpFileUploading\Utility()));
-
-    if ($upload->checkIfNotEmpty()) {
-
-        $upload->hashName();
-
-        if ($upload->checkSize()) {
-            if (
-                $upload->checkForbidden() &&
-                $upload->checkExtension() &&
-                $upload->checkMime()
-            ) {
-                if ($upload->upload()) {
-                    $settings->updateSettings([
-                        "website_favicon" => $upload->generateDirectDownloadLink()
-                    ]);
-                }
-            }
-        }
+    if ($is_saved) {
+        $settings->updateSettings([$key => $upload->generateDirectDownloadLink()]);
     }
-}
 
-unset($_FILES['website_logo']);
+    $has_image_error = $has_image_error || !$is_saved;
+}
 
 // Technical values must be stored verbatim: HTML-encoding them (as esc()
 // does) corrupts SMTP passwords, API keys, embed codes and URLs that
@@ -185,6 +155,4 @@ if (!empty($verbatim)) {
 
 $log_changes();
 
-$status = "settings_updated";
-
-$utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=' . $utils->sanitize($status)));
+$utils->redirect($utils->siteUrl('/admin/settings/view.php?msg=' . ($has_image_error ? 'image_failed' : 'settings_updated')));

@@ -31,6 +31,7 @@ class UploadResult
     private ?string $fileId = null;
     private ?string $hashId = null;
     private ?string $folderName = null;
+    private ?string $qrCodeService = null;
 
     /**
      * Check if upload was successful
@@ -395,17 +396,29 @@ class UploadResult
     }
 
     /**
+     * Set the service that renders QR codes, such as https://quickchart.io/qr
+     *
+     * QR codes are disabled by default (null). The service receives the download link in the "text" query parameter, so use one you trust with it.
+     */
+    public function setQrCodeService(?string $url): self
+    {
+        $this->qrCodeService = $url;
+        return $this;
+    }
+
+    /**
      * Generate QR code URL for the download link
      */
     public function getQrCode(int $size = 150): ?string
     {
         $downloadLink = $this->getDownloadLink();
-        if ($downloadLink === null) {
+        if ($downloadLink === null || $this->qrCodeService === null) {
             return null;
         }
 
         return sprintf(
-            "https://quickchart.io/qr?text=%s&size=%d",
+            "%s?text=%s&size=%d",
+            $this->qrCodeService,
             urlencode($downloadLink),
             $size
         );
@@ -439,8 +452,8 @@ class UploadResult
         return sprintf(
             "%s/%s/%s",
             $this->siteUrl,
-            $this->folderName,
-            $this->storedFilename
+            (new Utility())->encodePath($this->folderName),
+            rawurlencode($this->storedFilename)
         );
     }
 
@@ -534,22 +547,23 @@ class UploadResult
      */
     public function toArraySafe(): array
     {
-        return [
-            'success' => $this->success,
-            'error' => $this->error !== null ? htmlspecialchars($this->error, ENT_QUOTES | ENT_HTML5, 'UTF-8') : null,
-            'error_code' => $this->errorCode,
-            'original_filename' => $this->getOriginalFilenameSafe(),
-            'stored_filename' => $this->storedFilename,
-            'stored_path' => $this->storedPath,
-            'public_url' => $this->publicUrl,
-            'file_size' => $this->fileSize,
-            'mime_type' => $this->mimeType,
-            'file_hash' => $this->fileHash,
-            'validation' => $this->validationResult?->toArray(),
-            'scan' => $this->scanResult?->toArray(),
-            'metadata' => $this->metadata,
-            'links' => $this->getLinks(),
-        ];
+        $data = $this->toArray();
+
+        // URLs stay usable as links, so markup characters are percent-encoded instead of HTML-escaped
+        $urls = ['public_url' => $data['public_url'], 'links' => $data['links']];
+        array_walk_recursive($urls, function (&$value) {
+            if (is_string($value)) {
+                $value = strtr($value, ['<' => '%3C', '>' => '%3E', '"' => '%22', "'" => '%27']);
+            }
+        });
+
+        array_walk_recursive($data, function (&$value) {
+            if (is_string($value)) {
+                $value = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+            }
+        });
+
+        return array_merge($data, $urls);
     }
 
     /**

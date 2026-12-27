@@ -3,10 +3,9 @@
 namespace Farisc0de\PhpFileUploading\Logging;
 
 /**
- * PSR-3 compatible logger interface
- * 
- * This interface follows the PSR-3 specification for logging.
- * You can use any PSR-3 compatible logger (Monolog, etc.) by implementing this interface.
+ * Logger interface with the same methods as PSR-3
+ *
+ * To use a PSR-3 logger (Monolog, etc.), wrap it in PsrLoggerAdapter.
  *
  * @package PhpFileUploading
  */

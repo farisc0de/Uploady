@@ -11,7 +11,7 @@ use RuntimeException;
  * This class provides utility functions for file operations, size conversions,
  * and security measures.
  *
- * @version 2.6.0
+ * @version 4.0.0
  * @category File_Upload
  * @package PhpFileUploading
  * @author fariscode <farisksa79@gmail.com>
@@ -165,6 +165,14 @@ class Utility
     }
 
     /**
+     * Encode a relative path for use in a URL, keeping the slashes
+     */
+    public function encodePath(string $path): string
+    {
+        return implode('/', array_map('rawurlencode', explode('/', $path)));
+    }
+
+    /**
      * Normalize file input array structure
      *
      * @param array $filePost $_FILES array
@@ -212,7 +220,8 @@ class Utility
      * Set PHP INI settings
      *
      * @param array<string, mixed> $settings Key-value pairs of settings
-     * @param string|null $iniPath Optional path to php.ini file
+     * @param string|null $iniPath Optional path to php.ini file. Settings that PHP does not allow to change at
+     *                             runtime are only written to this file and apply after a restart
      * @return array<string, array{old: mixed, new: mixed}> Changes made
      * @throws RuntimeException If settings cannot be applied
      */
@@ -226,7 +235,9 @@ class Utility
                 throw new RuntimeException("Invalid INI setting: {$key}");
             }
 
-            if (ini_set($key, (string)$value) === false) {
+            // Settings such as upload_max_filesize cannot change at runtime, only in the file
+            $isRuntime = (ini_get_all()[$key]['access'] & INI_USER) !== 0;
+            if (($isRuntime || $iniPath === null) && ini_set($key, (string)$value) === false) {
                 throw new RuntimeException("Failed to set {$key} to {$value}");
             }
 
@@ -262,7 +273,7 @@ class Utility
      *
      * @param string $path Directory path
      * @param bool $preventListing Whether to prevent directory listing
-     * @param bool $denyAccess Whether to deny direct file access
+     * @param bool $denyAccess Whether to deny access to hidden files and scripts (Apache only)
      * @return void
      * @throws RuntimeException If directory cannot be secured
      */
@@ -290,10 +301,16 @@ class Utility
             }
 
             if ($denyAccess) {
-                $htaccess[] = '<Files ~ "^\.">
-    Order allow,deny
-    Deny from all
-</Files>';
+                $htaccess[] = '# Hidden files and scripts, including names such as shell.php.jpg
+<FilesMatch "(?i)^\.|\.(?:php\d*|phtml|phar|phps|pht|cgi|fcgi|pl|py|rb|sh|aspx?|jspx?|shtml)(?:\.|$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>';
             }
 
             $htaccessPath = $path . DIRECTORY_SEPARATOR . '.htaccess';
@@ -322,77 +339,60 @@ class Utility
     }
 
     /**
-     * Write settings to php.ini file
+     * Write settings to php.ini file, keeping everything else in it
      *
      * @param string $path Path to php.ini
      * @param array<string, mixed> $settings Settings to write
-     * @throws RuntimeException If file cannot be written
+     * @throws InvalidArgumentException If a setting contains a line break
+     * @throws RuntimeException If file cannot be read or written
      */
     private function writePhpIniFile(string $path, array $settings): void
     {
-        $content = ['[PHP]'];
+        $pending = [];
         foreach ($settings as $key => $value) {
-            $content[] = "{$key} = " . (is_bool($value) ? ($value ? 'On' : 'Off') : $value);
+            $pending[$key] = "{$key} = " . (is_bool($value) ? ($value ? 'On' : 'Off') : $value);
+            if (strpbrk($pending[$key], "\r\n") !== false) {
+                throw new InvalidArgumentException("INI setting must not contain line breaks: {$key}");
+            }
         }
 
-        if (!file_put_contents($path, implode("\n", $content))) {
+        $exists = file_exists($path);
+        $current = $exists ? file_get_contents($path) : "[PHP]\n";
+        if ($current === false) {
+            throw new RuntimeException("Failed to read php.ini file: {$path}");
+        }
+
+        $lines = preg_split('/\r\n|\n|\r/', $current);
+        $replaced = [];
+        $insertAt = 0;
+        $isScoped = false;
+
+        foreach ($lines as $i => $line) {
+            if (preg_match('/^\s*\[([^\]]*)\]/', $line, $matches)) {
+                // Settings below [HOST=...] and [PATH=...] only apply to that host or path
+                $isScoped = preg_match('/^(?:HOST|PATH)\s*=/i', $matches[1]) === 1;
+                if (strtoupper($matches[1]) === 'PHP') {
+                    $insertAt = $i + 1;
+                }
+            } elseif (
+                !$isScoped
+                && preg_match('/^\s*([^;=\s]+)\s*=/', $line, $matches)
+                && isset($pending[$matches[1]])
+            ) {
+                $lines[$i] = $pending[$matches[1]];
+                $replaced[$matches[1]] = true;
+            }
+        }
+
+        array_splice($lines, $insertAt, 0, array_values(array_diff_key($pending, $replaced)));
+
+        $eol = str_contains($current, "\r\n") ? "\r\n" : "\n";
+        if (file_put_contents($path, implode($eol, $lines), LOCK_EX) === false) {
             throw new RuntimeException("Failed to write php.ini file: {$path}");
         }
 
-        if (!chmod($path, self::DEFAULT_FILE_PERMISSIONS)) {
+        if (!$exists && !chmod($path, self::DEFAULT_FILE_PERMISSIONS)) {
             throw new RuntimeException("Failed to set permissions on php.ini file: {$path}");
         }
-    }
-
-    /**
-     * Get the MIME type for a given extension
-     *
-     * @param string $extension The file extension
-     * @return string The MIME type
-     */
-    public function getMimeType(string $extension): string
-    {
-        $filter_list = json_decode(file_get_contents(__DIR__ . '/filter.json'), true);
-        $mime_map = $filter_list['extensions'];
-        
-        return $mime_map[$extension] ?? 'application/octet-stream';
-    }
-
-    public function getExtensions(string $mimeType): array
-    {
-        $filter_list = json_decode(file_get_contents(__DIR__ . '/filter.json'), true);
-        $mime_map = $filter_list['extensions'];
-        
-        return array_keys($mime_map, $mimeType);
-    }
-
-    public function getAllMimeTypes(): array
-    {
-        $filter_list = json_decode(file_get_contents(__DIR__ . '/filter.json'), true);
-        return array_values($filter_list['extensions']);
-    }
-
-    public function getAllExtensions(): array
-    {
-        $filter_list = json_decode(file_get_contents(__DIR__ . '/filter.json'), true);
-        return array_keys($filter_list['extensions']);
-    }
-
-    public function returnSemiColonSeparatedMimeTypes(): string
-    {
-        $filter_list = json_decode(file_get_contents(__DIR__ . '/filter.json'), true);
-        return implode(';', array_values($filter_list['extensions']));
-    }
-
-    public function returnCommaSeparatedExtensions(): string
-    {
-        $filter_list = json_decode(file_get_contents(__DIR__ . '/filter.json'), true);
-        return implode(',', array_values($filter_list['extensions']));
-    }
-
-    public function getMimeTypeMap(): array
-    {
-        $filter_list = json_decode(file_get_contents(__DIR__ . '/filter.json'), true);
-        return $filter_list['extensions'];
     }
 }

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0d8f23690a40077f06f11e302b1555c1",
+    "content-hash": "11bd5ddcc4f7b22b3956d60661315d91",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -113,16 +113,16 @@
         },
         {
             "name": "farisc0de/phpfileuploading",
-            "version": "v3.2.4",
+            "version": "v4.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/farisc0de/PhpFileUploading.git",
-                "reference": "4f123bcae1e510b5452e53af992d227249046716"
+                "reference": "4d1fec79967abbcc1890f6e05107623c47ce5795"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/farisc0de/PhpFileUploading/zipball/4f123bcae1e510b5452e53af992d227249046716",
-                "reference": "4f123bcae1e510b5452e53af992d227249046716",
+                "url": "https://api.github.com/repos/farisc0de/PhpFileUploading/zipball/4d1fec79967abbcc1890f6e05107623c47ce5795",
+                "reference": "4d1fec79967abbcc1890f6e05107623c47ce5795",
                 "shasum": ""
             },
             "require": {
@@ -133,13 +133,14 @@
             "require-dev": {
                 "phpstan/phpstan": "^1.10",
                 "phpunit/phpunit": "^10.0",
+                "psr/log": "^2.0 || ^3.0",
                 "squizlabs/php_codesniffer": "^3.7"
             },
             "suggest": {
                 "ext-gd": "Required for image processing features",
                 "league/flysystem": "For cloud storage integration (S3, GCS, Azure)",
                 "league/flysystem-aws-s3-v3": "For Amazon S3 storage",
-                "monolog/monolog": "For advanced logging capabilities"
+                "monolog/monolog": "For advanced logging capabilities, through PsrLoggerAdapter"
             },
             "type": "library",
             "autoload": {
@@ -173,9 +174,9 @@
             ],
             "support": {
                 "issues": "https://github.com/farisc0de/PhpFileUploading/issues",
-                "source": "https://github.com/farisc0de/PhpFileUploading/tree/v3.2.4"
+                "source": "https://github.com/farisc0de/PhpFileUploading/tree/v4.0.0"
             },
-            "time": "2026-03-07T21:59:26+00:00"
+            "time": "2026-12-27T15:00:55+00:00"
         },
         {
             "name": "farisc0de/phpmigration",

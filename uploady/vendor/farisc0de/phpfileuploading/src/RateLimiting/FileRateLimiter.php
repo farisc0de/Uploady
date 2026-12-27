@@ -39,11 +39,9 @@ class FileRateLimiter implements RateLimiterInterface
 
     public function hit(string $identifier): void
     {
-        $data = $this->getData($identifier);
-        $this->cleanExpired($data);
-
-        $data['hits'][] = time();
-        $this->saveData($identifier, $data);
+        $this->updateData($identifier, function (array &$data): void {
+            $data['hits'][] = time();
+        });
     }
 
     public function getRemainingAttempts(string $identifier): int
@@ -86,22 +84,26 @@ class FileRateLimiter implements RateLimiterInterface
 
     /**
      * Check rate limit and return result object
+     *
+     * The check and the hit happen under one lock, so concurrent requests cannot exceed the limit.
      */
     public function check(string $identifier): RateLimitResult
     {
-        $allowed = $this->isAllowed($identifier);
+        return $this->updateData($identifier, function (array &$data) use ($identifier): RateLimitResult {
+            $allowed = count($data['hits']) < $this->limit;
 
-        if ($allowed) {
-            $this->hit($identifier);
-        }
+            if ($allowed) {
+                $data['hits'][] = time();
+            }
 
-        return new RateLimitResult(
-            $allowed,
-            $this->limit,
-            $this->getRemainingAttempts($identifier),
-            $this->getRetryAfter($identifier),
-            $identifier
-        );
+            return new RateLimitResult(
+                $allowed,
+                $this->limit,
+                max(0, $this->limit - count($data['hits'])),
+                empty($data['hits']) ? 0 : max(0, min($data['hits']) + $this->window - time()),
+                $identifier
+            );
+        });
     }
 
     /**
@@ -115,30 +117,58 @@ class FileRateLimiter implements RateLimiterInterface
             return ['hits' => []];
         }
 
-        $content = file_get_contents($file);
-        if ($content === false) {
-            return ['hits' => []];
-        }
+        $handle = $this->openLocked($file, 'rb', LOCK_SH);
 
-        $data = json_decode($content, true);
-        if (!is_array($data) || !isset($data['hits'])) {
-            return ['hits' => []];
+        try {
+            return $this->decode(stream_get_contents($handle));
+        } finally {
+            fclose($handle);
         }
-
-        return $data;
     }
 
     /**
-     * Save data for an identifier
+     * Read, modify and save data for an identifier while holding an exclusive lock
      */
-    private function saveData(string $identifier, array $data): void
+    private function updateData(string $identifier, callable $update): mixed
     {
         $file = $this->getFilePath($identifier);
-        $content = json_encode($data);
+        $handle = $this->openLocked($file, 'c+b', LOCK_EX);
 
-        if (file_put_contents($file, $content, LOCK_EX) === false) {
-            throw new RuntimeException("Failed to save rate limit data: {$file}");
+        try {
+            $data = $this->decode(stream_get_contents($handle));
+            $this->cleanExpired($data);
+
+            $result = $update($data);
+
+            $content = json_encode($data, JSON_THROW_ON_ERROR);
+            if (!ftruncate($handle, 0) || !rewind($handle) || fwrite($handle, $content) !== strlen($content)) {
+                throw new RuntimeException("Failed to save rate limit data: {$file}");
+            }
+
+            return $result;
+        } finally {
+            fclose($handle);
         }
+    }
+
+    /**
+     * @return resource
+     */
+    private function openLocked(string $file, string $mode, int $lock)
+    {
+        $handle = fopen($file, $mode);
+        if ($handle === false || !flock($handle, $lock)) {
+            throw new RuntimeException("Failed to open rate limit data: {$file}");
+        }
+
+        return $handle;
+    }
+
+    private function decode(string|false $content): array
+    {
+        $data = json_decode((string)$content, true);
+
+        return is_array($data) && is_array($data['hits'] ?? null) ? $data : ['hits' => []];
     }
 
     /**

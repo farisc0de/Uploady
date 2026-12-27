@@ -731,6 +731,7 @@
     "google_pages_help": "Solo se usa en la página de inicio, los formatos admitidos y tus propias páginas. Google no recibe los enlaces ni los nombres de los archivos.",
     "captcha_service": "Protección contra bots",
     "captcha_help": "Para los formularios de inicio de sesión, registro, activación y denuncia. El servicio recibe las direcciones IP de los visitantes. Prueba el inicio de sesión en una ventana privada antes de cerrar la sesión.",
-    "msg_captcha_keys": "La configuración no se ha guardado. Revisa las dos claves de la protección contra bots. También es posible que tu servidor no pueda conectarse al servicio."
+    "msg_captcha_keys": "La configuración no se ha guardado. Revisa las dos claves de la protección contra bots. También es posible que tu servidor no pueda conectarse al servicio.",
+    "msg_image_failed": "La imagen no se ha aceptado. Usa un archivo PNG, JPG, SVG o ICO. Los demás cambios se han guardado."
   }
 }

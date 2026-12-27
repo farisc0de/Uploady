@@ -115,4 +115,27 @@ class FilenameValidatorTest extends TestCase
 
         $this->assertEquals('filename', $validator->getName());
     }
+
+    public function testBackslashTraversalIsRejected(): void
+    {
+        foreach (['..\evil.txt', 'a\..\evil.txt', '\evil.txt', '..'] as $name) {
+            $result = (new FilenameValidator())->validate($this->createMockFile($name));
+
+            $this->assertSame('PATH_TRAVERSAL_DETECTED', $result->getErrors()[0]->getCode(), $name);
+        }
+    }
+
+    public function testOrdinaryPunctuationIsAllowed(): void
+    {
+        foreach (["John's photo.jpg", 'draft..final.txt', 'a & b (1).png'] as $name) {
+            $this->assertTrue((new FilenameValidator())->validate($this->createMockFile($name))->isValid(), $name);
+        }
+    }
+
+    public function testMarkupCharactersAreRejected(): void
+    {
+        foreach (['<b>.txt', 'a".txt', 'a`.txt', "' onclick=x.txt"] as $name) {
+            $this->assertFalse((new FilenameValidator())->validate($this->createMockFile($name))->isValid(), $name);
+        }
+    }
 }

@@ -119,14 +119,17 @@ class API
         $_FILES['file']['name'] = FileTypes::cleanFilename($_FILES['file']['name']);
 
         $this->gateway->setSiteUrl(SITE_URL);
+        $this->gateway->setQrCodeService(Uploader::QR_CODE_SERVICE);
         $this->gateway->generateUserID();
         $this->gateway->createUserCloud("../" . UPLOAD_FOLDER);
         $this->gateway->setUploadFolder([
-            "folder_name" => $this->gateway->getUserCloud(UPLOAD_FOLDER),
+            "folder_name" => UPLOAD_FOLDER . '/' . $this->gateway->getUserID(),
             "folder_path" => realpath($this->gateway->getUserCloud("../" . UPLOAD_FOLDER)),
         ]);
         $this->gateway->enableProtection();
-        $this->gateway->setSizeLimit($this->role->get($_SESSION['user_role'])->size_limit);
+        FileTypes::allowAll($this->gateway);
+        // The library does not know limits like 1.5 MB
+        $this->gateway->setSizeLimit(Storage::toBytes($this->role->get($_SESSION['user_role'])->size_limit) . ' B');
         $this->gateway->generateFileID();
         $this->gateway->setUpload(new \Farisc0de\PhpFileUploading\File($_FILES['file'], $this->utils));
 

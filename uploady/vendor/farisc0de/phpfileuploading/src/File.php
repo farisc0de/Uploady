@@ -13,7 +13,7 @@ use finfo;
  * It wraps the $_FILES array and provides methods for accessing file information
  * and performing common file operations.
  *
- * @version 2.6.0
+ * @version 4.0.0
  * @category File_Upload
  * @package PhpFileUploading
  * @author fariscode <farisksa79@gmail.com>
@@ -115,7 +115,7 @@ class File
             throw new RuntimeException('Cannot get size of empty file');
         }
 
-        $size = $this->utility->fixintOverflow($this->file['size']);
+        $size = (int)$this->utility->fixIntOverflow($this->file['size']);
 
         // Double-check size by reading the file directly if possible
         if (file_exists($this->file['tmp_name']) && is_readable($this->file['tmp_name'])) {
@@ -179,8 +179,25 @@ class File
 
         // Last resort: use a mapping of extensions to MIME types
         $extension = $this->getExtension();
-        $mime_map = $this->utility->getMimeTypeMap();
-
+        $mime_map = [
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            'pdf' => 'application/pdf',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xls' => 'application/vnd.ms-excel',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'zip' => 'application/zip',
+            'txt' => 'text/plain',
+            'html' => 'text/html',
+            'css' => 'text/css',
+            'js' => 'application/javascript',
+            'json' => 'application/json',
+            'xml' => 'application/xml',
+        ];
 
         if (isset($mime_map[$extension])) {
             return $mime_map[$extension];

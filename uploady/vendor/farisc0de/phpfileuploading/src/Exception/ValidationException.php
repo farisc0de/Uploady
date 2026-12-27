@@ -19,6 +19,7 @@ class ValidationException extends UploadException
     public const CODE_NOT_AN_IMAGE = 1008;
     public const CODE_VIRUS_DETECTED = 1009;
     public const CODE_RATE_LIMIT_EXCEEDED = 1010;
+    public const CODE_SCAN_FAILED = 1011;
 
     protected string $validationType;
 
@@ -178,6 +179,19 @@ class ValidationException extends UploadException
             self::CODE_VIRUS_DETECTED,
             'virus',
             ['filename' => $filename, 'virus_name' => $virusName]
+        );
+    }
+
+    /**
+     * Create exception for a virus scan that could not be completed
+     */
+    public static function scanFailed(string $filename, ?string $reason = null): self
+    {
+        return new self(
+            "Virus scan could not be completed for file: {$filename}",
+            self::CODE_SCAN_FAILED,
+            'virus',
+            ['filename' => $filename, 'reason' => $reason]
         );
     }
 

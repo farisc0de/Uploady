@@ -259,7 +259,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]],
                 ];
             } else {
-                http_response_code(400);
+                http_response_code($result->getErrorCode() === 1010 ? 429 : 400);
                 $response = [
                     'success' => false,
                     'message' => $result->getError(),

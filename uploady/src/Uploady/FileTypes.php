@@ -41,6 +41,12 @@ class FileTypes
     ];
 
     /**
+     * Types that the library does not allow, because browsers can run scripts in them.
+     * Uploady sends all files with a policy that stops scripts, see FileResponse
+     */
+    private const SANDBOXED_TYPES = ['svg' => 'image/svg+xml', 'xml' => 'application/xml'];
+
+    /**
      * Get the supported extensions and their MIME types
      *
      * @return array
@@ -50,7 +56,21 @@ class FileTypes
     {
         $filter = APP_PATH . 'vendor/farisc0de/phpfileuploading/src/filter.json';
 
-        return json_decode(file_get_contents($filter), true)['extensions'];
+        return json_decode(file_get_contents($filter), true)['extensions'] + self::SANDBOXED_TYPES;
+    }
+
+    /**
+     * Allow the supported types that the library does not allow
+     *
+     * @param \Farisc0de\PhpFileUploading\Upload $upload
+     *  An object from the Upload class, after enableProtection
+     * @return void
+     */
+    public static function allowAll($upload): void
+    {
+        foreach (self::SANDBOXED_TYPES as $extension => $type) {
+            $upload->allowFileType($extension, $type);
+        }
     }
 
     /**

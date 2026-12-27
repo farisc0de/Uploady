@@ -731,6 +731,7 @@
     "google_pages_help": "Only used on the home page, the supported formats and your own pages. Google does not get the links or names of files.",
     "captcha_service": "Protection against bots",
     "captcha_help": "For the login, signup, activation and report forms. The service gets the IP addresses of visitors. Test the login in a private window before you log out.",
-    "msg_captcha_keys": "The settings were not saved. Check both keys of the protection against bots. It is also possible that your server can't reach the service."
+    "msg_captcha_keys": "The settings were not saved. Check both keys of the protection against bots. It is also possible that your server can't reach the service.",
+    "msg_image_failed": "The image was not accepted. Use a PNG, JPG, SVG or ICO file. Your other changes were saved."
   }
 }

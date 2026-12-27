@@ -121,19 +121,36 @@ class ClamAvScanner implements VirusScannerInterface
 
     /**
      * Scan file via clamd socket
+     *
+     * The contents are streamed instead of sending the path, because clamd may run on another host
+     * and usually has no permission to read PHP's temporary upload files.
      */
     private function scanViaSocket(string $filePath): ?ScanResult
     {
-        $response = $this->sendCommand('SCAN ' . $filePath);
+        $file = fopen($filePath, 'rb');
+        if ($file === false) {
+            return ScanResult::error($filePath, 'File could not be opened');
+        }
+
+        try {
+            $response = $this->sendCommand('INSTREAM', $file);
+        } finally {
+            fclose($file);
+        }
 
         if ($response === null) {
             return null;
         }
 
+        $response = trim($response);
         $this->logDebug('ClamAV response: {response}', ['response' => $response]);
 
+        if ($response === '') {
+            return ScanResult::error($filePath, 'No response from ClamAV');
+        }
+
         // Parse response
-        // Format: /path/to/file: OK or /path/to/file: VirusName FOUND
+        // Format: stream: OK or stream: VirusName FOUND
         if (preg_match('/:\s*(.+)\s+FOUND$/i', $response, $matches)) {
             return ScanResult::infected($filePath, trim($matches[1]));
         }
@@ -142,7 +159,7 @@ class ClamAvScanner implements VirusScannerInterface
             return ScanResult::clean($filePath);
         }
 
-        if (preg_match('/:\s*(.+)\s+ERROR$/i', $response, $matches)) {
+        if (preg_match('/^(?:stream:\s*)?(.+)\s+ERROR$/i', $response, $matches)) {
             return ScanResult::error($filePath, trim($matches[1]));
         }
 
@@ -187,8 +204,11 @@ class ClamAvScanner implements VirusScannerInterface
 
     /**
      * Send command to clamd
+     *
+     * @param resource|null $file File to stream after the command
+     * @return string|null The response, empty if clamd did not answer, or null if the connection failed
      */
-    private function sendCommand(string $command): ?string
+    private function sendCommand(string $command, $file = null): ?string
     {
         $socket = $this->connect();
         if ($socket === null) {
@@ -196,12 +216,16 @@ class ClamAvScanner implements VirusScannerInterface
         }
 
         try {
-            fwrite($socket, $command . "\n");
+            $this->writeAll($socket, "n{$command}\n");
+
+            if ($file !== null && !$this->streamFile($socket, $file)) {
+                return '';
+            }
 
             $response = '';
             while (!feof($socket)) {
-                $chunk = fread($socket, 4096);
-                if ($chunk === false) {
+                $chunk = @fread($socket, 4096);
+                if ($chunk === false || ($chunk === '' && stream_get_meta_data($socket)['timed_out'])) {
                     break;
                 }
                 $response .= $chunk;
@@ -214,11 +238,53 @@ class ClamAvScanner implements VirusScannerInterface
     }
 
     /**
+     * Send file contents as length-prefixed chunks, ended by an empty chunk
+     *
+     * @param resource $socket
+     * @param resource $file
+     * @return bool False if the file could not be read completely
+     */
+    private function streamFile($socket, $file): bool
+    {
+        while (!feof($file)) {
+            $chunk = fread($file, 65536);
+            if ($chunk === false) {
+                return false;
+            }
+
+            // clamd stops reading once its size limit is exceeded, but still sends a response
+            if ($chunk !== '' && !$this->writeAll($socket, pack('N', strlen($chunk)) . $chunk)) {
+                return true;
+            }
+        }
+
+        $this->writeAll($socket, pack('N', 0));
+
+        return true;
+    }
+
+    /**
+     * @param resource $socket
+     */
+    private function writeAll($socket, string $data): bool
+    {
+        while ($data !== '') {
+            $written = @fwrite($socket, $data);
+            if ($written === false || $written === 0) {
+                return false;
+            }
+            $data = substr($data, $written);
+        }
+
+        return true;
+    }
+
+    /**
      * Connect to clamd
      */
     private function connect()
     {
-        $socket = null;
+        $socket = false;
 
         // Try Unix socket
         if ($this->socketPath) {
