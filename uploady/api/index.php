@@ -18,7 +18,7 @@ $utilty = new Farisc0de\PhpFileUploading\Utility();
 
 $upload = new Farisc0de\PhpFileUploading\Upload($utilty);
 
-$dataCollection = new Uploady\DataCollection();
+$dataCollection = Uploady\DataCollection::fromSettings($st);
 
 $browser = new Wolfcast\BrowserDetection();
 

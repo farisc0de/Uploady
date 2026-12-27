@@ -90,8 +90,11 @@ class API
         // This route does not need a key, so it only shows what is also on the
         // download page. The row also has the IP address and the browser of the
         // uploader, and the links to edit and delete the file.
+        $data = json_decode($file->file_data, true);
+
+        // Programs can still use the old names of two fields
         echo json_encode(array_intersect_key(
-            json_decode($file->file_data, true),
+            $this->getFields($data) + $data,
             array_flip([
                 'file_id', 'filename', 'filehash', 'filesize', 'filetype', 'filemime',
                 'uploaddate', 'fileurl', 'directlink', 'downloadlink', 'qrcode',
@@ -180,14 +183,16 @@ class API
 
         // The library uses the time for its names. Two copies of a file that arrive in
         // the same moment would share one file on the disk, also when one is deleted
+        $name = $_FILES['file']['name'];
         $_FILES['file']['name'] = bin2hex(random_bytes(32)) . '.' . pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
         $this->gateway->setUpload(new \Farisc0de\PhpFileUploading\File($_FILES['file'], $this->utils));
 
         if ($this->gateway->upload()) {
+            $data = $this->getFileData($name);
             $is_saved = $this->storage->save($owner, $this->gateway->getFileID(), $size, fn() => $this->handler->addFile(
                 $this->gateway->getFileID(),
                 $this->gateway->getUserID(),
-                $this->gateway->getJSON(),
+                json_encode($data),
                 json_encode([
                     "ip_address" => $this->dataCollection->collectIP(),
                     "country" => $this->dataCollection->idendifyCountry(),
@@ -204,16 +209,51 @@ class API
 
             // Another file was faster and used the rest of the space
             if (!$is_saved) {
-                (new Utils())->deleteUploadedFile($owner, json_decode($this->gateway->getJSON()));
+                (new Utils())->deleteUploadedFile($owner, (object) $data);
                 $this->respondBadRequest($this->storage->getError($owner, $lang));
                 return;
             }
         }
 
-        $files = $this->gateway->getFiles();
-        $this->respondCreated($files[0] + [
+        $this->respondCreated($this->getFields($this->getFileData($name)) + [
             'shortlink' => $this->shortLinks->getLink((object) ['file_id' => $this->gateway->getFileID()])
         ]);
+    }
+
+    /**
+     * Get the data of the new file like the upload page stores it
+     *
+     * @param string $name
+     *  The original name. The library only knows the name on the disk
+     * @return array
+     */
+    private function getFileData($name): array
+    {
+        $data = json_decode($this->gateway->getJSON(), true);
+
+        return [
+            'filename' => $name,
+            'filehash' => $data['filename'],
+            'hash' => $data['filehash'],
+            'filetype' => $data['filemime'],
+        ] + $data;
+    }
+
+    /**
+     * Get the fields of a file for an answer
+     *
+     * @param array $data
+     *  The data of the file
+     * @return array
+     *  filehash is always the SHA-256 hash. The database has the name on the disk in this
+     *  field for most files
+     */
+    private function getFields(array $data): array
+    {
+        $data['filehash'] = $data['hash'] ?? $data['filehash'] ?? '';
+        $data['filemime'] = $data['filetype'] ?? $data['filemime'] ?? '';
+
+        return array_diff_key($data, array_flip(['hash', 'filetype', 'fileurl', 'sitename']));
     }
 
     /**

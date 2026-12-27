@@ -131,6 +131,13 @@
   color: var(--bs-secondary-color);
 }
 
+/* Several buttons */
+.band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .band .search {
   width: 18rem;
   max-width: 100%;
@@ -1192,7 +1199,8 @@
   }
 
   .band .btn,
-  .band .search {
+  .band .search,
+  .band-actions {
     width: 100%;
   }
 

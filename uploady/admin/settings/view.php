@@ -124,6 +124,8 @@ include_once '../components/layout-header.php';
         <section class="panel" id="services">
             <div class="panel-bar"><h2 class="h6 mb-0"><?= $text['settings_services'] ?></h2></div>
             <div class="panel-body">
+                <?= Form::switch('country_status', $text['country_status'], $st['country_status'] ?? 1, $text['country_status_help']) ?>
+                <hr>
                 <?= Form::switch('recaptcha_status', 'Google reCAPTCHA', $st['recaptcha_status'] ?? 0, $text['recaptcha_help']) ?>
                 <div class="field-row">
                     <?= Form::input('recaptcha_site_key', $text['recaptcha_site_key'], $raw('recaptcha_site_key'), ['autocomplete' => 'off', 'maxlength' => 225]) ?>

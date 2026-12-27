@@ -1,104 +1,88 @@
 <div align="center">
-<a href="https://ibb.co/LXPzsfRs"><img src="https://raw.githubusercontent.com/farisc0de/Uploady/refs/heads/main/uploady_logo.png" alt="Uploady Logo" border="0" /></a>
+<a href="https://github.com/farisc0de/Uploady"><img src="https://raw.githubusercontent.com/farisc0de/Uploady/refs/heads/main/uploady_logo.png" alt="Uploady Logo" border="0" /></a>
 </div>
 
-![](https://img.shields.io/github/license/farisc0de/Uploady) ![](https://img.shields.io/github/v/release/farisc0de/Uploady) ![](https://img.shields.io/github/repo-size/farisc0de/Uploady) ![](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=farisc0de_Uploady&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=farisc0de_Uploady) [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/farisc0de/uploady?utm_source=readme&utm_medium=badge)
+[![License](https://img.shields.io/github/license/farisc0de/Uploady)](LICENSE) [![Release](https://img.shields.io/github/v/release/farisc0de/Uploady)](https://github.com/farisc0de/Uploady/releases/latest) [![Tests](https://github.com/farisc0de/Uploady/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/farisc0de/Uploady/actions/workflows/tests.yml) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=farisc0de_Uploady&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=farisc0de_Uploady)
 
 # Uploady
 
-Uploady is a modern, secure file uploader script with multi-file upload support.
+Uploady is a file sharing website that you run on your own server. Upload a file, get a short link, and send it to anyone. You can also send a link to other people, so they can upload files to you.
 
-It comes with more than 20 features and you can set it up in less than 5 minutes.
-
-Built with PHP 8.x and MySQL, featuring a modern Bootstrap 5.3 UI.
-
-Free and open source under the MIT license.
-
-## Features
-
-- **Multi-File Upload** - Drag and drop support with progress tracking
-- **5 Protection Levels**
-  - MIME type validation
-  - Extension whitelist
-  - File size limits (role-based)
-  - Forbidden filename blocking
-  - ClamAV virus scanning (optional)
-- **Admin Panel** - Charts, stats, and complete file management
-- **Role-based Access** - User roles with limits for the file size and the storage
-- **Upload Requests** - Send a link, and people without an account can upload files into yours. With an optional password, last day and number of files
-- **Account Security** - Two-factor authentication with backup codes, trusted devices, login lockout, and reCAPTCHA
-- **Data Collection** - IP address, browser, OS, and country detection
-- **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
-- **Customization** - Brand color, logo, favicon, custom CSS/JS, AdSense, and Google Analytics
-- **Short Links** - Every file has a link like `https://yourdomain.com/?f=Kx7mQ2pR9b`
-- **Preview** - Images, videos, music and PDF files open on the download page
-- **File Passwords** - Visitors have to enter a password before they can see or download a file
-- **Blocked Files** - Admins can block a file, so nobody can open it or upload it again
-- **File Management** - Files expire after X days or X downloads, also when someone uses the direct link. Downloads can be resumed
-- **Pages System** - Create and manage custom pages
-- **Report Abuse** - Visitors can report files, with spam protection. Admins get an email and can block or delete the file, or dismiss the report
-- **Activity Log** - See who logged in, changed settings, or blocked and deleted files, and from which IP address
-- **Maintenance Mode** - Close the site for visitors while you work on it
-- **Sharing** - Share a file with the menu of your device, WhatsApp, Telegram, social media or by email, without scripts from other websites
-- **Tags** - Organize your files with private tags, also several files at once
-- **Comments** - Users can comment on a file. The owner can delete comments or turn them off
-- **API Access** - RESTful API with API key authentication
-
-## Project Structure
-
-```
-tests/                 # Automated tests (not needed on your server)
-uploady/
-├── actions/           # AJAX action handlers (upload, delete, etc.)
-├── admin/             # Admin panel pages and settings
-├── api/               # REST API endpoints
-├── assets/            # CSS, JS, and static assets
-├── bin/               # Command line scripts
-├── components/        # Reusable PHP components
-├── config/            # Configuration files
-├── languages/         # Language translation files
-├── logic/             # Business logic handlers
-├── modules/           # Feature modules
-├── profile/           # User profile pages
-├── src/Uploady/       # Core application classes
-│   ├── Handler/       # Upload and file handlers
-│   ├── API.php        # REST API
-│   ├── Auth.php       # Authentication
-│   ├── Database.php   # Database wrapper
-│   ├── FileTypes.php  # Supported file types and size limits
-│   ├── Mailer.php     # Email functionality
-│   ├── Role.php       # Role management
-│   ├── Settings.php   # Application settings
-│   ├── User.php       # User management
-│   ├── Utils.php      # Utility functions
-│   └── VirusScanner.php # ClamAV scanning
-├── template/          # Email templates
-├── uploads/           # User uploaded files
-└── vendor/            # Composer dependencies
-```
-
-## Screenshots
+It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and is free and open source under the MIT license.
 
 | Home page | Download page |
 | --- | --- |
 | ![Home page with the upload box](docs/screenshots/home.png) | ![Download page with a preview](docs/screenshots/download.png) |
-| **My Files** | **Admin panel** |
-| ![List of the files of a user](docs/screenshots/my-files.png) | ![Dashboard of the admin panel](docs/screenshots/admin.png) |
+| **My Files** | **Upload requests** |
+| ![List of the files of a user](docs/screenshots/my-files.png) | ![List of the links to receive files](docs/screenshots/upload-requests.png) |
+| **What the sender of files sees** | **Admin panel** |
+| ![Page where people without an account can upload files](docs/screenshots/request.png) | ![Dashboard of the admin panel](docs/screenshots/admin.png) |
 
-## Architecture Diagram
+## Contents
 
-[![Architecture diagram of farisc0de/uploady](https://gitdiagram.com/farisc0de/uploady/diagram.png)](https://gitdiagram.com/farisc0de/uploady?utm_source=readme&utm_medium=picture)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation): [web server](#standard-installation), [Nginx](#nginx), [Docker](#docker-deployment), [first steps](#first-steps)
+- [Configuration](#configuration)
+- [Updating](#updating)
+- [Guides](#guides): [upload requests](#upload-requests), [large files](#large-files), [deleting expired files](#deleting-expired-files), [two-factor authentication](#two-factor-authentication), [custom code](#custom-css-and-javascript), [languages](#languages), [virus scanner](#clamav-integration-optional), [leftover files](#finding-leftover-files)
+- [API](#api-usage)
+- [Privacy](#privacy)
+- [Development](#development)
+- [Roadmap](#roadmap)
 
-<img width="8460" height="4732" alt="farisc0de-Uploady-diagram" src="https://github.com/user-attachments/assets/54546cc0-8eb0-4485-b401-518ec28c0b02" />
+## Features
 
+### Uploading
+
+- **Several files at once** with drag and drop, progress, cancel and try again
+- **Uploads continue** after a lost connection, even if the page was closed
+- **Large files** are sent in parts, so they can be larger than the upload limits of PHP
+- **Upload requests** let people without an account send files to you
+- **78 file formats** are supported. The name, the type and the content of every file are checked
+- **ClamAV** can scan every file for viruses (optional)
+
+### Sharing
+
+- **Short links** like `https://yourdomain.com/?f=Kx7mQ2pR9b` and QR codes
+- **Preview** of images, videos, music and PDF files on the download page
+- **Share** with the menu of the device, WhatsApp, Telegram, social media or email
+- **File passwords**, also for direct links and the API
+- **Expiry** after a number of days or downloads
+- **Comments** from users with an account. The owner can turn them off for each file
+- **Private tags**, search and filters to organize files
+- **Image editor** for the uploaded images of a user
+
+### Accounts
+
+- **Two-factor authentication** with trusted devices and backup codes
+- **Protection against stolen sessions:** important changes need the current password, and a new password logs out all other devices
+- **Login lockout** after 5 wrong passwords, and optional reCAPTCHA
+- **Public uploads and sign-up** can be turned on or off
+
+### Administration
+
+- **Dashboard** with uploads, downloads, storage and countries
+- **Roles** with limits for the file size, the storage and the days until deletion
+- **Reports** of visitors about files, with spam protection. Admins can block or delete the file, or dismiss the report
+- **Blocked files** can't be opened or uploaded again
+- **Activity log** of logins, changed settings and deleted files
+- **Pages** like terms and privacy, with an editor and translations
+- **Maintenance mode**
+
+### Design
+
+- **Multi-language support**, with right-to-left support. You can add more languages and change every text
+- **Light and dark mode**, on computers and phones
+- **Your own brand color, logo, favicon, CSS and JavaScript**
 
 ## Requirements
 
-- PHP 8.2 or higher
-- MySQL 5.7 or higher. The database user needs the permissions `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER` and `INDEX`
+- PHP 8.2 or higher. PHP 8.3 or higher is recommended, because PHP 8.2 gets no security updates after December 31, 2026
+- MySQL 5.7 or higher, or MariaDB 10.4 or higher. The database user needs the permissions `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE`, `ALTER` and `INDEX`
 - Apache with `mod_rewrite` and `mod_headers`, and `AllowOverride All`, or [Nginx with extra rules](#nginx)
-- Required PHP extensions: `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `iconv`, `json`, `mbstring`
-- Optional: the `openssl` PHP extension for encrypted SMTP
+- The PHP extensions `pdo`, `pdo_mysql`, `gd`, `fileinfo`, `iconv`, `json` and `mbstring`
+- Optional: the PHP extension `openssl` for encrypted email and reCAPTCHA
 - Optional: ClamAV for virus scanning
 
 ## Installation
@@ -106,8 +90,8 @@ uploady/
 ### Standard Installation
 
 1. Upload the content of the `uploady/` directory to your server. The Composer packages are included
-2. Create an empty MySQL database
-3. Modify `config/config.php` with your database credentials and the address of your website:
+2. Create an empty database
+3. Enter your database and the address of your website in `config/config.php`. Replace the second value of these lines, or set the [environment variables](#configuration) instead:
 
 ```php
 define("DB_HOST", "localhost");
@@ -117,8 +101,6 @@ define("DB_NAME", "uploady");
 define("SITE_URL", "https://yourdomain.com/");
 ```
 
-You can also keep the file as it is and set the [environment variables](#configuration).
-
 4. Allow the web server to write to these files and directories:
 
 ```bash
@@ -126,10 +108,9 @@ chmod 775 uploads/ uploads/settings/
 chmod 664 config/config.php config/environment.php
 ```
 
-5. Navigate to `install.php` in your browser
-6. Follow the installation wizard
-7. Delete `install.php` after successful installation
-8. Log in, open **Edit Settings** in the admin panel, and set up your email. Use **Send Test Email** to check it, because new users activate their account by email. If an email gets lost, they can request a new one on the login page
+5. Open `https://yourdomain.com/install.php` and create your admin account
+6. Delete `install.php`
+7. Continue with the [first steps](#first-steps)
 
 ### Nginx
 
@@ -189,11 +170,33 @@ UPLOADY_MYSQL_ROOT_PASS=choose_another_password
 docker compose up -d
 ```
 
-4. Open `http://localhost:8080/install.php` and follow the installation wizard
+4. Open `http://localhost:8080/install.php` and create your admin account
 
-Set `UPLOADY_PORT` to use another port, and `UPLOADY_UPLOADS_PATH` to store the uploaded files in a directory of the host.
+These settings of the `.env` file are optional:
 
-The images are also published as [`ghcr.io/farisc0de/uploady`](https://github.com/farisc0de/Uploady/pkgs/container/uploady).
+| Variable | Default | Description |
+| --- | --- | --- |
+| `UPLOADY_PORT` | `8080` | Port on the host |
+| `UPLOADY_UPLOADS_PATH` | a Docker volume | Directory of the host for the uploaded files |
+| `UPLOADY_MYSQL_DB` | `uploady` | Name of the database |
+| `UPLOADY_UID`, `UPLOADY_GID` | `33` | User and group that own the uploaded files |
+| `UPLOADY_HASH_FILENAMES`, `UPLOADY_CLAMAV_SOCKET` | | See [Configuration](#configuration) |
+
+The image is also published as [`ghcr.io/farisc0de/uploady`](https://github.com/farisc0de/Uploady/pkgs/container/uploady). It is configured with the variables in [Configuration](#configuration).
+
+If a proxy handles HTTPS for the container, it must send the header `X-Forwarded-Proto: https`. Then the session cookie is only sent over HTTPS.
+
+### First Steps
+
+Log in, open the admin panel, and go to **Settings**:
+
+1. **Email:** enter your SMTP server and use **Send test email**. New users activate their account by email. If an email gets lost, they can request a new one on the login page
+2. **Access and security:** choose if visitors can upload without an account and if they can sign up. Upload requests, comments and the share buttons are on by default
+3. **General:** set the name, the logo and the brand color
+
+Then open **Roles** and check the limits. A new installation allows files of 50 MB for guests, 150 MB for users and 500 MB for admins, without a limit for the storage. All guests share the storage of their role.
+
+Before you publish the website, write your terms and your privacy policy under **Page translations**. [Privacy](#privacy) lists the data that Uploady stores.
 
 ## Configuration
 
@@ -206,23 +209,12 @@ Uploady reads these environment variables. If you don't use them, change the val
 | `UPLOADY_DB_PASS` | | Database password |
 | `UPLOADY_DB_NAME` | `uploady` | Database name |
 | `UPLOADY_SITE_URL` | `http://localhost/` | Address of your website |
-| `UPLOADY_MAX_SIZE` | `1 GB` | Upload limit that is shown to guests |
 | `UPLOADY_UPLOAD_FOLDER` | `uploads` | Directory of the uploaded files |
 | `UPLOADY_HASH_FILENAMES` | `true` | Set it to `false` to keep the original filenames in the direct links |
+| `UPLOADY_MAX_SIZE` | `1 GB` | Largest file if the role of a user does not exist any more. The normal limits are in the roles |
 | `UPLOADY_CLAMAV_SOCKET` | `/var/run/clamav/clamd.sock` | [Socket or address of ClamAV](#configure-uploady-for-clamav). It is not in `config/config.php` |
 
-The size and storage limits of the roles are in the admin panel. All guests share the storage limit of their role.
-
-The upload page sends large files in parts of 5 MB or less, so they can be larger than `upload_max_filesize` and `post_max_size` in your `php.ini`, and an upload continues after a lost connection. The API and browsers without JavaScript send a file in one piece, so PHP must allow its whole size.
-
-## Custom CSS and JavaScript
-
-Add your own code in the admin panel under **Custom code**. It is saved in `uploads/settings/`, so updates keep it. Do not change the files in `assets/`, because an update replaces them.
-
-- For the main color, use the brand color in the settings. For other changes of the design, use the variables in `assets/css/app.css`. They are less likely to change in an update than the structure of a page
-- JavaScript does not run on pages where people enter a password or a security code, for example the login and the account page. CSS is used on every public page
-- The admin panel never uses your code
-- If your code breaks the website, open `/login.php?safe=1`. It turns your code off, but only for you
+Everything else is in the admin panel.
 
 ## Updating
 
@@ -234,12 +226,15 @@ Add your own code in the admin panel under **Custom code**. It is saved in `uplo
 4. Delete the old files and upload the new ones, so no outdated files stay on the server. **Keep** these:
    - `config/config.php`, and `config/environment.php` if you changed it
    - `uploads/`. It also has your logo, your custom code and your changes to the translations, in `uploads/settings/`
-5. If you changed the `.htaccess` file, add your changes to the new one
+5. If you changed the `.htaccess` file, add your changes to the new one. **If you use Nginx and update from v3**, add the new [rules](#nginx)
 6. Open the admin panel. This updates the database, which can take a few minutes on large websites
+7. Delete `install.php` again
 
 If the database user is not allowed to change tables, the admin panel shows the missing permission and the SQL code that you can run yourself. Visitors can use the website in the meantime.
 
-With Docker, run this in the `uploady/` directory:
+### With Docker
+
+Run this in the `uploady/` directory:
 
 ```bash
 git pull
@@ -254,11 +249,74 @@ The database, the uploaded files, your custom code and your changes to the trans
 docker exec -w /var/www/html uploady sh -c 'mkdir -p uploads/settings/languages && cp assets/js/custom.js assets/css/custom.css uploads/settings/ && cp languages/en.json uploads/settings/languages/'
 ```
 
-## ClamAV Integration (Optional)
+## Guides
 
-Uploady supports ClamAV for real-time virus scanning of uploaded files.
+### Upload Requests
 
-### Installing ClamAV
+With an upload request, people without an account can send files into yours, even if public uploads are off.
+
+1. Open **My Files → Upload requests → New request**
+2. Enter a title, and if you want a message, a last day, a number of files and a password
+3. Copy the link and send it
+
+The files appear in **My Files** with the name that the sender entered. They count for your storage and follow the limits of your role. Senders never see your other files, your email address or your free space. You can close, reopen or delete a request at any time, and the files stay.
+
+Admins can turn this off under **Settings → Access and security**.
+
+### Large Files
+
+The upload page sends files of more than 1 MB in parts of 5 MB or less. If the server only accepts smaller requests, the browser uses smaller parts. So you only have to set the limits in the roles.
+
+If the connection is lost, the browser tries again. If the page was closed, the user can select the same file again within a day to continue.
+
+Upload requests work in the same way. The API and browsers without JavaScript send a file in one request, so `upload_max_filesize` and `post_max_size` in your `php.ini` must allow its whole size.
+
+### Deleting Expired Files
+
+Files that reached their last day or their download limit can't be opened any more. Uploady deletes them about once an hour while people visit the website, so you do not have to set anything up.
+
+If they must be deleted on time without visitors, run this script in a scheduled task. Use the user of the web server, for example with `sudo crontab -u www-data -e`:
+
+```
+*/15 * * * * php /path/to/uploady/bin/delete-expired-files.php > /dev/null
+```
+
+With Docker, add this to the crontab of the host:
+
+```
+*/15 * * * * docker exec uploady php /var/www/html/bin/delete-expired-files.php > /dev/null
+```
+
+Users choose the days and the downloads in the settings of a file. Admins can also set the **Days until deletion** of a role, for example 7 days for guests. Users can choose a shorter time then, but not a longer one. Files that were uploaded before are not changed.
+
+### Two-Factor Authentication
+
+Users turn it on under **Account Settings → Two-Factor Authentication** with an app like Google Authenticator. They get 10 backup codes to log in without the phone. Every code works once, and new ones can be created on the same page.
+
+If somebody loses the phone and has no backup codes, an admin with access to the database can turn it off:
+
+```sql
+UPDATE users SET otp_status = 0, otp_secret = NULL WHERE username = 'the_username';
+```
+
+### Custom CSS and JavaScript
+
+Add your own code in the admin panel under **Custom code**. It is saved in `uploads/settings/`, so updates keep it. Do not change the files in `assets/`, because an update replaces them.
+
+- For the main color, use the brand color in the settings. For other changes of the design, use the variables in `assets/css/app.css`. They are less likely to change in an update than the structure of a page
+- JavaScript does not run on pages where people enter a password or a security code, for example the login and the account page. CSS is used on every public page
+- The admin panel never uses your code
+- If your code breaks the website, open `/login.php?safe=1`. It turns your code off, but only for you
+
+### Languages
+
+Open **Languages** in the admin panel to turn languages on or off, and to change their texts. New languages start with the English texts. Your changes are saved in `uploads/settings/languages/`, so updates keep them.
+
+### ClamAV Integration (Optional)
+
+Uploady can scan every uploaded file with ClamAV.
+
+#### Installing ClamAV
 
 **Ubuntu/Debian:**
 
@@ -288,17 +346,13 @@ freshclam
 clamd
 ```
 
-### Update Virus Definitions
+Update the virus definitions with `sudo freshclam`.
 
-```bash
-sudo freshclam
-```
+#### Configure Uploady for ClamAV
 
-### Configure Uploady for ClamAV
+Turn on **Virus scanner** under **Settings → Access and security**. The page shows a warning if Uploady can't connect to ClamAV.
 
-In your admin panel, enable the "Virus Scanner" option. The settings page shows a warning if Uploady can't connect to ClamAV.
-
-When the option is enabled, files that can't be scanned are **not accepted**. If ClamAV stops, uploads are blocked until it runs again or you disable the option.
+When the option is on, files that can't be scanned are **not accepted**. If ClamAV stops, uploads are blocked until it runs again or you turn the option off.
 
 Uploady connects to `/var/run/clamav/clamd.sock`. To use another socket or a ClamAV server, set the `UPLOADY_CLAMAV_SOCKET` environment variable:
 
@@ -309,7 +363,7 @@ UPLOADY_CLAMAV_SOCKET=tcp://clamav:3310           # another server or container
 
 If you allow large files, set `StreamMaxLength` in `clamd.conf` to at least your largest upload size limit. Larger files are only accepted if the `clamscan` command is installed.
 
-### Verify ClamAV is Running
+#### Verify ClamAV is Running
 
 ```bash
 # Check socket exists
@@ -319,27 +373,9 @@ ls -la /var/run/clamav/clamd.sock
 echo 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*' | clamdscan -
 ```
 
-## Deleting Expired Files
+### Finding Leftover Files
 
-Files that reached their last day or their download limit can't be opened any more. Uploady deletes them about once an hour while people visit the website, so you do not have to set anything up.
-
-If they must be deleted on time without visitors, run this script in a scheduled task. Use the user of the web server, for example with `sudo crontab -u www-data -e`:
-
-```
-*/15 * * * * php /path/to/uploady/bin/delete-expired-files.php > /dev/null
-```
-
-With Docker, add this to the crontab of the host:
-
-```
-*/15 * * * * docker exec uploady php /var/www/html/bin/delete-expired-files.php > /dev/null
-```
-
-In the admin panel, you can choose for each role after how many days new files are deleted, for example 7 days for guests. Users can choose a shorter time, but not a longer one. Files that were uploaded before are not changed.
-
-## Finding Leftover Files
-
-Versions before v3.1.5 removed a deleted file from the database but could leave it on disk, still reachable by its direct link. To list those files, run this in the `uploady/` directory:
+Versions before v3.1.5 removed a deleted file from the database but could leave it on disk. To list those files, run this in the `uploady/` directory:
 
 ```bash
 php bin/list-orphaned-files.php > orphaned-files.txt
@@ -365,30 +401,33 @@ curl --location 'https://yourdomain.com/api/upload' \
 --form 'file=@"/path/to/your/file.jpg"'
 ```
 
-The response has the status `201`:
+The whole file is sent in one request. The limits of your role are used, also the days until deletion. The response has the status `201`:
 
 ```json
 {
-  "filename": "stored_filename.jpg",
-  "filehash": "b94d27b9934d3e08...",
+  "filename": "file.jpg",
+  "filehash": "64764c0476b51429...",
   "filesize": "1.50 MB",
   "uploaddate": "2026-12-24 12:00:00",
   "filemime": "image/jpeg",
-  "user_id": "xyz789...",
-  "file_id": "abc123...",
+  "user_id": "336382cceaa16c15...",
+  "file_id": "7493113c2ea58a45...",
   "qrcode": "https://quickchart.io/qr?text=...",
-  "shortlink": "https://yourdomain.com/?f=Kx7mQ2pR9b",
-  "downloadlink": "https://yourdomain.com/download.php?file_id=abc123...",
-  "directlink": "https://yourdomain.com/uploads/xyz789.../stored_filename.jpg",
-  "deletelink": "https://yourdomain.com/delete.php?file_id=abc123...&user_id=xyz789...",
-  "editlink": "https://yourdomain.com/edit.php?file_id=abc123...&user_id=xyz789..."
+  "downloadlink": "https://yourdomain.com/download.php?file_id=...",
+  "directlink": "https://yourdomain.com/uploads/336382cceaa16c15.../b125c3a1031f6af6....jpg",
+  "deletelink": "https://yourdomain.com/delete.php?file_id=...&user_id=...",
+  "editlink": "https://yourdomain.com/edit.php?file_id=...&user_id=...",
+  "shortlink": "https://yourdomain.com/?f=Kx7mQ2pR9b"
 }
 ```
+
+- `filehash` is the SHA-256 hash of the file
+- `qrcode` is the address of an image at quickchart.io. If you open it, this service learns the link of the file
 
 ### Get a File
 
 ```bash
-curl 'https://yourdomain.com/api/list/abc123...'
+curl 'https://yourdomain.com/api/list/7493113c2ea58a45...'
 ```
 
 This does not need an API key. The response has the status `200` and the same fields, without `user_id`, `deletelink` and `editlink`.
@@ -404,45 +443,62 @@ This does not need an API key. The response has the status `200` and the same fi
 | `405` | The method is not allowed |
 | `503` | The file could not be scanned for viruses |
 
-## Wiki
+## Privacy
 
-- [How to install on shared hosting](https://github.com/farisc0de/Uploady/wiki/How-to-Install-on-a-shared-hosting)
-- [How to install with Docker](https://github.com/farisc0de/Uploady/wiki/How-to-install-using-Docker)
+The pages of Uploady load no scripts, fonts or images from other servers, unless you turn on reCAPTCHA, AdSense or Google Analytics.
 
-## Roadmap
+**Uploady stores this data.** Mention it in your privacy policy:
 
-### v4.0
+| Data | Kept until |
+| --- | --- |
+| IP address, country, browser and operating system of every upload | The file is deleted |
+| Name that the sender of an upload request enters | The file is deleted |
+| Comments with the username of the author | The comment, the file or the account is deleted |
+| Email address and text of people who report a file | An admin deletes the report |
+| Activity log with usernames and IP addresses | 365 days. You can change this in the settings |
 
-- [x] New design for the website, the admin panel and the installer, with Bootstrap 5.3.9
-- [x] Dark mode, right-to-left languages and phones on every page
-- [x] No files from other servers, except for optional services like reCAPTCHA
-- [x] PhpFileUpload refactor
-- [x] ClamAV malware scanning support
-- [x] Upload page with progress for every file, cancel and try again
-- [x] Preview of images, videos and music on the download page
-- [x] File passwords
-- [x] Blocked files
-- [x] Report abuse dashboard
-- [x] Activity log
-- [x] Storage limits for each role
-- [x] Brand color
-- [x] Automatic database updates
+**The country is looked up at another service.** The server sends the IP address of the uploader to [country.is](https://country.is), or to [ipapi.co](https://ipapi.co) if the first one does not answer. Private addresses are not sent. You can turn this off under **Settings → External services**.
 
-### v4.1
+## Development
 
-- [x] Preview of PDF files on the download page
-- [x] Short URL generation
-- [x] Share files by email, with messengers and on social media
-- [x] File tagging system
-- [x] File comments
+### Project Structure
 
-### Later versions
+```
+docs/                    # Screenshots
+tests/                   # Automated tests (not needed on your server)
+uploady/                 # Everything that you install
+├── actions/             # Receive the forms and uploads of the website
+├── admin/               # Admin panel
+├── api/                 # REST API
+├── assets/              # CSS, JavaScript and libraries
+├── bin/                 # Command line scripts
+├── components/          # Parts of pages
+├── config/              # Configuration
+├── languages/           # Translations
+├── logic/               # Code that prepares the pages
+├── modules/             # AdSense and Google Analytics
+├── profile/             # Pages of a user, for example My Files
+├── src/Uploady/         # Classes
+│   ├── RequestGuard.php      # Checks the login, the role and the token of every action
+│   ├── DatabaseUpgrade.php   # Updates the database
+│   ├── FileAccess.php        # Passwords, blocks, expiry and download limits
+│   ├── Uploader.php          # Checks and saves a file
+│   ├── PartialUploads.php    # Uploads in several parts
+│   ├── UploadRequests.php    # Links to receive files
+│   ├── Storage.php           # Storage limits
+│   ├── Cleanup.php           # Deletes expired files
+│   └── ...
+├── template/            # Emails
+├── uploads/             # Uploaded files and your own settings
+├── vendor/              # Composer packages
+└── file.php             # Sends every uploaded file
+```
 
-- [ ] S3 Bucket integration
+There is also an interactive [architecture diagram](https://gitdiagram.com/farisc0de/uploady).
 
-## Tests
+### Tests
 
-The tests install a temporary copy of Uploady and use it like a visitor. They need PHP 8.2, the `gd` extension and a MySQL server, and they run on GitHub for every pull request.
+The tests install a temporary copy of Uploady and use it like a visitor. They need PHP 8.2 or higher, the `gd` extension and a MySQL server. GitHub runs them for every pull request with PHP 8.2, 8.3 and 8.4.
 
 ```bash
 cd tests
@@ -452,18 +508,25 @@ vendor/bin/phpunit
 
 They use their own database called `uploady_test`, which is **deleted** before and after each run. The connection is `root` without a password on `127.0.0.1`. To change it, set `UPLOADY_TEST_DB_HOST`, `UPLOADY_TEST_DB_USER` and `UPLOADY_TEST_DB_PASS`.
 
-## Contributing
+### Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request, and add a test if you fix a bug.
+Contributions are welcome! Please open a pull request, and add a test if you fix a bug or add a feature.
+
+## Roadmap
+
+- [x] **v4.0:** new design with dark mode and right-to-left languages, file passwords, blocked files, reports, activity log, storage limits, brand color, automatic database updates
+- [x] **v4.1:** short links, PDF preview, share buttons, tags, comments, replaceable API keys, faster search, protection against stolen sessions
+- [x] **v4.2:** upload requests, uploads that continue, backup codes, automatic deletion, days until deletion for each role
+- [ ] **Later:** S3 storage
+
+The details of every version are in the [release notes](https://github.com/farisc0de/Uploady/releases).
 
 ## Security
 
-Please report vulnerabilities [privately on GitHub](https://github.com/farisc0de/Uploady/security/advisories/new) or by email. See [SECURITY.md](SECURITY.md).
+Please report vulnerabilities [privately on GitHub](https://github.com/farisc0de/Uploady/security/advisories/new) or by email, not in a public issue. See [SECURITY.md](SECURITY.md).
 
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
 
-## Copyright
-
-Developed by Faris AL-Otaibi - 2024-2026
+Developed by Faris AL-Otaibi, 2024-2026

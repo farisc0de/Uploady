@@ -5,9 +5,9 @@ include_once 'logic/myFilesLogic.php';
 $band = [
     'title' => $lang['general']['my_files_title'],
     'text' => $current_request ? str_replace('{title}', '<bdi>' . htmlspecialchars($current_request->title, ENT_QUOTES, 'UTF-8') . '</bdi>', $lang['general']['request_files_for']) : null,
-    'actions' => (Uploady\UploadRequests::isEnabled($st) ? '<a class="btn btn-default" href="' . $utils->siteUrl('/profile/requests.php') . '"><i class="bi bi-inbox me-2" aria-hidden="true"></i>' . $lang['general']['requests'] . '</a>' : '')
+    'actions' => '<div class="band-actions">' . (Uploady\UploadRequests::isEnabled($st) ? '<a class="btn btn-default" href="' . $utils->siteUrl('/profile/requests.php') . '"><i class="bi bi-inbox me-2" aria-hidden="true"></i>' . $lang['general']['requests'] . '</a>' : '')
         . '<a class="btn btn-primary" href="' . $utils->siteUrl('/index.php') . '"><i class="bi bi-cloud-arrow-up me-2" aria-hidden="true"></i>'
-        . $lang['general']['upload_form_card_title'] . '</a>',
+        . $lang['general']['upload_form_card_title'] . '</a></div>',
 ];
 
 $selection_buttons = '<button class="btn btn-default" type="button" data-bs-toggle="modal" data-bs-target="#tag-dialog">'

@@ -697,6 +697,8 @@
     "max_days_help": "New files are deleted this many days after the upload. Users can choose a shorter time, but not a longer one. Leave it empty for no limit. Existing files are not changed.",
     "msg_invalid_days": "The days must be a whole number up to 9999.",
     "requests_status": "Upload requests",
-    "requests_status_help": "Users can create links that let people without an account send them files, also if public uploads are off."
+    "requests_status_help": "Users can create links that let people without an account send them files, also if public uploads are off.",
+    "country_status": "Find the country of uploads",
+    "country_status_help": "Sends the IP address of the uploader to country.is or ipapi.co. The dashboard needs it to show the countries."
   }
 }

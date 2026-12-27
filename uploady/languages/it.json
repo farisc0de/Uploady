@@ -697,6 +697,8 @@
     "max_days_help": "I nuovi file vengono eliminati dopo questo numero di giorni dal caricamento. Gli utenti possono scegliere un periodo più breve, ma non più lungo. Lasci vuoto per nessun limite. I file esistenti non cambiano.",
     "msg_invalid_days": "I giorni devono essere un numero intero fino a 9999.",
     "requests_status": "Richieste di file",
-    "requests_status_help": "Gli utenti possono creare link con cui chi non ha un account invia loro file, anche se i caricamenti pubblici sono disattivati."
+    "requests_status_help": "Gli utenti possono creare link con cui chi non ha un account invia loro file, anche se i caricamenti pubblici sono disattivati.",
+    "country_status": "Rileva il paese dei caricamenti",
+    "country_status_help": "Invia l'indirizzo IP di chi carica il file a country.is o ipapi.co. La dashboard ne ha bisogno per mostrare i paesi."
   }
 }

@@ -15,6 +15,30 @@ namespace Uploady;
 class DataCollection
 {
     /**
+     * Data collection class constructor
+     *
+     * @param bool $can_find_country
+     *  False if the IP address must not be sent to another service
+     * @return void
+     */
+    public function __construct(private bool $can_find_country = true)
+    {
+    }
+
+    /**
+     * Get the object for uploads, with the choice of the admin
+     *
+     * @param array $settings
+     *  The website settings
+     * @return self
+     */
+    public static function fromSettings(array $settings): self
+    {
+        // The setting is missing if the database could not be upgraded
+        return new self(($settings['country_status'] ?? 1) == 1);
+    }
+
+    /**
      * Function to collect the user IP
      *
      * @return string
@@ -53,6 +77,10 @@ class DataCollection
      **/
     public function idendifyCountry(): string
     {
+        if (!$this->can_find_country) {
+            return 'Unknown';
+        }
+
         $ip = $this->collectIP();
         
         if ($ip === '127.0.0.1' || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
