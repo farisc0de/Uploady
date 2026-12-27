@@ -84,4 +84,10 @@ if (isset($_SESSION)) {
 
 require_once __DIR__ . '/src/preferences.php';
 
+(new Uploady\RequestGuard($auth, $utils))->check($current_script, $data ?? null, $lang);
+
+if (!empty($is_database_ready)) {
+    (new Uploady\Cleanup($db, $utils))->runAfterRequest($st);
+}
+
 $page = 'session';

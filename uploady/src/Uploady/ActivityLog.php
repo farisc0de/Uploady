@@ -19,11 +19,11 @@ class ActivityLog
      * All actions, in the groups of the filter
      */
     public const ACTIONS = [
-        'logins' => ['login_success', 'login_failed', 'login_code_failed', 'login_locked'],
+        'logins' => ['login_success', 'login_backup_code', 'login_failed', 'login_code_failed', 'login_locked'],
         'accounts' => [
             'account_created', 'account_updated', 'account_deleted', 'account_password_reset',
             'account_2fa_enabled', 'account_2fa_disabled', 'account_api_key_replaced',
-            'account_sessions_ended', 'account_password_wrong',
+            'account_sessions_ended', 'account_password_wrong', 'account_backup_codes_created',
         ],
         'users' => ['user_created', 'user_updated', 'user_deleted', 'role_created', 'role_updated', 'role_deleted'],
         'files' => ['file_deleted', 'file_blocked', 'file_unblocked', 'comment_deleted', 'report_dismissed', 'report_reopened', 'report_deleted'],

@@ -2,12 +2,6 @@
 
 include_once '../../session.php';
 
-if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
-    http_response_code(403);
-    echo "csrf";
-    exit;
-}
-
 $type = $_POST['button'] ?? '';
 
 $saved = in_array($type, ['css', 'js'], true)

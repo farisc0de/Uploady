@@ -5,6 +5,7 @@ $short_links = new Uploady\ShortLinks($db, $utils);
 
 // The server uses the limit of the role too. Guests have their own role
 $size_limit = $role->get($_SESSION['user_role'])->size_limit ?? MAX_SIZE;
+$max_days = $role->getMaxDays($_SESSION['user_role']);
 $max_size = Uploady\FileTypes::maxSizeText($size_limit);
 $max_bytes = Uploady\FileTypes::maxSize($size_limit);
 

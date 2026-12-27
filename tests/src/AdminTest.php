@@ -282,7 +282,7 @@ final class AdminTest extends TestCase
     {
         $admin = $this->admin();
         $file = $this->app->path('uploads/settings/languages/fr.json');
-        $admin->get('admin/languages/actions/changeStatus.php?lang=fr&status=active&csrf=' . $admin->token());
+        $admin->submit('admin/languages/actions/changeStatus.php', ['lang' => 'fr', 'status' => 'active'], 'index.php');
         self::assertFileExists($file);
         self::assertStringContainsString('lang="fr"', $this->guest()->get('login.php?lang=fr')->body);
 
@@ -401,7 +401,7 @@ final class AdminTest extends TestCase
     public function testNewLanguageCanBeTranslated(): void
     {
         $admin = $this->admin();
-        $admin->get('admin/languages/actions/changeStatus.php?lang=fr&status=active&csrf=' . $admin->token());
+        $admin->submit('admin/languages/actions/changeStatus.php', ['lang' => 'fr', 'status' => 'active'], 'index.php');
         $admin->submit('admin/languages/actions/edit.php', ['lang' => 'fr', 'update_general' => '', 'general_welcome_back' => 'Bienvenue'], 'admin/languages/edit.php?lang=fr');
 
         $page = $this->guest()->get('login.php?lang=fr')->body;
@@ -473,7 +473,7 @@ final class AdminTest extends TestCase
             ['POST', 'translations/actions/edit.php'],
             ['POST', 'translations/actions/delete.php'],
             ['POST', 'languages/actions/edit.php'],
-            ['GET', 'languages/actions/changeStatus.php?lang=it&status=deactive'],
+            ['POST', 'languages/actions/changeStatus.php', ['lang' => 'it', 'status' => 'inactive']],
         ];
     }
 }

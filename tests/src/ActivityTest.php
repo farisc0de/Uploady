@@ -141,7 +141,7 @@ final class ActivityTest extends TestCase
         $admin->submit('admin/roles/actions/update.php', ['id' => $role, 'role_name' => 'Log role', 'size_limit' => '20 MB'], "admin/roles/edit.php?id={$role}");
         $admin->submit('admin/roles/actions/delete.php', ['roleid' => [$role]], 'admin/roles/view.php');
         self::assertSame([
-            'role_created Log role [["size_limit","10 MB"],["storage_limit",""]]',
+            'role_created Log role [["size_limit","10 MB"],["storage_limit",""],["max_days",""]]',
             'role_updated Log role [["size_limit","10 MB","20 MB"]]',
             'role_deleted Log role',
         ], $this->entries());
@@ -201,7 +201,7 @@ final class ActivityTest extends TestCase
         $admin->submit('admin/pages/actions/add.php', ['slug' => 'log-test', 'title' => 'Test', 'content' => 'x', 'lang_id' => $this->app->value("SELECT id FROM languages WHERE language_code = 'en'")], 'admin/pages/add.php');
         $admin->submit('admin/pages/actions/delete.php', ['slug' => ['log-test']], 'admin/pages/view.php');
         $admin->submit('admin/custom/actions/save.php', ['button' => 'css', 'editor' => 'a {}'], 'admin/custom/view.php');
-        $admin->get('admin/languages/actions/changeStatus.php?lang=it&status=inactive&csrf=' . $admin->token('admin/custom/view.php'));
+        $admin->submit('admin/languages/actions/changeStatus.php', ['lang' => 'it', 'status' => 'inactive'], 'admin/custom/view.php');
 
         self::assertSame(['page_created log-test', 'page_deleted log-test', 'custom_code_updated custom.css', 'language_disabled it'], $this->entries());
     }

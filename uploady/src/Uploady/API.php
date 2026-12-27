@@ -197,7 +197,7 @@ class API
                 json_encode([
                     "delete_at" => [
                         "downloads" => 0,
-                        "days" => 0,
+                        "days" => $this->role->getMaxDays($_SESSION['user_role']),
                     ],
                 ])
             ));

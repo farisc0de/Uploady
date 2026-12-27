@@ -6,13 +6,7 @@ header("Content-type: application/json; charset=UTF-8");
 
 $handler = new Uploady\Handler\UploadHandler($db);
 
-if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
-    http_response_code(403);
-    echo json_encode([
-        "status" => "error",
-        "message" => $lang["general"]["csrf_error"]
-    ]);
-} elseif (isset($_POST['file_id'])) {
+if (isset($_POST['file_id'])) {
 
     $fileID = $utils->sanitize($_POST['file_id']);
     $userID = $_SESSION['user_id'];

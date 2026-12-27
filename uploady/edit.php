@@ -7,6 +7,7 @@ use Uploady\Form;
 $is_image = in_array($file_data['filetype'] ?? $file_data['filemime'] ?? '', $image_mime);
 $page_scripts = $is_image ? ['vendor/camansjs/dist/caman.full.min.js', 'js/editor.js'] : [];
 $has_password = (new Uploady\FileAccess($db, $handler, $utils))->hasPassword($file);
+$max_days = Uploady\FileAccess::maxDays($file_settings, $role->getMaxDays($_SESSION['user_role']));
 $file_page = $utils->siteUrl('/download.php?file_id=' . urlencode($file->file_id));
 $short_link = (new Uploady\ShortLinks($db, $utils))->getLink($file);
 
@@ -23,8 +24,8 @@ include_once 'components/header.php';
 <div class="sections">
     <?php if (in_array($_GET['msg'] ?? '', ['file_settings_saved', 'password_saved', 'password_removed', 'tags_saved'], true)) : ?>
         <?= $utils->alert($lang['general'][$_GET['msg']], 'success', 'check-circle') ?>
-    <?php elseif (in_array($_GET['msg'] ?? '', ['password_length', 'tags_limit'], true)) : ?>
-        <?= $utils->alert($lang['general'][$_GET['msg']], 'danger', 'x-circle') ?>
+    <?php elseif (in_array($_GET['msg'] ?? '', ['password_length', 'tags_limit', 'csrf_error', 'expiry_too_long'], true)) : ?>
+        <?= $utils->alert(str_replace('{days}', $max_days, $lang['general'][$_GET['msg']]), 'danger', 'x-circle') ?>
     <?php endif; ?>
 
     <section class="section">
@@ -57,7 +58,7 @@ include_once 'components/header.php';
             <input type="hidden" name="file_id" value="<?= $utils->html($file->file_id) ?>">
 
             <div class="panel-body field-row">
-                <?= Form::input('days', $lang['general']['delete_after_days'], (int) $file_settings['delete_at']['days'], ['type' => 'number', 'min' => 0, 'required' => true], $lang['general']['zero_means_never']) ?>
+                <?= Form::input('days', $lang['general']['delete_after_days'], (int) $file_settings['delete_at']['days'], ['type' => 'number', 'min' => $max_days ? 1 : 0, 'max' => $max_days ?: null, 'required' => true], $max_days ? str_replace('{days}', $max_days, $lang['general']['expiry_max']) : $lang['general']['zero_means_never']) ?>
                 <?= Form::input('downloads', $lang['general']['delete_after_downloads'], (int) $file_settings['delete_at']['downloads'], ['type' => 'number', 'min' => 0, 'required' => true], $lang['general']['zero_means_unlimited']) ?>
             </div>
             <div class="panel-foot">

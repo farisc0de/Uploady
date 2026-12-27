@@ -1378,3 +1378,23 @@
   color: inherit;
   font-weight: 550;
 }
+
+/* ---- Backup codes ---- */
+
+.backup-input {
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.backup-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  font-family: var(--bs-font-monospace);
+  background: var(--bs-tertiary-bg);
+  list-style: none;
+}

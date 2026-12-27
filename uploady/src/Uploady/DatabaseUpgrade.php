@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 14;
+    private const VERSION = 16;
 
     /**
      * The first version with all texts in UTF-8
@@ -59,10 +59,18 @@ class DatabaseUpgrade
             'has_password' => "TINYINT(1) AS (file_settings LIKE '%\"password\":%') VIRTUAL",
             'can_expire' => "TINYINT(1)
                 AS (file_settings NOT LIKE '%\"days\":0%' OR file_settings LIKE '%\"limit_reached_at\"%') VIRTUAL",
+            // Texts, because old rows can have values that are not numbers
+            'expiry_days' => "VARCHAR(20) CHARACTER SET utf8mb4
+                AS (LEFT(IF(JSON_VALID(file_settings), JSON_UNQUOTE(JSON_EXTRACT(file_settings, '$.delete_at.days')), ''), 20)) VIRTUAL",
+            'limit_reached_at' => "VARCHAR(20) CHARACTER SET utf8mb4
+                AS (LEFT(IF(JSON_VALID(file_settings), JSON_UNQUOTE(JSON_EXTRACT(file_settings, '$.limit_reached_at')), ''), 20)) VIRTUAL",
             'country' => "VARCHAR(10) CHARACTER SET utf8mb4
                 AS (LEFT(IF(JSON_VALID(user_data), JSON_UNQUOTE(JSON_EXTRACT(user_data, '$.country')), ''), 10)) VIRTUAL",
         ],
-        'roles' => ['storage_limit' => "VARCHAR(150) NOT NULL DEFAULT ''"],
+        'roles' => [
+            'storage_limit' => "VARCHAR(150) NOT NULL DEFAULT ''",
+            'max_days' => "INT UNSIGNED NOT NULL DEFAULT 0",
+        ],
     ];
 
     /**
@@ -84,6 +92,11 @@ class DatabaseUpgrade
             closed_at TIMESTAMP NULL,
             INDEX (file_id),
             INDEX (closed_at)",
+        'backup_codes' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            code_hash CHAR(64) NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (user_id, code_hash)",
         'comments' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             file_id VARCHAR(100) NOT NULL,
             user_id INT NOT NULL,
@@ -113,6 +126,7 @@ class DatabaseUpgrade
         ['files', ['uploaded_at', 'country']],
         ['files', ['downloads']],
         ['files', ['can_expire', 'user_id']],
+        ['files', ['can_expire', 'uploaded_at', 'expiry_days', 'limit_reached_at'], 'file_expiry'],
         ['files', ['tags(20)', 'user_id'], 'file_tags'],
         // Searches and filters only have to read this index
         ['files', ['user_id', 'uploaded_at', 'filename', 'downloads', 'is_banned', 'has_password'], 'file_list'],
@@ -348,6 +362,12 @@ class DatabaseUpgrade
 
         if ($version < 6) {
             $this->saveSetting('log_days', 365);
+        }
+
+        if ($version < 16) {
+            // The first cleanup is in an hour
+            $this->saveSetting('last_cleanup', time());
+            $this->saveSetting('php_timezone', '');
         }
 
         if ($version < 11) {
