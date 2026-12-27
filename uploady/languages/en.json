@@ -699,6 +699,7 @@
     "requests_status": "Upload requests",
     "requests_status_help": "Users can create links that let people without an account send them files, also if public uploads are off.",
     "country_status": "Find the country of uploads",
-    "country_status_help": "Sends the IP address of the uploader to country.is or ipapi.co. The dashboard needs it to show the countries."
+    "country_status_help": "Sends the IP address of the uploader to country.is or ipapi.co. The dashboard needs it to show the countries.",
+    "google_pages_help": "Only used on the home page, the supported formats and your own pages. Google does not get the links or names of files."
   }
 }

@@ -699,6 +699,7 @@
     "requests_status": "Richieste di file",
     "requests_status_help": "Gli utenti possono creare link con cui chi non ha un account invia loro file, anche se i caricamenti pubblici sono disattivati.",
     "country_status": "Rileva il paese dei caricamenti",
-    "country_status_help": "Invia l'indirizzo IP di chi carica il file a country.is o ipapi.co. La dashboard ne ha bisogno per mostrare i paesi."
+    "country_status_help": "Invia l'indirizzo IP di chi carica il file a country.is o ipapi.co. La dashboard ne ha bisogno per mostrare i paesi.",
+    "google_pages_help": "Usato solo nella pagina iniziale, nei formati supportati e nelle sue pagine. Google non riceve i link o i nomi dei file."
   }
 }

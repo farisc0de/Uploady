@@ -134,7 +134,7 @@ include_once '../components/layout-header.php';
 
                 <?php foreach ($services as [$status, $name, $code, $label]) : ?>
                     <hr>
-                    <?= Form::switch($status, $name, $st[$status] ?? 0) ?>
+                    <?= Form::switch($status, $name, $st[$status] ?? 0, $text['google_pages_help']) ?>
                     <?= Form::input($code, $label, $raw($code), ['autocomplete' => 'off', 'maxlength' => 225]) ?>
                 <?php endforeach; ?>
             </div>

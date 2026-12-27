@@ -699,6 +699,7 @@
     "requests_status": "Solicitudes de archivos",
     "requests_status_help": "Los usuarios pueden crear enlaces para que personas sin cuenta les envíen archivos, aunque las subidas públicas estén desactivadas.",
     "country_status": "Detectar el país de las subidas",
-    "country_status_help": "Envía la dirección IP de quien sube el archivo a country.is o ipapi.co. El panel lo necesita para mostrar los países."
+    "country_status_help": "Envía la dirección IP de quien sube el archivo a country.is o ipapi.co. El panel lo necesita para mostrar los países.",
+    "google_pages_help": "Solo se usa en la página de inicio, los formatos admitidos y tus propias páginas. Google no recibe los enlaces ni los nombres de los archivos."
   }
 }

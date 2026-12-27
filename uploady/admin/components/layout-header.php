@@ -46,6 +46,7 @@ $is_success = preg_match('/_(created|published|blocked|unblocked|updated|deleted
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin">
     <meta name="robots" content="noindex">
     <title><?= $page_title ?> - <?= $utils->html($st['website_name']) ?></title>
     <link rel="icon" href="<?= $utils->html($st['website_favicon'] ?: $utils->siteUrl('/favicon.png')) ?>">
