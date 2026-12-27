@@ -11,7 +11,7 @@ use Uploady\Tests\Support\TestCase;
  */
 final class RequestGuardTest extends TestCase
 {
-    private const GUEST_ACTIONS = ['actions/delete_file.php', 'actions/reportabuse.php', 'actions/update_file.php', 'actions/upload_file.php', 'actions/upload_part.php'];
+    private const GUEST_ACTIONS = ['actions/delete_file.php', 'actions/reportabuse.php', 'actions/update_file.php', 'actions/upload_file.php', 'actions/upload_part.php', 'actions/upload_request.php'];
     private const NEW_ACTIONS = ['actions/new_test.php', 'profile/actions/new_test.php', 'admin/users/actions/new_test.php'];
 
     protected function tearDown(): void

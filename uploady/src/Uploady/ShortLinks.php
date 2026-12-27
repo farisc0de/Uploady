@@ -99,7 +99,7 @@ class ShortLinks
             // Another request can create the code at the same time, so only an empty one
             // is replaced and the stored one is used
             $this->db->prepare("UPDATE files SET short_code = :code WHERE file_id = :file_id AND short_code IS NULL");
-            $this->db->bind(":code", $this->randomCode(), \PDO::PARAM_STR);
+            $this->db->bind(":code", self::randomCode(), \PDO::PARAM_STR);
             $this->db->bind(":file_id", $file_id, \PDO::PARAM_STR);
             $this->db->execute();
 
@@ -120,7 +120,7 @@ class ShortLinks
      *
      * @return string
      */
-    private function randomCode(): string
+    public static function randomCode(): string
     {
         $code = '';
 

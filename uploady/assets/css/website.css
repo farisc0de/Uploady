@@ -1398,3 +1398,36 @@
   background: var(--bs-tertiary-bg);
   list-style: none;
 }
+
+/* ---- Upload requests ---- */
+
+.request {
+  width: 100%;
+  max-width: 44rem;
+  margin: auto;
+}
+
+.request-message {
+  margin-bottom: 1rem;
+  font-size: 1.0625rem;
+}
+
+.request-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+  list-style: none;
+}
+
+.request-facts .bi {
+  margin-inline-end: 0.5rem;
+}
+
+.request .upload[data-state="done"] [data-status] {
+  display: inline;
+  color: var(--bs-success-text-emphasis) !important;
+}

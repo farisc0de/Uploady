@@ -9,6 +9,13 @@ if (isset($_GET['f'])) {
     )));
 }
 
+// The same for the links of upload requests
+if (isset($_GET['r'])) {
+    require_once __DIR__ . '/config/config.php';
+
+    $utils->redirect($utils->siteUrl('/request.php?r=' . urlencode(is_string($_GET['r']) ? $_GET['r'] : '')));
+}
+
 include_once 'session.php';
 include_once APP_PATH . 'logic/indexLogic.php';
 

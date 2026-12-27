@@ -21,7 +21,7 @@ class RequestGuard
      */
     private const GUEST_ACTIONS = [
         'actions/upload_file.php', 'actions/upload_part.php', 'actions/delete_file.php', 'actions/update_file.php',
-        'actions/reportabuse.php',
+        'actions/reportabuse.php', 'actions/upload_request.php',
     ];
 
     /**
@@ -29,7 +29,7 @@ class RequestGuard
      */
     private const JSON_ACTIONS = [
         'actions/upload_file.php', 'actions/upload_part.php', 'actions/delete_file.php', 'actions/update_file.php',
-        'admin/custom/actions/save.php', 'admin/settings/actions/test_email.php',
+        'actions/upload_request.php', 'admin/custom/actions/save.php', 'admin/settings/actions/test_email.php',
     ];
 
     /**
@@ -39,7 +39,7 @@ class RequestGuard
      */
     private const FORM_PAGES = [
         'login.php', 'signup.php', 'forgot-password.php', 'resend-activation.php', 'reset.php', 'auth.php',
-        'download.php', 'delete.php', 'admin/roles/new.php',
+        'download.php', 'delete.php', 'request.php', 'admin/roles/new.php',
     ];
 
     /**
@@ -54,6 +54,7 @@ class RequestGuard
         'profile/actions/auth.php' => '/profile/auth.php',
         'profile/actions/delete.php' => '/profile/my_files.php',
         'profile/actions/tag.php' => '/profile/my_files.php',
+        'profile/actions/request.php' => '/profile/requests.php',
     ];
 
     /**
@@ -112,7 +113,7 @@ class RequestGuard
         }
 
         // PHP ignores the fields of such a request. The action explains this to the user
-        if (in_array($script, ['actions/upload_file.php', 'actions/upload_part.php'], true) && FileTypes::isRequestTooLarge()) {
+        if (in_array($script, ['actions/upload_file.php', 'actions/upload_part.php', 'actions/upload_request.php'], true) && FileTypes::isRequestTooLarge()) {
             return;
         }
 

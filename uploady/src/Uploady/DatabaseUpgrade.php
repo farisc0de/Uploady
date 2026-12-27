@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 17;
+    private const VERSION = 18;
 
     /**
      * The first version with all texts in UTF-8
@@ -48,6 +48,9 @@ class DatabaseUpgrade
         'users' => ['session_version' => "INT UNSIGNED NOT NULL DEFAULT 0"],
         'pages' => ['in_menu' => "TINYINT(1) NOT NULL DEFAULT 0"],
         'files' => [
+            // The upload request and the name of the person who sent the file
+            'request_id' => "INT UNSIGNED NULL",
+            'sender' => "VARCHAR(100) CHARACTER SET utf8mb4 NULL",
             'is_banned' => "TINYINT(1) NOT NULL DEFAULT 0",
             'size' => "BIGINT UNSIGNED NOT NULL DEFAULT 0",
             // Capital letters are different codes
@@ -92,8 +95,21 @@ class DatabaseUpgrade
             closed_at TIMESTAMP NULL,
             INDEX (file_id),
             INDEX (closed_at)",
+        'upload_requests' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            code CHAR(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+            user_id INT NOT NULL,
+            title VARCHAR(100) NOT NULL,
+            message TEXT NOT NULL,
+            password VARCHAR(255) NULL,
+            expires_at INT UNSIGNED NULL,
+            max_files INT UNSIGNED NOT NULL DEFAULT 0,
+            received INT UNSIGNED NOT NULL DEFAULT 0,
+            is_open TINYINT(1) NOT NULL DEFAULT 1,
+            created_at INT UNSIGNED NOT NULL,
+            INDEX (user_id)",
         'partial_uploads' => "id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
             user_id VARCHAR(100) NOT NULL,
+            request_id INT UNSIGNED NULL,
             is_guest TINYINT(1) NOT NULL,
             filename VARCHAR(255) NOT NULL,
             size BIGINT UNSIGNED NOT NULL,
@@ -134,6 +150,7 @@ class DatabaseUpgrade
         ['files', ['user_id', 'size']],
         ['files', ['uploaded_at', 'country']],
         ['files', ['downloads']],
+        ['files', ['request_id']],
         ['files', ['can_expire', 'user_id']],
         ['files', ['can_expire', 'uploaded_at', 'expiry_days', 'limit_reached_at'], 'file_expiry'],
         ['files', ['tags(20)', 'user_id'], 'file_tags'],
@@ -371,6 +388,10 @@ class DatabaseUpgrade
 
         if ($version < 6) {
             $this->saveSetting('log_days', 365);
+        }
+
+        if ($version < 18) {
+            $this->saveSetting('requests_status', 1);
         }
 
         if ($version < 16) {
