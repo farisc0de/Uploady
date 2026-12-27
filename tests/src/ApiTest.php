@@ -122,4 +122,70 @@ final class ApiTest extends TestCase
         self::assertStringNotContainsString($old, json_encode($entries));
         $this->app->query("DELETE FROM activity_log WHERE action = 'account_api_key_replaced'");
     }
+
+    public function testApiKeepsTheOriginalName(): void
+    {
+        $bob = $this->loggedInUser('bob');
+        $name = "Invoice \u{E9} #1.txt";
+        $response = $this->upload('key-bob', 'upload', $name, 'my invoice');
+        $id = $response->json('file_id');
+
+        self::assertSame($name, $response->json('filename'));
+        self::assertSame(hash('sha256', 'my invoice'), $response->json('filehash'));
+        self::assertSame('text/plain', $response->json('filemime'));
+        self::assertMatchesRegularExpression('#/[0-9a-f]{64}\.txt$#', $response->json('directlink'), 'The name on the disk is random');
+        self::assertNull($response->json('hash'));
+
+        // The file can be found, opened and deleted
+        self::assertStringContainsString('Invoice', $bob->get('profile/my_files.php?search=invoice')->body);
+        self::assertSame('my invoice', $this->guest()->get(substr($response->json('directlink'), strlen($this->app->url) + 1))->body);
+        self::assertStringContainsString("filename*=UTF-8''Invoice%20%C3%A9%20%231.txt", implode("\n", $this->guest()->headers("file.php?id={$id}&download=1")));
+
+        $bob->submit('actions/delete_file.php', ['file_id' => $id], 'index.php');
+        self::assertSame([], $this->filesOnDisk('bob'));
+    }
+
+    public function testFieldsAreTheSameForAllFiles(): void
+    {
+        $bob = $this->loggedInUser('bob');
+        $page = $bob->upload('page.txt', 'from the page')->json('file_id');
+        $api = $this->upload('key-bob', 'upload', 'api.txt', 'from the api')->json('file_id');
+
+        foreach ([[$page, 'page.txt', 'from the page'], [$api, 'api.txt', 'from the api']] as [$id, $name, $content]) {
+            $file = $this->guest()->get("api/list/{$id}");
+            self::assertSame([$name, hash('sha256', $content), 'text/plain'], [$file->json('filename'), $file->json('filehash'), $file->json('filemime')]);
+            self::assertNull($file->json('user_id'));
+        }
+
+        // A file that the API saved before v4.2.1
+        $data = json_decode($this->app->value('SELECT file_data FROM files WHERE file_id = ?', [$api]), true);
+        $old = ['filename' => $data['filehash'], 'filehash' => $data['hash'], 'filemime' => 'text/plain'] + array_diff_key($data, ['hash' => 1, 'filetype' => 1]);
+        $this->app->query('UPDATE files SET file_data = ? WHERE file_id = ?', [json_encode($old), $api]);
+        self::assertSame(hash('sha256', 'from the api'), $this->guest()->get("api/list/{$api}")->json('filehash'));
+        self::assertSame('from the api', $this->guest()->get(substr($data['directlink'], strlen($this->app->url) + 1))->body);
+    }
+
+    /**
+     * The tests have no network, so this only checks that the setting is used
+     */
+    public function testCountryLookupCanBeTurnedOff(): void
+    {
+        require_once $this->app->path('vendor/autoload.php');
+        $_SERVER['REMOTE_ADDR'] = '203.0.113.7';
+
+        try {
+            $start = microtime(true);
+            self::assertSame('Unknown', \Uploady\DataCollection::fromSettings(['country_status' => '0'])->idendifyCountry());
+            self::assertLessThan(0.05, microtime(true) - $start, 'It does not wait for another service');
+        } finally {
+            unset($_SERVER['REMOTE_ADDR']);
+        }
+
+        $admin = $this->admin();
+        self::assertStringContainsString('name="country_status"', $admin->get('admin/settings/view.php')->body);
+        $admin->submit('admin/settings/actions/edit.php', ['country_status' => '0'], 'admin/settings/view.php');
+        self::assertSame('0', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'country_status'"));
+        self::assertSame(201, $this->upload($this->user('admin', 'api_key'))->status);
+        $this->app->query("UPDATE settings SET setting_value = '1' WHERE setting_key = 'country_status'");
+    }
 }

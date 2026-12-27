@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 18;
+    private const VERSION = 19;
 
     /**
      * The first version with all texts in UTF-8
@@ -388,6 +388,10 @@ class DatabaseUpgrade
 
         if ($version < 6) {
             $this->saveSetting('log_days', 365);
+        }
+
+        if ($version < 19) {
+            $this->saveSetting('country_status', 1);
         }
 
         if ($version < 18) {

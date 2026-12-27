@@ -588,7 +588,7 @@ class Utils
     /**
      * Get the name an uploaded file has on disk
      *
-     * Web uploads keep the name on disk in filehash. API uploads and files
+     * New files keep the name on disk in filehash. API uploads before v4.2.1 and files
      * uploaded before v3.0 keep it in filename, and filehash is a bare
      * content hash without an extension.
      *

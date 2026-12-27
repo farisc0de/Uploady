@@ -197,7 +197,7 @@ class Uploader
     {
         // The name can contain characters like # or % when it is not hashed
         $direct_link = $this->utils->siteUrl('/' . UPLOAD_FOLDER . '/' . $user_id . '/' . rawurlencode($result->getStoredFilename()));
-        $collection = new DataCollection();
+        $collection = DataCollection::fromSettings($this->settings);
 
         $file_data = [
             'filename' => $result->getOriginalFilename(),
