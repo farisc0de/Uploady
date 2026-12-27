@@ -42,7 +42,7 @@ panels.forEach((panel) => {
       });
 
       if (!response.ok || (await response.text()) !== "success") {
-        throw new Error();
+        throw new Error("The code was not published");
       }
 
       changed.delete(panel);
@@ -71,7 +71,7 @@ panels.forEach((panel) => {
       const response = await fetch(button.dataset.versionUrl);
 
       if (!response.ok) {
-        throw new Error();
+        throw new Error("The version was not loaded");
       }
 
       editor.setValue(await response.text(), -1);
