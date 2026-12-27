@@ -125,7 +125,19 @@ document.addEventListener("click", async (event) => {
   dialog.querySelector("[data-share-name]").textContent = name;
   dialog.querySelector("#share-link").value = link;
   dialog.querySelectorAll("[data-share-url]").forEach((target) => {
-    target.href = target.dataset.shareUrl.replace(/\{\w+\}/g, (key) => encodeURIComponent(values[key]));
+    const url = target.dataset.shareUrl.replace(/\{\w+\}/g, (key) => encodeURIComponent(values[key]));
+
+    // The address is not in the link, because Google Analytics records clicks on links to
+    // other websites
+    target.onclick = (event) => {
+      event.preventDefault();
+
+      if (url.startsWith("mailto:")) {
+        location.href = url;
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    };
   });
 
   bootstrap.Modal.getOrCreateInstance(dialog).show();
