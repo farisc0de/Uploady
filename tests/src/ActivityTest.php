@@ -201,7 +201,7 @@ final class ActivityTest extends TestCase
         $admin->submit('admin/pages/actions/add.php', ['slug' => 'log-test', 'title' => 'Test', 'content' => 'x', 'lang_id' => $this->app->value("SELECT id FROM languages WHERE language_code = 'en'")], 'admin/pages/add.php');
         $admin->submit('admin/pages/actions/delete.php', ['slug' => ['log-test']], 'admin/pages/view.php');
         $admin->submit('admin/custom/actions/save.php', ['button' => 'css', 'editor' => 'a {}'], 'admin/custom/view.php');
-        $admin->get('admin/languages/actions/changeStatus.php?lang=it&status=inactive&csrf=' . $admin->token('admin/custom/view.php'));
+        $admin->submit('admin/languages/actions/changeStatus.php', ['lang' => 'it', 'status' => 'inactive'], 'admin/custom/view.php');
 
         self::assertSame(['page_created log-test', 'page_deleted log-test', 'custom_code_updated custom.css', 'language_disabled it'], $this->entries());
     }

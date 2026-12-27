@@ -3,12 +3,6 @@ require_once '../../session.php';
 
 header("Content-type: application/json; charset=UTF-8");
 
-if ($_SERVER['REQUEST_METHOD'] != "POST" || !$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
-    http_response_code(403);
-    echo json_encode(["sent" => false, "message" => $lang['admin']['msg_csrf']]);
-    exit;
-}
-
 $mailer = new Uploady\Mailer($db);
 
 $sent = $mailer->sendMessage(

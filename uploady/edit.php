@@ -23,7 +23,7 @@ include_once 'components/header.php';
 <div class="sections">
     <?php if (in_array($_GET['msg'] ?? '', ['file_settings_saved', 'password_saved', 'password_removed', 'tags_saved'], true)) : ?>
         <?= $utils->alert($lang['general'][$_GET['msg']], 'success', 'check-circle') ?>
-    <?php elseif (in_array($_GET['msg'] ?? '', ['password_length', 'tags_limit'], true)) : ?>
+    <?php elseif (in_array($_GET['msg'] ?? '', ['password_length', 'tags_limit', 'csrf_error'], true)) : ?>
         <?= $utils->alert($lang['general'][$_GET['msg']], 'danger', 'x-circle') ?>
     <?php endif; ?>
 

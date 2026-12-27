@@ -17,10 +17,6 @@ $go_back = fn($msg) => $utils->redirect(
 );
 $can_manage = $access->canManage($file, $user);
 
-if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
-    $go_back('csrf_error');
-}
-
 // The page of the file shows why it can't be opened
 if (!$can_manage && (!$access->isAvailable($file) || $access->isLocked($file))) {
     $go_back('');

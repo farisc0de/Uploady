@@ -111,7 +111,13 @@ final class Browser
      */
     public function upload(string $name = 'file.txt', string $content = 'content', string $type = 'text/plain'): Response
     {
-        return $this->post('actions/upload_file.php', ['file' => new CURLStringFile($content, $name, $type)]);
+        // The page redirects to the login if uploads need an account
+        preg_match('/value="([0-9a-f]{64})" name="csrf"/', $this->get('index.php')->body, $token);
+
+        return $this->post('actions/upload_file.php', [
+            'csrf' => $token[1] ?? '',
+            'file' => new CURLStringFile($content, $name, $type),
+        ]);
     }
 
     private function send(string $path, array $headers = []): Response

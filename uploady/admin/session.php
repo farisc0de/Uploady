@@ -66,3 +66,5 @@ if (!$is_database_ready) {
     include_once __DIR__ . '/components/database-update.php';
     exit;
 }
+
+(new Uploady\RequestGuard($auth, $utils))->check($current_script, $data ?? null, $lang);

@@ -1,14 +1,6 @@
 <?php
 include_once '../../session.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $utils->redirect($utils->siteUrl('/profile/account.php'));
-}
-
-if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
-    $utils->redirect($utils->siteUrl('/profile/account.php?msg=csrf'));
-}
-
 if ($data->role == 3) {
     $utils->redirect($utils->siteUrl('/profile/account.php?msg=error'));
 }

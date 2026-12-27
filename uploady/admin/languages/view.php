@@ -38,9 +38,6 @@ include_once APP_PATH . 'components/table-tools.php';
                 <?php foreach ($languages as $row) : ?>
                     <?php
                     $edit_url = $utils->siteUrl("/admin/languages/edit.php?lang={$row->language_code}");
-                    $status_url = fn($status) => $utils->siteUrl(
-                        "/admin/languages/actions/changeStatus.php?lang={$row->language_code}&amp;status={$status}&amp;csrf={$_SESSION['csrf']}"
-                    );
                     ?>
                     <tr>
                         <td>
@@ -55,12 +52,14 @@ include_once APP_PATH . 'components/table-tools.php';
                             <span class="tag <?= $row->is_active ? 'tag-success' : '' ?>"><?= $lang['admin'][$row->is_active ? 'on' : 'off'] ?></span>
                         </td>
                         <td class="cell-actions">
-                            <?php if (!$row->is_active) : ?>
-                                <a class="btn btn-default" href="<?= $status_url('active') ?>"><?= $lang['admin']['enable'] ?></a>
-                            <?php else : ?>
-                                <?php if ($row->language_code !== 'en') : ?>
-                                    <a class="btn btn-default" href="<?= $status_url('inactive') ?>"><?= $lang['admin']['disable'] ?></a>
-                                <?php endif; ?>
+                            <?php if ($row->language_code !== 'en' || !$row->is_active) : ?>
+                                <form class="d-inline" method="post" action="<?= $utils->siteUrl('/admin/languages/actions/changeStatus.php') ?>">
+                                    <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+                                    <input type="hidden" name="lang" value="<?= $row->language_code ?>">
+                                    <button class="btn btn-default" type="submit" name="status" value="<?= $row->is_active ? 'inactive' : 'active' ?>"><?= $lang['admin'][$row->is_active ? 'disable' : 'enable'] ?></button>
+                                </form>
+                            <?php endif; ?>
+                            <?php if ($row->is_active) : ?>
                                 <a class="btn btn-default" href="<?= $edit_url ?>"><?= $lang['general']['edit'] ?></a>
                             <?php endif; ?>
                         </td>

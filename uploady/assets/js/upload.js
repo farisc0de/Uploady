@@ -108,6 +108,7 @@ function upload({ file, row }) {
   const progress = row.querySelector("progress");
   const cancel = row.querySelector("[data-cancel]");
   const data = new FormData();
+  data.append("csrf", document.getElementById("csrf").value);
   data.append("file", file);
 
   const stop = () => request.abort();

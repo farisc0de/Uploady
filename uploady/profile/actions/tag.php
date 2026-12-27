@@ -1,14 +1,6 @@
 <?php
 include_once '../../session.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $utils->redirect($utils->siteUrl('/profile/my_files.php'));
-}
-
-if (!$auth->checkToken($_POST['csrf'] ?? '', $_SESSION['csrf'] ?? '')) {
-    $utils->redirect($utils->siteUrl('/profile/my_files.php?msg=csrf'));
-}
-
 $handler = new Uploady\Handler\UploadHandler($db);
 $tags = new Uploady\Tags($db);
 $selected_tags = Uploady\Tags::parse($_POST['tags'] ?? '');
