@@ -299,9 +299,7 @@ class User
         $is_updated = $this->db->execute();
 
         // A new password ends all sessions, but not the one that changed it
-        if (($_SESSION['account_id'] ?? null) == $id) {
-            $this->bindSession($this->get((int) $id));
-        }
+        $this->renewSession((int) $id);
 
         return $is_updated;
     }
@@ -522,11 +520,28 @@ class User
             return false;
         }
 
-        if (($_SESSION['account_id'] ?? null) == $id) {
-            $this->bindSession($this->get($id));
-        }
+        $this->renewSession($id);
 
         return true;
+    }
+
+    /**
+     * Keep the session of this visitor after the account changed
+     *
+     * It gets a new id, because a stolen cookie has the same one.
+     *
+     * @param int $id
+     *  The id of the account that changed
+     * @return void
+     */
+    private function renewSession(int $id): void
+    {
+        $account = ($_SESSION['account_id'] ?? null) == $id ? $this->get($id) : false;
+
+        if ($account && $this->loginKey($account) !== ($_SESSION['login_key'] ?? null)) {
+            session_regenerate_id(true);
+            $this->bindSession($account);
+        }
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Uploady\Tests;
 
+use Uploady\Tests\Support\App;
 use RobThree\Auth\Providers\Qr\BaconQrCodeProvider;
 use RobThree\Auth\TwoFactorAuth;
 use Uploady\Tests\Support\Browser;
@@ -38,7 +39,7 @@ final class SessionTest extends TestCase
     private function saveProfile(Browser $browser, string $username, string $password = ''): string
     {
         return $browser->submit('profile/actions/update.php', [
-            'id' => $this->user($username, 'id'), 'username' => $username, 'email' => "{$username}@example.com", 'password' => $password,
+            'id' => $this->user($username, 'id'), 'username' => $username, 'email' => "{$username}@example.com", 'password' => $password, 'current_password' => App::PASSWORD,
         ], 'profile/account.php')->location;
     }
 
@@ -63,7 +64,7 @@ final class SessionTest extends TestCase
         $bob = $this->loggedInUser('bob');
         $admin = $this->admin();
         $save = fn(int $id, string $name, string $password, array $more = []) => $admin->submit('admin/users/actions/update.php', $more + [
-            'id' => $id, 'username' => $name, 'email' => "{$name}@example.com", 'password' => $password,
+            'id' => $id, 'username' => $name, 'email' => "{$name}@example.com", 'password' => $password, 'current_password' => App::PASSWORD,
         ], "admin/users/edit.php?id={$id}");
 
         $save($this->user('bob', 'id'), 'bob', '', ['role' => 1, 'is_active' => 1]);
@@ -131,7 +132,7 @@ final class SessionTest extends TestCase
         $bob = $this->loggedInUser('bob');
         $thief = $this->loggedIn('bob');
         $code = (new TwoFactorAuth(new BaconQrCodeProvider(format: 'svg')))->getCode(self::SECRET);
-        $bob->submit('profile/actions/auth.php', ['enable' => 1, 'otp_secret' => self::SECRET, 'otp_code' => $code], 'profile/auth.php');
+        $bob->submit('profile/actions/auth.php', ['enable' => 1, 'current_password' => App::PASSWORD, 'otp_secret' => self::SECRET, 'otp_code' => $code], 'profile/auth.php');
 
         self::assertSame(1, (int) $this->user('bob', 'otp_status'));
         $this->assertLoggedIn($bob);
@@ -173,5 +174,122 @@ final class SessionTest extends TestCase
         $this->assertLoggedIn($bob);
         self::assertSame(0, (int) $this->user('bob', 'session_version'));
         $this->app->ignoreErrors();
+    }
+
+    /**
+     * A stolen cookie is not another session, but the same one
+     */
+    public function testStolenCookieStopsWorking(): void
+    {
+        foreach (['password', 'button'] as $way) {
+            $owner = $this->loggedInUser("bob{$way}");
+            $thief = $this->guest();
+            $thief->setCookie('PHPSESSID', $owner->cookie('PHPSESSID'));
+            $this->assertLoggedIn($thief);
+
+            $way === 'password'
+                ? $this->saveProfile($owner, "bob{$way}", 'New-Passw0rd')
+                : $owner->submit('profile/actions/sessions.php', [], 'profile/account.php');
+
+            $this->assertLoggedIn($owner);
+            self::assertSame('login.php', $thief->get('profile/my_files.php')->location, $way);
+            $this->assertLoggedIn($owner);
+        }
+
+        $this->app->query("DELETE FROM activity_log WHERE action = 'account_sessions_ended'");
+    }
+
+    public function testImportantChangesNeedTheCurrentPassword(): void
+    {
+        $bob = $this->loggedInUser('bob');
+        $before = $this->app->query("SELECT * FROM users WHERE username = 'bob'");
+        $profile = ['id' => $this->user('bob', 'id'), 'username' => 'bob', 'email' => 'bob@example.com', 'password' => ''];
+        $code = (new TwoFactorAuth(new BaconQrCodeProvider(format: 'svg')))->getCode(self::SECRET);
+        $changes = [
+            ['profile/actions/update.php', ['password' => 'New-Passw0rd'] + $profile, 'current_password'],
+            ['profile/actions/update.php', ['email' => 'thief@example.com'] + $profile, 'current_password'],
+            ['profile/actions/auth.php', ['enable' => 1, 'otp_secret' => self::SECRET, 'otp_code' => $code], 'current_password'],
+            ['profile/actions/api_key.php', ['replace' => 1], 'api_password'],
+            ['profile/actions/api_key.php', [], 'api_password'],
+            ['profile/actions/delete_me.php', [], 'delete_password'],
+        ];
+
+        foreach ($changes as $i => [$action, $fields, $name]) {
+            self::assertStringContainsString('msg=wrong_password', $bob->submit($action, $fields, 'index.php')->location, "{$i} without a password");
+        }
+
+        $this->app->query('DELETE FROM rate_limits');
+
+        foreach ($changes as $i => [$action, $fields, $name]) {
+            self::assertStringContainsString('msg=wrong_password', $bob->submit($action, $fields + [$name => 'wrong'], 'index.php')->location, "{$i} with a wrong password");
+        }
+
+        self::assertSame($before, $this->app->query("SELECT * FROM users WHERE username = 'bob'"));
+        self::assertStringContainsString('msg=wrong_password', $bob->submit($changes[0][0], $changes[0][1] + ['current_password[]' => 'x'], 'index.php')->location);
+
+        // The name alone is not important
+        self::assertStringContainsString('msg=profile_updated', $bob->submit('profile/actions/update.php', ['username' => 'robert'] + $profile, 'index.php')->location);
+        self::assertGreaterThan(5, (int) $this->app->value("SELECT COUNT(*) FROM activity_log WHERE action = 'account_password_wrong'"));
+        $this->app->query("DELETE FROM activity_log WHERE action = 'account_password_wrong'");
+    }
+
+    public function testPasswordWithSpecialCharactersIsAccepted(): void
+    {
+        $password = 'P&ss<w0rd"\'';
+        $bob = $this->loggedInUser('bob');
+        self::assertStringContainsString('msg=profile_updated', $this->saveProfile($bob, 'bob', $password));
+
+        self::assertStringContainsString('#api', $bob->submit('profile/actions/api_key.php', ['api_password' => $password], 'profile/account.php')->location);
+    }
+
+    public function testCurrentPasswordCannotBeGuessed(): void
+    {
+        $bob = $this->loggedInUser('bob');
+        $try = fn(string $password) => $bob->submit('profile/actions/api_key.php', ['api_password' => $password], 'index.php')->location;
+
+        for ($i = 0; $i < 10; $i++) {
+            self::assertStringContainsString('msg=wrong_password', $try("wrong{$i}"));
+        }
+
+        self::assertStringContainsString('msg=too_many_passwords', $try(App::PASSWORD));
+        self::assertSame('index.php', $this->guest()->login('bob')->location, 'The owner can still log in');
+        $this->app->query("DELETE FROM activity_log WHERE action = 'account_password_wrong'");
+    }
+
+    public function testApiKeyIsOnlyShownAfterThePassword(): void
+    {
+        $bob = $this->loggedInUser('bob');
+        self::assertStringNotContainsString('key-bob', $bob->get('profile/account.php')->body);
+
+        $bob->submit('profile/actions/api_key.php', ['api_password' => App::PASSWORD], 'profile/account.php');
+        self::assertStringContainsString('key-bob', $bob->get('profile/account.php')->body);
+        self::assertStringNotContainsString('key-bob', $bob->get('profile/account.php')->body, 'Only once');
+        self::assertSame('key-bob', $this->user('bob', 'api_key'), 'It was only shown');
+    }
+
+    public function testSecretStaysAfterAWrongPassword(): void
+    {
+        $bob = $this->loggedInUser('bob');
+        $page = $bob->submit('profile/actions/auth.php', ['enable' => 1, 'otp_secret' => self::SECRET, 'otp_code' => '1', 'current_password' => 'wrong'], 'profile/auth.php')->location;
+
+        self::assertStringContainsString(self::SECRET, $bob->get($page)->body);
+        self::assertStringNotContainsString(self::SECRET, $bob->get('profile/auth.php')->body);
+        $this->app->query("DELETE FROM activity_log WHERE action = 'account_password_wrong'");
+    }
+
+    public function testAdminPanelDoesNotAvoidTheQuestion(): void
+    {
+        $admin = $this->admin();
+        $this->createUser('bob');
+        $save = fn(int $id, string $name, array $fields) => $admin->submit('admin/users/actions/update.php', $fields + [
+            'id' => $id, 'username' => $name, 'email' => "{$name}@example.com", 'password' => '',
+        ], "admin/users/edit.php?id={$id}")->location;
+
+        self::assertStringContainsString('msg=wrong_password', $save(1, 'admin', ['password' => 'New-Passw0rd']));
+        self::assertStringContainsString('msg=wrong_password', $save(1, 'admin', ['email' => 'thief@example.com', 'current_password' => 'x']));
+        self::assertStringContainsString('msg=user_updated', $save(1, 'admin', []));
+        self::assertSame('admin@example.com', $this->user('admin', 'email'));
+        self::assertStringContainsString('msg=user_updated', $save($this->user('bob', 'id'), 'bob', ['password' => 'New-Passw0rd']), 'Admins can help other users');
+        $this->app->query("DELETE FROM activity_log WHERE action = 'account_password_wrong'");
     }
 }

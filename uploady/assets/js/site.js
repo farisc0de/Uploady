@@ -183,13 +183,13 @@ document.querySelectorAll("[data-same-as]").forEach((field) => {
   other.addEventListener("input", check);
 });
 
-// Ask before the form is sent
-document.querySelectorAll("form[data-confirm]").forEach((form) => {
-  form.addEventListener("submit", (event) => {
-    if (!window.confirm(form.dataset.confirm)) {
-      event.preventDefault();
-    }
-  });
+// Ask before the form is sent. The question belongs to the form or to one of its buttons
+document.addEventListener("submit", (event) => {
+  const question = event.submitter?.dataset.confirm ?? event.target.dataset.confirm;
+
+  if (question && !window.confirm(question)) {
+    event.preventDefault();
+  }
 });
 
 // Tags that were used before can be added and removed with one click

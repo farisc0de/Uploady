@@ -93,7 +93,7 @@ final class ActivityTest extends TestCase
     {
         $bob = $this->loggedInUser('bob');
         $save = fn(array $fields) => $bob->submit('profile/actions/update.php', $fields + [
-            'id' => $this->user('bob', 'id'), 'username' => 'bob', 'email' => 'bob@example.com', 'password' => ''
+            'id' => $this->user('bob', 'id'), 'username' => 'bob', 'email' => 'bob@example.com', 'password' => '', 'current_password' => App::PASSWORD
         ], 'profile/account.php');
 
         $save([]);
@@ -102,7 +102,7 @@ final class ActivityTest extends TestCase
         $save(['email' => 'new@example.com', 'password' => 'N3w-password']);
         self::assertSame(['account_updated  [["email","bob@example.com","new@example.com"],["password"]]'], $this->entries());
 
-        $bob->get('profile/actions/delete_me.php?token=' . $bob->token('index.php'));
+        $bob->submit('profile/actions/delete_me.php', ['delete_password' => 'N3w-password'], 'index.php');
         self::assertSame('account_deleted', $this->last('action'));
         self::assertSame('bob', $this->last('username'));
         self::assertStringContainsString('bob', $this->admin()->get(self::PAGE)->body, 'The name is still known');

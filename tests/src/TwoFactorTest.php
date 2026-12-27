@@ -2,6 +2,7 @@
 
 namespace Uploady\Tests;
 
+use Uploady\Tests\Support\App;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Uploady\Tests\Support\Browser;
 use Uploady\Tests\Support\TestCase;
@@ -181,11 +182,11 @@ final class TwoFactorTest extends TestCase
         self::assertStringContainsString('src="data:image/svg+xml;base64,', $bob->get('profile/auth.php')->body);
 
         $bob->submit('profile/actions/auth.php', [
-            'enable' => 1, 'otp_secret' => self::SECRET, 'otp_code' => $this->code(),
+            'enable' => 1, 'current_password' => App::PASSWORD, 'otp_secret' => self::SECRET, 'otp_code' => $this->code(),
         ], 'profile/auth.php');
         self::assertSame(1, $this->user('bob', 'otp_status'));
 
-        $bob->submit('profile/actions/auth.php', ['disable' => 1], 'profile/auth.php');
+        $bob->submit('profile/actions/auth.php', ['disable' => 1, 'current_password' => App::PASSWORD], 'profile/auth.php');
         self::assertSame(0, $this->user('bob', 'otp_status'));
     }
 
@@ -194,7 +195,7 @@ final class TwoFactorTest extends TestCase
         $bob = $this->loggedInUser('bob');
 
         $page = $bob->submit('profile/actions/auth.php', [
-            'enable' => 1, 'otp_secret' => self::SECRET, 'otp_code' => '000000',
+            'enable' => 1, 'current_password' => App::PASSWORD, 'otp_secret' => self::SECRET, 'otp_code' => '000000',
         ], 'profile/auth.php')->location;
 
         self::assertStringContainsString('alert-danger', $bob->get($page)->body);
@@ -208,9 +209,9 @@ final class TwoFactorTest extends TestCase
         $secret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 
         $eve->submit('profile/actions/auth.php', [
-            'id' => $id, 'enable' => 1, 'otp_secret' => $secret, 'otp_code' => $this->code($secret),
+            'id' => $id, 'enable' => 1, 'current_password' => App::PASSWORD, 'otp_secret' => $secret, 'otp_code' => $this->code($secret),
         ], 'profile/auth.php');
-        $eve->submit('profile/actions/auth.php', ['id' => $id, 'disable' => 1], 'profile/auth.php');
+        $eve->submit('profile/actions/auth.php', ['id' => $id, 'disable' => 1, 'current_password' => App::PASSWORD], 'profile/auth.php');
 
         self::assertSame(1, $this->user('bob', 'otp_status'));
         self::assertSame(self::SECRET, $this->user('bob', 'otp_secret'));
