@@ -452,11 +452,11 @@ class User
      * @return void
      *  Redirect the user to the index page
      */
-    public function regenerateSession()
+    public function regenerateSession($page = '/index.php')
     {
         session_regenerate_id();
         $_SESSION['OTP'] = true;
-        $this->utils->redirect($this->utils->siteUrl("/index.php"));
+        $this->utils->redirect($this->utils->siteUrl($page));
     }
 
     /**

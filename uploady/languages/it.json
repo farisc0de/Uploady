@@ -271,7 +271,23 @@
     "current_password": "Password attuale",
     "current_password_help": "Serve solo se cambia l'indirizzo email o la password.",
     "wrong_current_password": "La password attuale è errata. Non è stato modificato nulla.",
-    "show_api_key": "Mostra la chiave"
+    "show_api_key": "Mostra la chiave",
+    "backup_code": "Codice di riserva",
+    "backup_codes": "Codici di riserva",
+    "backup_codes_left": "{count} rimasti",
+    "backup_codes_text": "Acceda con uno di questi codici se perde il telefono. Ogni codice funziona una volta.",
+    "create_backup_codes": "Crea nuovi codici",
+    "replace_backup_codes_question": "Creare nuovi codici? Quelli vecchi smettono di funzionare.",
+    "save_backup_codes": "Salvi i codici di riserva",
+    "save_backup_codes_text": "Servono se perde il telefono. Li conservi in un luogo sicuro, perché non potrà più vederli.",
+    "backup_codes_created": "I nuovi codici sono pronti. Quelli vecchi non funzionano più.",
+    "backup_codes_error": "Non è stato possibile creare i codici di riserva.",
+    "backup_code_used": "Ha usato un codice di riserva, che non funzionerà più. Se ha perso il telefono, disattivi la 2FA e la configuri con quello nuovo.",
+    "backup_code_wrong": "Questo codice di riserva è errato o è già stato usato.",
+    "enter_backup_code": "Inserisca uno dei codici salvati quando ha attivato la 2FA.",
+    "use_backup_code": "Non ha accesso al telefono? Usi un codice di riserva",
+    "use_phone": "Usa il codice del telefono",
+    "manage_2fa": "Gestisci"
   },
   "features": {
     "expiry": "File che si eliminano da soli",
@@ -627,6 +643,8 @@
     "log_account_sessions_ended": "È uscito da tutti gli altri dispositivi",
     "msg_wrong_password": "La password attuale è errata. Non è stato modificato nulla.",
     "msg_too_many_passwords": "Troppe password errate. Riprovi più tardi.",
-    "log_account_password_wrong": "Ha inserito una password attuale errata"
+    "log_account_password_wrong": "Ha inserito una password attuale errata",
+    "log_login_backup_code": "Accesso con un codice di riserva",
+    "log_account_backup_codes_created": "Ha creato nuovi codici di riserva"
   }
 }

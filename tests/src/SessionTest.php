@@ -165,7 +165,7 @@ final class SessionTest extends TestCase
     public function testSessionsSurviveTheUpdate(): void
     {
         $this->app->query('ALTER TABLE users DROP COLUMN session_version');
-        $this->app->query("UPDATE settings SET setting_value = '14' WHERE setting_key = 'db_version'");
+        $this->app->query("UPDATE settings SET setting_value = '15' WHERE setting_key = 'db_version'");
         $bob = $this->loggedInUser('bob');
         $this->assertLoggedIn($bob);
         self::assertStringContainsString('msg=error', $bob->submit('profile/actions/sessions.php', [], 'profile/account.php')->location);

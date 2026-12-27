@@ -271,7 +271,23 @@
     "current_password": "Contraseña actual",
     "current_password_help": "Solo es necesaria si cambias el correo o la contraseña.",
     "wrong_current_password": "La contraseña actual es incorrecta. No se ha cambiado nada.",
-    "show_api_key": "Mostrar la clave"
+    "show_api_key": "Mostrar la clave",
+    "backup_code": "Código de respaldo",
+    "backup_codes": "Códigos de respaldo",
+    "backup_codes_left": "quedan {count}",
+    "backup_codes_text": "Inicia sesión con uno de estos códigos si pierdes el teléfono. Cada código funciona una vez.",
+    "create_backup_codes": "Crear códigos nuevos",
+    "replace_backup_codes_question": "¿Crear códigos nuevos? Los anteriores dejarán de funcionar.",
+    "save_backup_codes": "Guarda tus códigos de respaldo",
+    "save_backup_codes_text": "Los necesitas si pierdes el teléfono. Guárdalos en un lugar seguro, porque no podrás volver a verlos.",
+    "backup_codes_created": "Tus códigos nuevos están listos. Los anteriores ya no funcionan.",
+    "backup_codes_error": "No se han podido crear los códigos de respaldo.",
+    "backup_code_used": "Has usado un código de respaldo y no volverá a funcionar. Si has perdido el teléfono, desactiva 2FA y configúralo con el nuevo.",
+    "backup_code_wrong": "Este código de respaldo es incorrecto o ya se ha usado.",
+    "enter_backup_code": "Introduce uno de los códigos que guardaste al activar 2FA.",
+    "use_backup_code": "¿No tienes acceso al teléfono? Usa un código de respaldo",
+    "use_phone": "Usar el código del teléfono",
+    "manage_2fa": "Administrar"
   },
   "features": {
     "expiry": "Archivos que se eliminan solos",
@@ -627,6 +643,8 @@
     "log_account_sessions_ended": "Cerró sesión en los demás dispositivos",
     "msg_wrong_password": "La contraseña actual es incorrecta. No se ha cambiado nada.",
     "msg_too_many_passwords": "Demasiadas contraseñas incorrectas. Inténtalo más tarde.",
-    "log_account_password_wrong": "Introdujo una contraseña actual incorrecta"
+    "log_account_password_wrong": "Introdujo una contraseña actual incorrecta",
+    "log_login_backup_code": "Inició sesión con un código de respaldo",
+    "log_account_backup_codes_created": "Creó códigos de respaldo nuevos"
   }
 }

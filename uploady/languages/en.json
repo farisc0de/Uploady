@@ -271,7 +271,23 @@
     "current_password": "Current password",
     "current_password_help": "Only needed if you change the email address or the password.",
     "wrong_current_password": "The current password is wrong. Nothing was changed.",
-    "show_api_key": "Show the key"
+    "show_api_key": "Show the key",
+    "backup_code": "Backup code",
+    "backup_codes": "Backup codes",
+    "backup_codes_left": "{count} left",
+    "backup_codes_text": "Log in with one of these codes if you lose your phone. Each code works once.",
+    "create_backup_codes": "Create new codes",
+    "replace_backup_codes_question": "Create new codes? The old ones stop working.",
+    "save_backup_codes": "Save your backup codes",
+    "save_backup_codes_text": "You need them if you lose your phone. Keep them in a safe place, because you can't see them again.",
+    "backup_codes_created": "Your new backup codes are ready. The old ones no longer work.",
+    "backup_codes_error": "The backup codes could not be created.",
+    "backup_code_used": "You used a backup code, and it does not work again. If your phone is lost, turn 2FA off and set it up with your new phone.",
+    "backup_code_wrong": "This backup code is wrong or was already used.",
+    "enter_backup_code": "Enter one of the codes that you saved when you turned on 2FA.",
+    "use_backup_code": "No access to your phone? Use a backup code",
+    "use_phone": "Use the code from your phone",
+    "manage_2fa": "Manage"
   },
   "features": {
     "expiry": "Files that delete themselves",
@@ -627,6 +643,8 @@
     "log_account_sessions_ended": "Logged out all other devices",
     "msg_wrong_password": "The current password is wrong. Nothing was changed.",
     "msg_too_many_passwords": "Too many wrong passwords. Please try again later.",
-    "log_account_password_wrong": "Entered a wrong current password"
+    "log_account_password_wrong": "Entered a wrong current password",
+    "log_login_backup_code": "Logged in with a backup code",
+    "log_account_backup_codes_created": "Created new backup codes"
   }
 }

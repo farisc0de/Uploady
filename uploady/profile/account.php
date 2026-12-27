@@ -61,8 +61,12 @@ include_once APP_PATH . 'components/header.php';
             <span>
                 <i class="bi bi-shield-<?= $data->otp_status ? 'check' : 'exclamation' ?> me-2" aria-hidden="true"></i><?= $lang['admin']['status'] ?>
                 <span class="tag ms-1 <?= $data->otp_status ? 'tag-success' : 'tag-warning' ?>"><?= $lang['admin'][$data->otp_status ? 'on' : 'off'] ?></span>
+                <?php $count_backup_codes = $data->otp_status ? (new Uploady\BackupCodes($db))->count((int) $data->id) : null; ?>
+                <?php if ($count_backup_codes !== null && $count_backup_codes <= 3) : ?>
+                    <span class="tag tag-warning number"><?= str_replace('{count}', $count_backup_codes, $lang['general']['backup_codes_left']) ?></span>
+                <?php endif; ?>
             </span>
-            <a class="btn btn-default" href="<?= $utils->siteUrl('/profile/auth.php') ?>"><?= $lang['general'][$data->otp_status ? 'disable_two_factor_btn' : 'enable_two_factor_btn'] ?></a>
+            <a class="btn btn-default" href="<?= $utils->siteUrl('/profile/auth.php') ?>"><?= $lang['general'][$data->otp_status ? 'manage_2fa' : 'enable_two_factor_btn'] ?></a>
         </div>
     </section>
 

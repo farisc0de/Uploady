@@ -25,7 +25,7 @@ Free and open source under the MIT license.
   - ClamAV virus scanning (optional)
 - **Admin Panel** - Charts, stats, and complete file management
 - **Role-based Access** - User roles with limits for the file size and the storage
-- **Account Security** - Two-factor authentication, trusted devices, login lockout, and reCAPTCHA
+- **Account Security** - Two-factor authentication with backup codes, trusted devices, login lockout, and reCAPTCHA
 - **Data Collection** - IP address, browser, OS, and country detection
 - **Localization** - English, Arabic, Spanish, Italian, and Russian, with support for more languages and RTL
 - **Customization** - Brand color, logo, favicon, custom CSS/JS, AdSense, and Google Analytics

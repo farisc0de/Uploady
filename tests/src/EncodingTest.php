@@ -101,7 +101,7 @@ final class EncodingTest extends TestCase
 
         self::assertSame([$text], $this->comments());
         self::assertStringContainsString($text, $this->guest()->get("download.php?file_id={$id}")->body);
-        self::assertSame('14', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('15', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
     }
 
     public function testBrokenTextsAreRepaired(): void
@@ -215,7 +215,7 @@ final class EncodingTest extends TestCase
         $this->useOldServer('ALL', 'utf8mb4');
         $this->guest()->get('login.php');
 
-        self::assertSame('14', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('15', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertSame($texts, $this->comments());
     }
 
@@ -229,7 +229,7 @@ final class EncodingTest extends TestCase
         $this->useOldServer();
         $this->guest()->get('login.php');
 
-        self::assertSame('14', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
+        self::assertSame('15', $this->app->value("SELECT setting_value FROM settings WHERE setting_key = 'db_version'"));
         self::assertSame([self::ARABIC], $this->comments());
         self::assertSame("müller2", $this->app->value("SELECT username FROM users WHERE email = 'other@example.com'"));
         self::assertSame('index.php', $this->guest()->login("müller2")->location);

@@ -19,7 +19,7 @@ class DatabaseUpgrade
     /**
      * The version of the database that this code needs
      */
-    private const VERSION = 14;
+    private const VERSION = 15;
 
     /**
      * The first version with all texts in UTF-8
@@ -84,6 +84,11 @@ class DatabaseUpgrade
             closed_at TIMESTAMP NULL,
             INDEX (file_id),
             INDEX (closed_at)",
+        'backup_codes' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            code_hash CHAR(64) NOT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (user_id, code_hash)",
         'comments' => "id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             file_id VARCHAR(100) NOT NULL,
             user_id INT NOT NULL,

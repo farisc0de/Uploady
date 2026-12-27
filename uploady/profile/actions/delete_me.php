@@ -13,6 +13,7 @@ if ($error) {
 
 (new Uploady\Handler\UploadHandler($db))->deleteUserFiles($data, $user, $utils);
 (new Uploady\Comments($db))->deleteByUser((int) $data->id);
+(new Uploady\BackupCodes($db))->delete((int) $data->id);
 
 $user->delete((int) $data->id);
 (new Uploady\ActivityLog($db))->add('account_deleted', $data);
