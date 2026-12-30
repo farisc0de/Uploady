@@ -1,0 +1,50 @@
+# Finds mistakes without running the code: composer stan
+includes:
+  - phpstan-baseline.neon
+
+parameters:
+  level: 5
+  phpVersion: 80200
+  paths:
+    - ../uploady
+  # The packages are not checked, but PHPStan has to know their classes
+  excludePaths:
+    analyse:
+      - ../uploady/vendor
+      - ../uploady/assets
+      - ../uploady/uploads
+      # The installer changes it
+      - ../uploady/config/environment.php
+  scanDirectories:
+    - ../uploady/vendor
+  bootstrapFiles:
+    - phpstan-bootstrap.php
+  # The configuration of a website can have other values
+  dynamicConstantNames:
+    - APP_PATH
+    - DB_HOST
+    - DB_NAME
+    - DB_PASS
+    - DB_USER
+    - ENVIRONMENT
+    - HASH_FILENAMES
+    - LOGS_PATH
+    - MAX_SIZE
+    - SITE_URL
+    - UPLOAD_FOLDER
+  treatPhpDocTypesAsCertain: false
+  ignoreErrors:
+    # session.php creates the variables of the pages, and PHPStan does not follow the include
+    - identifier: variable.undefined
+      paths:
+        - ../uploady/*.php
+        - ../uploady/actions/*
+        - ../uploady/admin/*
+        - ../uploady/api/*
+        - ../uploady/bin/*
+        - ../uploady/components/*
+        - ../uploady/logic/*
+        - ../uploady/modules/*
+        - ../uploady/profile/*
+        - ../uploady/src/preferences.php
+      reportUnmatched: false

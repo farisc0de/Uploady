@@ -1,4 +1,5 @@
 <?php
+
 include_once '../../session.php';
 
 $error = $auth->confirmPassword($data, $_POST['api_password'] ?? '');

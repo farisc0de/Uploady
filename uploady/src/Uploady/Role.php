@@ -40,7 +40,7 @@ class Role
     /**
      * Get all roles
      *
-     * @return array|bool
+     * @return array|false
      */
     public function getAll()
     {
@@ -84,11 +84,10 @@ class Role
     /**
      * Get a role
      *
-     * @param string $role
-     *  The role name
-     * @return object|bool
+     * @param int|string $role
+     *  The id of the role
+     * @return object|false
      */
-
     public function get($role)
     {
         $this->db->prepare("SELECT * FROM roles WHERE id = :id");
@@ -105,7 +104,7 @@ class Role
      *
      * @param string $username
      *  The username
-     * @return array|bool
+     * @return array|false
      */
     public function getUserRole($username)
     {

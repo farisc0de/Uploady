@@ -1,4 +1,5 @@
 <?php
+
 require_once '../../session.php';
 
 $role = new Uploady\Role($db, $user);

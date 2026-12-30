@@ -41,7 +41,7 @@ class Page
      *
      * @param string $slug
      *  The page slug
-     * @return object|bool
+     * @return object|false
      */
     public function get($slug, $language)
     {
@@ -125,7 +125,9 @@ class Page
     /**
      * Update a page in the database
      *
-     * @param string $slug
+     * @param int $id
+     *  The id of the page
+     * @param string $new_slug
      *  The page slug
      * @return bool
      */

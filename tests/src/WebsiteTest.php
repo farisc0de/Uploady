@@ -93,7 +93,7 @@ final class WebsiteTest extends TestCase
         $response = $this->loggedInUser('eve')->get("edit.php?file_id={$id}");
 
         self::assertSame(403, $response->status);
-        self::assertStringContainsString('css/website.css"', $response->body);
+        self::assertStringContainsString('css/website.css?v=', $response->body);
         self::assertStringNotContainsString('id="days"', $response->body);
     }
 
@@ -108,7 +108,7 @@ final class WebsiteTest extends TestCase
         $body = $response->body;
 
         self::assertSame(200, $response->status);
-        self::assertStringContainsString('css/website.css"', $body);
+        self::assertStringContainsString('css/website.css?v=', $body);
         self::assertSame(1, preg_match_all('/<h1[ >]/', $body), 'Every page has one heading');
         self::assertStringNotContainsString('class="fa', $body);
 
@@ -256,5 +256,29 @@ final class WebsiteTest extends TestCase
                 ? self::assertStringContainsString($element, $body)
                 : self::assertStringNotContainsString('class="file-preview', $body, $type);
         }
+    }
+
+    /**
+     * Browsers used the design of the old version after an update
+     */
+    public function testBrowsersLoadNewFilesAfterAnUpdate(): void
+    {
+        $files = function (string $page, bool $is_admin = false): array {
+            $body = ($is_admin ? $this->admin() : $this->guest())->get($page)->body;
+            preg_match_all('#(?:href|src)="' . preg_quote($this->app->url, '#') . '/(assets/[^"?]+\.(?:css|js))(\?v=\d+)?"#', $body, $matches, PREG_SET_ORDER);
+
+            return array_map(fn($match) => $match[2] ?? '', array_column($matches, null, 1));
+        };
+
+        $before = $files('login.php');
+        self::assertGreaterThan(3, count($before));
+        self::assertNotContains('', $before);
+        self::assertNotContains('', $files('admin/custom/view.php', true));
+
+        touch($this->app->path('assets/css/app.css'), time() + 100);
+        $after = $files('login.php');
+        self::assertNotSame($before['assets/css/app.css'], $after['assets/css/app.css']);
+        self::assertSame($before['assets/js/site.js'], $after['assets/js/site.js']);
+        self::assertSame(200, $this->guest()->get('assets/css/app.css' . $after['assets/css/app.css'])->status);
     }
 }

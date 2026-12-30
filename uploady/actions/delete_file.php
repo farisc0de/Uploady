@@ -7,7 +7,6 @@ header("Content-type: application/json; charset=UTF-8");
 $handler = new Uploady\Handler\UploadHandler($db);
 
 if (isset($_POST['file_id'])) {
-
     $fileID = $utils->sanitize($_POST['file_id']);
     $userID = $_SESSION['user_id'];
 

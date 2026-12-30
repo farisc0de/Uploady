@@ -99,7 +99,6 @@ class Settings
         $setting_value = "";
 
         if ($this->db->execute()) {
-
             $result = $this->db->single();
 
             if ($result) {

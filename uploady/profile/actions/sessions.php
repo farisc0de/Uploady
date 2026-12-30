@@ -1,4 +1,5 @@
 <?php
+
 include_once '../../session.php';
 
 $is_ended = $user->endOtherSessions((int) $data->id);

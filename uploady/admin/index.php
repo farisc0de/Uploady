@@ -28,7 +28,9 @@ $statistics = [
     <?php foreach ($statistics as [$text, $count, $icon, $url, $detail]) : ?>
         <a class="panel stat" href="<?= $utils->siteUrl($url) ?>">
             <span class="stat-label"><i class="bi bi-<?= $icon ?>" aria-hidden="true"></i><?= $text ?></span>
-            <span class="stat-value number"><?= number_format($count) ?><?php if ($detail) : ?> <small dir="ltr"><?= $detail ?></small><?php endif; ?></span>
+            <span class="stat-value number"><?= number_format($count) ?><?php if ($detail) :
+                ?> <small dir="ltr"><?= $detail ?></small><?php
+                                            endif; ?></span>
         </a>
     <?php endforeach; ?>
 </div>

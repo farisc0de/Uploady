@@ -44,7 +44,7 @@ class User
     /**
      * Get all existing users from the database
      *
-     * @return array|bool
+     * @return array|false
      */
     public function getAll()
     {
@@ -173,9 +173,9 @@ class User
     /**
      * Function to get the user information
      *
-     * @param string $username
+     * @param int|string $username
      *  The username you want to get his/her information
-     * @return object|bool
+     * @return object|false
      *  An object contains the username information otherwise false
      */
     public function get($username)
@@ -414,7 +414,7 @@ class User
      *
      * @param string $key
      *  The api key you want to get the user information
-     * @return object|bool
+     * @return object|false
      *  Return the user information otherwise false
      */
     public function getByApiKey(string $key)
@@ -465,7 +465,7 @@ class User
      * The account is found by its id. A username can't be trusted for this,
      * because get() treats a username that looks like an email as an email.
      *
-     * @return object|bool
+     * @return object|false
      *  Return the user row, or false if the account can't be used anymore
      */
     public function getSessionAccount()
@@ -561,7 +561,7 @@ class User
      *
      * @param string $username
      *  The username
-     * @return object|bool
+     * @return object|false
      *  Return the user row or false if it does not exist
      */
     public function getByUsername($username)

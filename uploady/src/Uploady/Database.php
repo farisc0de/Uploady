@@ -223,7 +223,7 @@ class Database
     /**
      * Get a single record as an object
      *
-     * @return object|bool
+     * @return object|false
      *  Returns an object that contains the information from a single record or false otherwise
      */
     public function single()
@@ -311,7 +311,7 @@ class Database
     /**
      * Return the Database Name
      *
-     * @return void
+     * @return string
      */
     public function returnDbName()
     {

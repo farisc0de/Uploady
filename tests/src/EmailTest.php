@@ -235,7 +235,7 @@ final class EmailTest extends TestCase
         foreach (['login.php', 'signup.php', 'resend-activation.php', "reportabuse.php?file_id={$id}"] as $page) {
             $body = $this->guest()->get($page)->body;
             self::assertStringContainsString('data-key="site&quot;key"', $body, $page);
-            self::assertStringContainsString('js/recaptcha.js"', $body, $page);
+            self::assertStringContainsString('js/recaptcha.js?v=', $body, $page);
         }
 
         self::assertStringContainsString('msg=captcha', $this->report($id));

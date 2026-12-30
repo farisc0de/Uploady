@@ -4,7 +4,6 @@ $handler = new Uploady\Handler\UploadHandler($db);
 
 
 if (isset($_GET['file_id']) && isset($_GET['user_id'])) {
-
     $fileID = $utils->sanitize($_GET['file_id']);
     $userID = $utils->sanitize($_GET['user_id']);
 

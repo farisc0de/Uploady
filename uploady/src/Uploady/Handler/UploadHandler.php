@@ -134,9 +134,7 @@ class UploadHandler
         $this->db->bind(":id", $user_id, \PDO::PARAM_STR);
 
         if ($this->db->execute()) {
-            if ($this->db->execute()) {
-                return ($this->db->rowCount()) ? true : false;
-            }
+            return $this->db->rowCount() > 0;
         }
 
         return false;
@@ -147,8 +145,8 @@ class UploadHandler
      *
      * @param string $file_id
      *  The file id
-     * @return object
-     *  The file data
+     * @return object|false
+     *  The file data, or false if the file does not exist
      */
     public function getFile($file_id)
     {
@@ -156,11 +154,9 @@ class UploadHandler
 
         $this->db->bind(":id", $file_id, \PDO::PARAM_STR);
 
-        if ($this->db->execute()) {
-            return $this->db->single();
-        }
+        $this->db->execute();
 
-        return [];
+        return $this->db->single();
     }
 
     /**
@@ -331,12 +327,11 @@ class UploadHandler
     }
 
     /**
-     * Get all files from the database by user id
+     * Count a download of a file
      *
-     * @param string $user_id
-     *  The user id
-     * @return array
-     *  The files data
+     * @param string $file_id
+     *  The file id
+     * @return bool
      */
     public function addDownload($file_id)
     {
