@@ -42,7 +42,8 @@ class API
         private \Uploady\BlockedFiles $blockedFiles,
         private \Uploady\Storage $storage,
         private \Uploady\ShortLinks $shortLinks
-    ) {}
+    ) {
+    }
 
     /**
      * Process API request
@@ -50,9 +51,9 @@ class API
      * @param string $method
      *  Method of request
      * @param null|string $id
-     *  ID of file 
+     *  ID of file
      * @return void
-     *  Return nothing 
+     *  Return nothing
      */
     public function processRequest(string $method, ?string $id): void
     {

@@ -72,7 +72,7 @@ class Mailer
     /**
      * Check if SMTP is enabled then use PHPMailer to send a message
      *
-     * @param string $email
+     * @param string $to
      *  The email you want to send a message to
      * @param string $subject
      *  The message subject

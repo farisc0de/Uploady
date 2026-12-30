@@ -179,7 +179,7 @@ final class AdminPanelTest extends TestCase
     {
         $body = $this->admin()->get("admin/{$page}")->body;
 
-        self::assertStringContainsString('css/app.css"', $body);
+        self::assertStringContainsString('css/app.css?v=', $body);
         self::assertSame(1, substr_count($body, '<h1>'), 'Every page has one heading');
         self::assertSame(1, substr_count($body, 'aria-current="page">' . "\n") >= 0 ? 1 : 0);
 

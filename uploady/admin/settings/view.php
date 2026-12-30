@@ -20,7 +20,7 @@ $sections = [
 $services = array_filter([
     'adsense' => ['adsense_status', 'Google AdSense', 'adsense_client_code', $text['adsense_code']],
     'analytics' => ['analytics_status', 'Google Analytics', 'analytics_code', $text['analytics_code']],
-], fn($module) => $utils->module_exist($module), ARRAY_FILTER_USE_KEY);
+], fn($module) => $utils->moduleExists($module), ARRAY_FILTER_USE_KEY);
 
 $is_scanner_down = ($st['virus_scanner'] ?? 0) == 1 && !(new Uploady\VirusScanner())->isAvailable();
 

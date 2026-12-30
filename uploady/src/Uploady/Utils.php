@@ -18,8 +18,8 @@ class Utils
      *
      * @param string $value
      *  The value of the malicious string you want to sanitize
-     * @return string
-     *  Return the sanitized string
+     * @return string|null
+     *  Return the sanitized string, or null if there is no value
      */
     public function sanitize($value)
     {
@@ -29,6 +29,8 @@ class Utils
             $data = strip_tags($data);
             return $data;
         }
+
+        return null;
     }
 
     /**
@@ -59,9 +61,9 @@ class Utils
      *
      * @param string $url
      *  The URL or the page you want to redirect the user to it.
-     * @return void
+     * @return never
      */
-    public function redirect($url)
+    public function redirect($url): never
     {
         header('Location: ' . $url, true, 302);
         exit;
@@ -241,6 +243,28 @@ class Utils
     }
 
     /**
+     * Get the address of a file in the assets folder
+     *
+     * @param string $path
+     *  The path in the folder, or a full address
+     * @param string $folder
+     *  The name of the folder
+     * @return string
+     *  Return an address that changes with the file, so browsers do not use the file of an
+     *  older version of Uploady
+     */
+    private function assetUrl($path, $folder): string
+    {
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            return $path;
+        }
+
+        $time = @filemtime(APP_PATH . "{$folder}/{$path}");
+
+        return $this->siteUrl("/{$folder}/{$path}" . ($time ? "?v={$time}" : ''));
+    }
+
+    /**
      * Enqueue a stylesheet file when needed
      *
      * @param string $style_path
@@ -249,9 +273,7 @@ class Utils
      */
     public function style($style_path, $assets = "assets")
     {
-        $site_url = filter_var($style_path, FILTER_VALIDATE_URL) ?
-            $style_path :
-            $this->siteUrl("/{$assets}/{$style_path}");
+        $site_url = $this->assetUrl($style_path, $assets);
 
         echo "<link href=\"{$site_url}\" rel=\"stylesheet\" />" . "\n";
         return true;
@@ -266,9 +288,7 @@ class Utils
      */
     public function script($script_path, $assets = "assets", $async = false)
     {
-        $site_url = filter_var($script_path, FILTER_VALIDATE_URL) ?
-            $script_path :
-            $this->siteUrl("/{$assets}/{$script_path}");
+        $site_url = $this->assetUrl($script_path, $assets);
 
         $async = ($async == true) ? "async" : "";
 
@@ -580,7 +600,7 @@ class Utils
      *  The name of its folder
      * @return bool
      */
-    public function module_exist($module)
+    public function moduleExists($module)
     {
         return file_exists(APP_PATH . "modules/$module/main.php");
     }

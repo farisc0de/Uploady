@@ -46,11 +46,11 @@ class Localization
     private function validateLanguageCode(string $language): ?string
     {
         $sanitized = preg_replace('/[^a-zA-Z0-9_-]/', '', $language);
-        
+
         if (empty($sanitized) || strlen($sanitized) > 10) {
             return null;
         }
-        
+
         return $sanitized;
     }
 
@@ -133,9 +133,9 @@ class Localization
     /**
      * Function to load language file in array
      *
-     * @param mixed $language
+     * @param string $language
      *  The language file name
-     * @return mixed
+     * @return array|null
      *  An array contains the language file data
      */
     public function loadLangauge(string $language): ?array
@@ -153,9 +153,9 @@ class Localization
     /**
      * Function to create a new language file
      *
-     * @param mixed $language
+     * @param string $language
      *  The language file name
-     * @return void
+     * @return bool
      *  Create a new language file
      */
     public function createLanguage(string $language): bool
@@ -193,11 +193,13 @@ class Localization
     /**
      * Function to update language file
      *
-     * @param mixed $data
+     * @param string $type
+     *  The group of the texts, for example general
+     * @param array $data
      *  An array contains the new data
-     * @param mixed $language
+     * @param string $language
      *  The language file name
-     * @return void
+     * @return bool
      *  Update the language file
      */
     public function updateLanguage(string $type, array $data, string $language): bool
@@ -232,9 +234,9 @@ class Localization
     /**
      * Function to delete language file
      *
-     * @param mixed $language
+     * @param string $language
      *  The language file name
-     * @return void
+     * @return bool
      *  Delete the language file
      */
     public function deleteLanguage(string $language): bool
@@ -244,7 +246,7 @@ class Localization
         }
 
         $filePath = $this->getLanguageFilePath($language);
-        
+
         if ($filePath === null || !file_exists($filePath)) {
             return false;
         }

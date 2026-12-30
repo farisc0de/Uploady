@@ -127,7 +127,7 @@ class PageTranslation
 
     /**
      * Delete a translation record
-     * 
+     *
      * @param int $id
      *  The id of the translation record
      * @return bool

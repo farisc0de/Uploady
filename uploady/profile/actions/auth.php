@@ -1,4 +1,5 @@
 <?php
+
 include_once '../../session.php';
 
 $otpauth = new \RobThree\Auth\TwoFactorAuth(new \RobThree\Auth\Providers\Qr\BaconQrCodeProvider(format: 'svg'), "Uploady");

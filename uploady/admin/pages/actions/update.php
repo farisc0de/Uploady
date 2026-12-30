@@ -4,8 +4,6 @@ include_once '../../session.php';
 
 $loclizer = new Uploady\Localization($db);
 
-$utils = new Uploady\Utils($db);
-
 $slug = $utils->sanitize($_POST['slug']);
 $page = new Uploady\Page($db, $loclizer);
 $current = $page->getSlug($_POST['pageid']);

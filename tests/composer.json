@@ -7,7 +7,9 @@
     "ext-curl": "*",
     "ext-gd": "*",
     "ext-pdo_mysql": "*",
-    "phpunit/phpunit": "^11.5"
+    "phpstan/phpstan": "2.4.0",
+    "phpunit/phpunit": "^11.5",
+    "squizlabs/php_codesniffer": "^4.0"
   },
   "autoload": {
     "psr-4": {
@@ -19,5 +21,20 @@
       "php": "8.2.0"
     },
     "sort-packages": true
+  },
+  "scripts": {
+    "style": "phpcs",
+    "fix": "phpcbf",
+    "stan": "phpstan analyse --memory-limit=1G",
+    "check": [
+      "@style",
+      "@stan"
+    ]
+  },
+  "scripts-descriptions": {
+    "style": "Check the code style",
+    "fix": "Correct the code style",
+    "stan": "Find mistakes with PHPStan",
+    "check": "Run both checks"
   }
 }

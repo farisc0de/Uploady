@@ -175,6 +175,8 @@ class ResetPassword
         if ($this->db->execute()) {
             return $this->deleteToken($key);
         }
+
+        return false;
     }
 
     /**
@@ -182,7 +184,7 @@ class ResetPassword
      *
      * @param string $token
      *  The secure token to verfiy the request
-     * @return object|bool
+     * @return object|false
      *  An object contains the username or false
      */
     public function getUserAssignedToToken($token)

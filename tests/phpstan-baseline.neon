@@ -1,0 +1,235 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot access property \$file_data on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/actions/comment.php
+
+		-
+			message: '#^Cannot access property \$file_id on object\|false\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: ../uploady/actions/comment.php
+
+		-
+			message: '#^Cannot access property \$file_id on object\|false\.$#'
+			identifier: property.nonObject
+			count: 5
+			path: ../uploady/actions/update_file.php
+
+		-
+			message: '#^Cannot access property \$file_settings on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/actions/update_file.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../uploady/admin/components/charts.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../uploady/admin/settings/view.php
+
+		-
+			message: '#^Offset ''order'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: ../uploady/components/table-tools.php
+
+		-
+			message: '#^Offset ''sort'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: ../uploady/components/table-tools.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: ../uploady/components/table-tools.php
+
+		-
+			message: '#^Variable \$comment_counts in isset\(\) is never defined\.$#'
+			identifier: isset.variable
+			count: 1
+			path: ../uploady/components/table-tools.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../uploady/edit.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../uploady/edit.php
+
+		-
+			message: '#^Cannot access property \$file_data on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/logic/deleteLogic.php
+
+		-
+			message: '#^Cannot access property \$id on object\|false\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: ../uploady/logic/loginLogic.php
+
+		-
+			message: '#^Cannot access property \$otp_status on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/logic/loginLogic.php
+
+		-
+			message: '#^Cannot access property \$role on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/logic/loginLogic.php
+
+		-
+			message: '#^Cannot access property \$username on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/logic/loginLogic.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../uploady/logic/requestLogic.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, int\<min, 3\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../uploady/profile/account.php
+
+		-
+			message: '#^Cannot access property \$file_data on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/profile/actions/delete.php
+
+		-
+			message: '#^Cannot access property \$size_limit on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/API.php
+
+		-
+			message: '#^Cannot access property \$total on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/ActivityLog.php
+
+		-
+			message: '#^Cannot access property \$total on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/BackupCodes.php
+
+		-
+			message: '#^Call to vsprintf contains 2\-4 placeholders, 4 values given\.$#'
+			identifier: argument.vsprintf
+			count: 1
+			path: ../uploady/src/Uploady/Captcha.php
+
+		-
+			message: '#^Property Uploady\\Database\:\:\$connection \(PDO\) does not accept null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: ../uploady/src/Uploady/Database.php
+
+		-
+			message: '#^Cannot access property \$total on object\|false\.$#'
+			identifier: property.nonObject
+			count: 4
+			path: ../uploady/src/Uploady/Handler/UploadHandler.php
+
+		-
+			message: '#^Cannot access property \$id on object\|false\.$#'
+			identifier: property.nonObject
+			count: 3
+			path: ../uploady/src/Uploady/Page.php
+
+		-
+			message: '#^Property Uploady\\Page\:\:\$localization is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../uploady/src/Uploady/Page.php
+
+		-
+			message: '#^Cannot access property \$total on object\|false\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: ../uploady/src/Uploady/PartialUploads.php
+
+		-
+			message: '#^Cannot access property \$total on object\|false\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: ../uploady/src/Uploady/Reports.php
+
+		-
+			message: '#^Cannot access property \$created_at on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/ResetPassword.php
+
+		-
+			message: '#^Cannot access property \$email on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/ResetPassword.php
+
+		-
+			message: '#^Cannot access property \$id on object\|false\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: ../uploady/src/Uploady/ResetPassword.php
+
+		-
+			message: '#^Cannot access property \$username on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/ResetPassword.php
+
+		-
+			message: '#^Cannot access property \$total on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/Storage.php
+
+		-
+			message: '#^Cannot access property \$used on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/Storage.php
+
+		-
+			message: '#^Cannot access property \$otp_status on object\|false\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../uploady/src/Uploady/User.php
+
+		-
+			message: '#^Cannot access property \$total on object\|false\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: ../uploady/src/Uploady/User.php
+
+		-
+			message: '#^Loose comparison using \!\= between mixed and null will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
+			path: ../uploady/src/Uploady/Utils.php

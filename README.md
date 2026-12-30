@@ -566,6 +566,14 @@ They use their own database called `uploady_test`, which is **deleted** before a
 
 Contributions are welcome! Please open a pull request, and add a test if you fix a bug or add a feature.
 
+[AGENTS.md](AGENTS.md) explains how the code works and which rules it follows. It is for developers and for AI coding tools. Before you open a pull request, run these checks in `tests/`:
+
+```bash
+composer fix     # corrects the code style
+composer check   # code style and PHPStan
+vendor/bin/phpunit
+```
+
 ## Roadmap
 
 - [x] **v4.0:** new design with dark mode and right-to-left languages, file passwords, blocked files, reports, activity log, storage limits, brand color, automatic database updates

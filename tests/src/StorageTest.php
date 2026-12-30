@@ -35,8 +35,7 @@ final class StorageTest extends TestCase
     private function kilobytes(int $count): string
     {
         // Some versions of PHP do not detect a single repeated letter as text
-        return substr(str_repeat("This is a line of a text file.
-", 34 * $count), 0, $count * 1024);
+        return substr(str_repeat("This is a line of a text file.\n", 34 * $count), 0, $count * 1024);
     }
 
     public function testUploadsStopAtTheLimit(): void

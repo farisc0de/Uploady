@@ -2,7 +2,7 @@
 
 /**
  * Installation Logic - Using New PHPMigration Library
- * 
+ *
  * This file handles the database installation using the fluent Schema Builder API
  */
 

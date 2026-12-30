@@ -52,14 +52,16 @@ final class TagsAndCommentsTest extends TestCase
         $bob = $this->loggedInUser('bob');
         $id = $bob->upload()->json('file_id');
 
-        foreach ([
+        foreach (
+            [
             'work, 2026 ,#invoice' => ['work', '2026', 'invoice'],
             'Work, WORK, work' => ['Work'],
             ' , ,,' => [],
             'عمل، فواتير' => ['عمل', 'فواتير'],
             "C# \"x\\y\"\t100% a_b" => ['C# x y 100% a_b'],
             str_repeat('ä', 50) => [str_repeat('ä', 30)],
-        ] as $input => $expected) {
+            ] as $input => $expected
+        ) {
             self::assertStringContainsString('msg=tags_saved', $this->saveTags($bob, $id, $input)->location);
             // The page is read, because the tests can have another connection charset than Uploady
             self::assertStringContainsString('<input value="' . implode(', ', $expected) . '"', $bob->get("edit.php?file_id={$id}")->body);

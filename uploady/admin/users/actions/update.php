@@ -1,4 +1,5 @@
 <?php
+
 require_once '../../session.php';
 
 $id = (int) $_POST['id'];

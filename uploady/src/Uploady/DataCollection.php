@@ -68,10 +68,10 @@ class DataCollection
         }
 
         $apis = [
-            "https://api.country.is/{$ip}" => function($data) {
+            "https://api.country.is/{$ip}" => function ($data) {
                 return $data->country ?? null;
             },
-            "https://ipapi.co/{$ip}/country/" => function($data) {
+            "https://ipapi.co/{$ip}/country/" => function ($data) {
                 return is_string($data) ? trim($data) : null;
             },
         ];
@@ -90,7 +90,7 @@ class DataCollection
                 ]);
 
                 $response = @file_get_contents($url, false, $context);
-                
+
                 if ($response === false) {
                     continue;
                 }

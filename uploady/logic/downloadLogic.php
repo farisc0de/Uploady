@@ -72,7 +72,7 @@ if ($is_locked) {
         $lang["admin"]['uploaded'] => date('Y-m-d', strtotime($file->uploaded_at)),
         $lang["general"]['download_count'] => $downloads . ($access->maxDownloads($file) ? " / {$access->maxDownloads($file)}" : ''),
         $lang["general"]['expires'] => $access->expiryDate($file),
-    ], fn($value) => $value !== '' && $value !== null);
+    ], fn($value) => $value !== '');
 } else {
     http_response_code(404);
 }

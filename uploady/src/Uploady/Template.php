@@ -91,7 +91,7 @@ class Template
      *  The layout file name in the template folder to render it
      * @param array $args
      *  An array contains the layout variables and the values to render inside the template
-     * @return string|bool
+     * @return string|false
      *  Return a layout with the values or false if a template doesn't exist
      */
     public function loadTemplate($layout_name, $args = [])
@@ -101,10 +101,8 @@ class Template
         if (file_exists($layout_path)) {
             $template = file_get_contents($layout_path);
 
-            if (is_array($args) || count($args) > 0) {
-                foreach ($args as $key => $value) {
-                    $template = str_replace('{' . $key . '}', $value, $template);
-                }
+            foreach ($args as $key => $value) {
+                $template = str_replace('{' . $key . '}', $value, $template);
             }
 
             return $template;

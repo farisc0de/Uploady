@@ -140,7 +140,9 @@ include_once APP_PATH . 'components/table-tools.php';
                                         <?php $file_request = $requests[$file->request_id ?? 0] ?? null; ?>
                                         <?php if ($file_request || ($file->sender ?? '') !== '') : ?>
                                             <div class="text-secondary small">
-                                                <i class="bi bi-inbox me-1" aria-hidden="true"></i><?php if (($file->sender ?? '') !== '') : ?><?= str_replace('{name}', '<bdi>' . htmlspecialchars($file->sender, ENT_QUOTES, 'UTF-8') . '</bdi>', $lang['general']['request_from']) ?><?php endif; ?>
+                                                <i class="bi bi-inbox me-1" aria-hidden="true"></i><?php if (($file->sender ?? '') !== '') :
+                                                    ?><?= str_replace('{name}', '<bdi>' . htmlspecialchars($file->sender, ENT_QUOTES, 'UTF-8') . '</bdi>', $lang['general']['request_from']) ?><?php
+                                                                                                   endif; ?>
                                                 <?php if ($file_request) : ?>
                                                     <a href="my_files.php?request=<?= $file_request->id ?>"><bdi><?= htmlspecialchars($file_request->title, ENT_QUOTES, 'UTF-8') ?></bdi></a>
                                                 <?php endif; ?>
