@@ -5,14 +5,16 @@
 PASSWORD='Passw0rd!'
 
 fail() {
-  echo "::error::$1"
+  local message=$1
+  echo "::error::$message"
   exit 1
 }
 
 # A test that has to be true: check "text" "expected" "actual"
 check() {
-  [ "$2" = "$3" ] || fail "$1: expected '$2', got '$3'"
-  echo "ok: $1"
+  local text=$1 expected=$2 actual=$3
+  [[ "$actual" == "$expected" ]] || fail "$text: expected '$expected', got '$actual'"
+  echo "ok: $text"
 }
 
 browser() {
@@ -20,17 +22,21 @@ browser() {
 }
 
 status() {
-  browser --output /dev/null --write-out '%{http_code}' "$WEBSITE/$1"
+  local page=$1
+  browser --output /dev/null --write-out '%{http_code}' "$WEBSITE/$page"
 }
 
 # The form token of a page
 token() {
-  browser "$WEBSITE/$1" | grep -oE 'value="[0-9a-f]{64}" name="csrf"|name="csrf"[^>]*value="[0-9a-f]{64}"' | grep -oE '[0-9a-f]{64}' | head -n 1
+  local page=$1
+  browser "$WEBSITE/$page" | grep -oE 'value="[0-9a-f]{64}" name="csrf"|name="csrf"[^>]*value="[0-9a-f]{64}"' | grep -oE '[0-9a-f]{64}' | head -n 1
 }
 
 wait_for_website() {
+  local page=$1
+
   for _ in $(seq 60); do
-    curl --silent --output /dev/null --max-time 5 "$WEBSITE/$1" && return
+    curl --silent --output /dev/null --max-time 5 "$WEBSITE/$page" && return
     sleep 2
   done
 
@@ -52,11 +58,13 @@ login() {
 
 # Upload a text and print the answer: upload name.txt "content"
 upload() {
-  printf '%s' "$2" > "$FILES/$1"
-  browser --form "csrf=$(token index.php)" --form "file=@$FILES/$1;type=text/plain" "$WEBSITE/actions/upload_file.php"
+  local name=$1 content=$2
+  printf '%s' "$content" > "$FILES/$name"
+  browser --form "csrf=$(token index.php)" --form "file=@$FILES/$name;type=text/plain" "$WEBSITE/actions/upload_file.php"
 }
 
 # The value of a field in JSON: field name < file
 field() {
-  php -r 'echo json_decode(stream_get_contents(STDIN), true)[$argv[1]] ?? "";' "$1"
+  local name=$1
+  php -r 'echo json_decode(stream_get_contents(STDIN), true)[$argv[1]] ?? "";' "$name"
 }

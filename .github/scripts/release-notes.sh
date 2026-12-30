@@ -12,7 +12,7 @@ notes=$(tr -d '\r' < "$PROJECT/CHANGELOG.md" | awk -v heading="## $VERSION" '
   is_found { print }
 ')
 
-if [ -z "$(tr -d '[:space:]' <<< "$notes")" ]; then
+if [[ -z "$(tr -d '[:space:]' <<< "$notes")" ]]; then
   echo "::error::CHANGELOG.md has no text for $VERSION. It needs the heading \"## $VERSION\"" >&2
   exit 1
 fi

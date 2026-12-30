@@ -16,26 +16,28 @@ export UPLOADY_DB_HOST=127.0.0.1 UPLOADY_DB_USER=root UPLOADY_DB_NAME=uploady_up
 
 # shellcheck disable=SC2016
 query() {
+  local sql=$1
   php -r '$db = new PDO("mysql:host=127.0.0.1;charset=utf8mb4", "root", ""); $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $result = $db->query($argv[1]); echo $result->columnCount() ? $result->fetchColumn() : "";' "$1"
+    $result = $db->query($argv[1]); echo $result->columnCount() ? $result->fetchColumn() : "";' "$sql"
 }
 
 stop() {
-  [ -z "$SERVER" ] || kill "$SERVER" 2> /dev/null || true
-  [ -z "$SERVER" ] || wait "$SERVER" 2> /dev/null || true
+  [[ -z "$SERVER" ]] || kill "$SERVER" 2> /dev/null || true
+  [[ -z "$SERVER" ]] || wait "$SERVER" 2> /dev/null || true
   SERVER=
 }
 
 start() {
+  local page=$1
   php -d display_errors=0 -d log_errors=1 -d "error_log=$FILES/php.log" -S 127.0.0.1:18081 -t "$FILES/uploady" "$PROJECT/tests/src/Support/router.php" > "$FILES/server.log" 2>&1 &
   SERVER=$!
-  wait_for_website "$1"
+  wait_for_website "$page"
 }
 
 cleanup() {
   local code=$?
   stop
-  [ $code = 0 ] || cat "$FILES/php.log" "$FILES/server.log" 2> /dev/null | tail -n 40 || true
+  [[ $code == 0 ]] || cat "$FILES/php.log" "$FILES/server.log" 2> /dev/null | tail -n 40 || true
   query 'DROP DATABASE IF EXISTS uploady_update' || true
   rm -rf "$FILES"
 }
@@ -80,5 +82,5 @@ check "old file" 'A note from the old version' "$(browser "$link")"
 check "old settings" 'My website' "$(query "SELECT setting_value FROM uploady_update.settings WHERE setting_key = 'website_name'")"
 upload new.txt 'A new note' > "$FILES/answer.json"
 check "new file" 'A new note' "$(browser "$(field directlink < "$FILES/answer.json")")"
-[ ! -s "$FILES/php.log" ] || fail "PHP has errors after the update: $(head -n 3 "$FILES/php.log")"
+[[ ! -s "$FILES/php.log" ]] || fail "PHP has errors after the update: $(head -n 3 "$FILES/php.log")"
 echo "ok: no errors in the log"

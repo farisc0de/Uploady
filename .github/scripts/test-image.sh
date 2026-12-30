@@ -12,7 +12,7 @@ source "$(dirname "$0")/website.sh"
 
 cleanup() {
   local code=$?
-  [ $code = 0 ] || docker logs --tail 50 "$NAME" || true
+  [[ $code == 0 ]] || docker logs --tail 50 "$NAME" || true
   docker rm --force --volumes "$NAME" "$NAME-db" > /dev/null 2>&1 || true
   docker network rm "$NAME" > /dev/null 2>&1 || true
   rm -rf "$FILES"
