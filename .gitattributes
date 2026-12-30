@@ -1,0 +1,2 @@
+# Scripts of the pipeline must also run if they were checked out on Windows
+*.sh text eol=lf

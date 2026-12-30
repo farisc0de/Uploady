@@ -1,8 +1,8 @@
 name: Publish container image
 
 on:
-  push:
-    tags: ['v*']
+  # release.yml calls it after the tests
+  workflow_call:
   workflow_dispatch:
     inputs:
       UID:
@@ -12,13 +12,17 @@ on:
         description: 'Group ID for the container'
         type: number
 
+permissions:
+  contents: read
+
 env:
   REGISTRY: ghcr.io
 
 jobs:
   build-and-push:
-    name: Build & Push container image
+    name: Build, test & push container image
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -35,13 +39,30 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository }}
+          flavor: latest=false
+          # Versions like v4.4.0-beta.1 do not become latest
           tags: |
             type=ref,event=branch
             type=sha,format=long,prefix=sha-
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-') }}
+
+      - name: Build the image for the test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: uploady
+          platforms: linux/amd64
+          load: true
+          tags: uploady:test
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            USER_ID=${{ inputs.UID || 33 }}
+            GROUP_ID=${{ inputs.GID || 33 }}
+
+      - name: Start the image and use it
+        run: bash .github/scripts/test-image.sh uploady:test
 
       - name: Login into registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -50,7 +71,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build container image
+      # The builder still has all layers, so this is the image that was tested
+      - name: Publish the image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: uploady
@@ -59,7 +81,5 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-              USER_ID=${{ inputs.UID || 33 }}
-              GROUP_ID=${{ inputs.GID || 33 }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+            USER_ID=${{ inputs.UID || 33 }}
+            GROUP_ID=${{ inputs.GID || 33 }}

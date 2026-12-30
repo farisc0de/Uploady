@@ -53,7 +53,7 @@ vendor/bin/phpunit                        # everything, takes several minutes
 - **They delete the database `uploady_test`.** Never run two test runs at the same time.
 - They install a copy of Uploady in the temporary folder and use it like a visitor, over HTTP. So they do not depend on how the code is organized.
 - A test also fails if PHP logs an error. If the test causes it on purpose, call `$this->app->ignoreErrors()`.
-- Windows skips the tests with parallel requests. GitHub runs everything on Linux with PHP 8.2, 8.3 and 8.4 for pull requests and `main`.
+- Windows skips the tests with parallel requests. GitHub runs everything on Linux, see [What GitHub checks](#what-github-checks).
 
 Helpers in `tests/src/Support/`:
 
@@ -217,13 +217,36 @@ If you find a security problem, do not describe it in a public issue, commit or 
 1. Create a branch from `main`. One pull request for each version keeps the overview.
 2. The commit message says what changes for the user, and why.
 3. Update the README if users have to know something.
-4. Wait until the tests, the code quality and SonarCloud are green.
-5. After the merge, wait for the tests of `main`, and then create a release with a tag like `v4.3.0`.
+4. Add the release notes to `CHANGELOG.md` under a heading like `## v4.4.0 (15 January 2027)`. They have the parts New, Security, Fixed, Changed and Before you update. The last one is the most important: database changes, new defaults, and what people have to do.
+5. Wait until **All tests passed** and SonarCloud are green, and merge the pull request.
+6. Create the tag. Everything else happens by itself:
 
-**The tag publishes the Docker image as `latest` immediately**, so the release notes must be ready before. They have the parts New, Security, Fixed, Changed and Before you update. The last one is the most important: database changes, new defaults, and what people have to do.
+```bash
+git switch main && git pull
+git tag v4.4.0
+git push origin v4.4.0
+```
+
+The workflow `release.yml` checks the tag and the release notes, runs all tests again, starts the Docker image and uses it. Only then it publishes the image and creates the release with a ZIP file of `uploady/`. If something fails before that, nothing is published.
+
+- **Do not create the release on the website of GitHub.** It would be public before the tests ran.
+- If a tag failed, correct the problem and use the next number. Only delete and create a tag again if nothing was published. If GitHub itself had a problem, use **Re-run failed jobs**.
+- A tag like `v4.4.0-beta.1` creates a pre-release, and the image does not become `latest`. It needs its own heading in `CHANGELOG.md`.
 
 - The first number changes for a new design or if people have to do a lot, the second one for features, the last one for fixes.
 - Security fixes come first and get their own small release.
+
+### What GitHub checks
+
+| Job | What it does |
+| --- | --- |
+| PHP and database | All tests with PHP 8.2, 8.3 and 8.4 and MySQL 9.4, and with the oldest supported databases, MySQL 5.7 and MariaDB 10.4 |
+| Code quality | Code style, PHPStan, known vulnerabilities in the packages, and the scripts of the pipeline |
+| Update | Installs the last version and v4.0.0, updates them, and checks that files and settings are kept |
+| Docker image | Builds the image, installs Uploady in it and uploads a file |
+| All tests passed | Is green if all other jobs are. The rules of the branch `main` only need this one |
+
+The scripts are in `.github/scripts/`, and you can run them on your computer too. If the oldest supported version of PHP or of a database changes, change the README and `tests.yml` together.
 
 ## Before you say that it is done
 
