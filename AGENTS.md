@@ -241,10 +241,12 @@ The workflow `release.yml` checks the tag and the release notes, runs all tests 
 | Job | What it does |
 | --- | --- |
 | PHP and database | All tests with PHP 8.2, 8.3 and 8.4 and MySQL 9.4, and with the oldest supported databases, MySQL 5.7 and MariaDB 10.4 |
-| Code quality | Code style, PHPStan, known vulnerabilities in the packages, and the scripts of the pipeline |
+| Code quality | Code style, PHPStan, and the scripts of the pipeline |
 | Update | Installs the last version and v4.0.0, updates them, and checks that files and settings are kept |
 | Docker image | Builds the image, installs Uploady in it and uploads a file |
 | All tests passed | Is green if all other jobs are. The rules of the branch `main` only need this one |
+
+The workflow **Security** looks for known vulnerabilities in the packages, also every Monday. It does not stop a pull request or a release, but check every report: is Uploady affected, and is there an update?
 
 The scripts are in `.github/scripts/`, and you can run them on your computer too. If the oldest supported version of PHP or of a database changes, change the README and `tests.yml` together.
 

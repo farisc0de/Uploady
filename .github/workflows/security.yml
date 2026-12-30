@@ -1,0 +1,33 @@
+name: Security
+
+# This is not part of the tests, because a new report about a package must not stop a
+# release that corrects something else
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    name: Known vulnerabilities in packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Packages that users install
+        working-directory: uploady
+        run: composer audit --locked --no-dev
+
+      - name: Packages of the tests
+        if: always()
+        working-directory: tests
+        run: composer audit --locked

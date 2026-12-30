@@ -103,10 +103,6 @@ jobs:
         working-directory: tests
         run: composer stan -- --no-progress
 
-      - name: Look for known vulnerabilities in the packages
-        working-directory: uploady
-        run: composer audit --locked --no-dev
-
       - name: Check the scripts of the pipeline
         run: shellcheck --external-sources .github/scripts/*.sh
 
