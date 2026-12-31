@@ -1,0 +1,87 @@
+name: Release
+
+# git tag v4.4.0 && git push origin v4.4.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  check:
+    name: Check the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check the name of the tag
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "::error::The tag needs a name like v4.4.0"; exit 1; }
+
+      - name: Check that the commit is in main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::Merge the pull request before you create the tag"; exit 1; }
+
+      - name: Check the release notes
+        run: bash .github/scripts/release-notes.sh "$GITHUB_REF_NAME"
+
+  tests:
+    name: Tests
+    needs: check
+    uses: ./.github/workflows/tests.yml
+
+  image:
+    name: Image
+    needs: tests
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/image-build.yml
+
+  release:
+    name: Create the release
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Pack the files that users need
+        run: git archive --format=zip --prefix=uploady/ --output="uploady-$GITHUB_REF_NAME.zip" HEAD:uploady
+
+      - name: Write the release notes
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-*' HEAD^)
+          {
+            bash .github/scripts/release-notes.sh "$GITHUB_REF_NAME"
+            printf '\n**Full Changelog**: %s/%s/compare/%s...%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$previous" "$GITHUB_REF_NAME"
+          } > notes.md
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # It exists already if somebody created it on the website, or if this job runs again
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "uploady-$GITHUB_REF_NAME.zip" --clobber
+            exit
+          fi
+
+          options=(--verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md)
+          [[ "$GITHUB_REF_NAME" != *-* ]] || options+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" "uploady-$GITHUB_REF_NAME.zip" "${options[@]}"

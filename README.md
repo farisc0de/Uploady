@@ -89,7 +89,7 @@ It is built with PHP and MySQL, runs on ordinary web hosting or with Docker, and
 
 ### Standard Installation
 
-1. Upload the content of the `uploady/` directory to your server. The Composer packages are included
+1. Download the [latest release](https://github.com/farisc0de/Uploady/releases/latest) and upload the content of its `uploady/` directory to your server. The Composer packages are included. If the release has a file like `uploady-v4.4.0.zip`, use that one, because it has only the files you need
 2. Create an empty database
 3. Enter your database and the address of your website in `config/config.php`. Replace the second value of these lines, or set the [environment variables](#configuration) instead:
 
@@ -581,7 +581,7 @@ vendor/bin/phpunit
 - [x] **v4.2:** upload requests, uploads that continue, backup codes, automatic deletion, days until deletion for each role
 - [ ] **Later:** S3 storage
 
-The details of every version are in the [release notes](https://github.com/farisc0de/Uploady/releases).
+The details of every version are in the [changelog](CHANGELOG.md).
 
 ## Security
 
